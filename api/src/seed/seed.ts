@@ -7,8 +7,10 @@ import { AppRedis, REDIS } from '../redis';
 import { RolloverJob } from './rollover.job';
 import { PrismaService } from '../prisma.service';
 import { ShowsService } from '../shows/shows.service';
-import { DemoSales, WEEK_MS } from './demo-sales';
+import { DemoSales, seedTarget, SLACK, WEEK_MS } from './demo-sales';
 import { ACTS, PROMOTER, VENUE } from './names';
+
+export type SeedState = 'fresh' | 'resumed' | 'complete';
 
 @Injectable()
 export class Seeder {
@@ -19,11 +21,12 @@ export class Seeder {
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
-  async run() {
-    // A seed on top of existing data would mix invented rows with real ones.
-    if (await this.prisma.workspace.count()) {
-      throw new Error('seed refused: the database already has a workspace');
-    }
+  // A rerun must tell three states apart. A first run that lost the API halfway leaves a
+  // workspace and a show below target; calling that "already seeded" would hide a
+  // half-sold demo, so it finishes the selling instead.
+  async run(): Promise<{ state: SeedState; sold: number }> {
+    const existing = await this.prisma.workspace.findFirst();
+    if (existing) return this.finish(existing.isSeeded);
     const now = this.clock.now();
     const ws = await this.prisma.workspace.create({
       data: {
@@ -45,7 +48,30 @@ export class Seeder {
       mode: 'real',
       kind: 'onsale',
     });
-    return this.sales.sell(show.id);
+    return { state: 'fresh', sold: await this.sales.sell(show.id) };
+  }
+
+  private async finish(
+    seeded: boolean,
+  ): Promise<{ state: SeedState; sold: number }> {
+    // Anything else in the database is not ours to add sales to.
+    const show =
+      seeded &&
+      (await this.prisma.show.findFirst({
+        where: { kind: 'onsale', mode: 'real', endedAt: null },
+        orderBy: { startsAt: 'desc' },
+      }));
+    if (!show) {
+      throw new Error(
+        'seed refused: the database has a workspace but no open seeded show',
+      );
+    }
+    const before = await this.prisma.seat.count({
+      where: { showId: show.id, status: 'sold' },
+    });
+    const sold = await this.sales.sell(show.id);
+    const complete = before >= seedTarget() - SLACK;
+    return { state: complete ? 'complete' : 'resumed', sold };
   }
 }
 
@@ -66,8 +92,12 @@ export class SeedModule {}
 async function main() {
   const app = await NestFactory.createApplicationContext(SeedModule);
   try {
-    const sold = await app.get(Seeder).run();
-    console.log(`seeded: ${sold} seats sold through the API`);
+    const { state, sold } = await app.get(Seeder).run();
+    console.log(
+      state === 'complete'
+        ? `already seeded: ${sold} seats sold`
+        : `seeded (${state}): ${sold} seats sold through the API`,
+    );
   } catch (e) {
     console.error((e as Error).message);
     process.exitCode = 1;

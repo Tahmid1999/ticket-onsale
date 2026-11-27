@@ -7,7 +7,7 @@ const SETTLE_TIMEOUT_MS = 120_000;
 const MAX_ROUNDS = 40;
 // Bots buy 1 to 4 seats; stopping a little under the target keeps the count from
 // overshooting while the last bots are still paying.
-const SLACK = 10;
+export const SLACK = 10;
 const AVG_SEATS = 3;
 
 export const seedTarget = () => Number(process.env.SEED_TARGET || 120);

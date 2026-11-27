@@ -82,7 +82,7 @@ describe('seed and weekly rollover', () => {
     await db.workspace.create({
       data: { slug: 'x', name: 'X', isSeeded: false },
     });
-    await expect(seeding.get(Seeder).run()).rejects.toThrow(/workspace/i);
+    await expect(seeding.get(Seeder).run()).rejects.toThrow(/seed refused/);
     expect(await db.show.count()).toBe(0);
     await resetDb();
   });
@@ -116,10 +116,39 @@ describe('seed and weekly rollover', () => {
     expect(await demo.json()).toEqual({ id: show.id });
   }, 240_000);
 
-  it('refuses a second seed', async () => {
-    await expect(seeding.get(Seeder).run()).rejects.toThrow(/workspace/i);
+  it('says the demo is already seeded when it is complete, and sells nothing more', async () => {
+    const show = await db.show.findFirstOrThrow();
+    const before = await sold(show.id);
+    const res = await seeding.get(Seeder).run();
+    expect(res).toEqual({ state: 'complete', sold: before });
     expect(await db.show.count()).toBe(1);
+    expect(await sold(show.id)).toBe(before);
   });
+
+  it('finishes a half-sold demo instead of calling it seeded', async () => {
+    // What a first deploy leaves behind when the bots lose the API halfway: the workspace and
+    // show exist, the seats do not reach the target.
+    const show = await db.show.findFirstOrThrow();
+    const keep = await db.seat.findMany({
+      where: { showId: show.id, status: 'sold' },
+      take: 4,
+      select: { id: true },
+    });
+    await db.ticket.deleteMany({
+      where: { seatId: { notIn: keep.map((k) => k.id) } },
+    });
+    await db.seat.updateMany({
+      where: { showId: show.id, id: { notIn: keep.map((k) => k.id) } },
+      data: { status: 'free' },
+    });
+    expect(await sold(show.id)).toBe(4);
+
+    const res = await seeding.get(Seeder).run();
+    expect(res.state).toBe('resumed');
+    expect(await sold(show.id)).toBeGreaterThanOrEqual(TARGET - 10);
+    expect(await db.show.count()).toBe(1);
+    expect(await db.workspace.count()).toBe(1);
+  }, 240_000);
 
   it('rolls the show over: ends the old one and opens the next with the same template', async () => {
     const old = await db.show.findFirstOrThrow();
