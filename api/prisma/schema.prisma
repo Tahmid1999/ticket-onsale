@@ -243,6 +243,7 @@ model StubIntent {
   chargeId      String?
   holdId        String?
   showId        String?
+  pendingEvent  String?
 }
 
 model User {
