@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page, Request } from '@playwright/test';
 import { expect, scan, test, testRedis } from './flow';
 
 const API = 'http://localhost:4130';
@@ -40,6 +40,10 @@ test('idle: both stores and their counters, no race yet', async ({ page }) => {
   }
   await expect(page.getByText(/times compressed for the race/i)).toBeVisible();
   await expect(page.getByText('No race has run yet.')).toBeVisible();
+  // The harness sets no NEXT_PUBLIC_DEMO_SHOW_ID: then there is no link, and no variable
+  // name either, on the page a recruiter sees first.
+  await expect(page.getByRole('link', { name: /Buy a real ticket/ })).toHaveCount(0);
+  await expect(page.locator('body')).not.toContainText('NEXT_PUBLIC');
   await expect(page.getByRole('button', { name: 'Start race · 2,000 bots' })).toBeEnabled();
   // Slice 2 builds the organizer flow, so this is text, not a link to nowhere.
   await expect(page.getByRole('link', { name: /Run your own show/ })).toHaveCount(0);
@@ -57,6 +61,46 @@ test('a 200-bot race: this store sells no seat twice, the naive store does', asy
   request,
 }) => {
   test.setTimeout(300_000);
+  // Every REST read of a seat map, so a change seen on a mounted map can be pinned on the
+  // socket: in flight, or finished less than half a second ago, counts as REST activity.
+  let pending = 0;
+  let lastFetch = 0;
+  const isSeats = (url: string) => /\/shows\/[^/]+\/seats$/.test(new URL(url).pathname);
+  page.on('request', (r) => {
+    if (!isSeats(r.url())) return;
+    pending++;
+    lastFetch = Date.now();
+  });
+  const landed = (r: Request) => {
+    if (!isSeats(r.url())) return;
+    pending--;
+    lastFetch = Date.now();
+  };
+  page.on('requestfinished', landed);
+  page.on('requestfailed', landed);
+  const quiet = () => pending === 0 && Date.now() - lastFetch > 500;
+  const taken = (map: Locator) =>
+    map.getByRole('gridcell', { name: /, (held|paying|sold)$/ }).count();
+
+  // The maps mount after a poll and load with a full fetch, so seats already taken by then
+  // prove nothing. Passes only when a mounted map gains taken seats while no seat fetch was
+  // sent or landing, between two reads of the same grid.
+  async function risesOverSocket(map: Locator) {
+    const deadline = Date.now() + 60_000;
+    let base: { n: number; at: number } | null = null;
+    while (Date.now() < deadline) {
+      if (!quiet()) {
+        base = null;
+      } else {
+        const n = await taken(map);
+        if (base && n > base.n && quiet() && lastFetch < base.at) return { from: base.n, to: n };
+        if (!base || !quiet() || lastFetch >= base.at) base = { n, at: Date.now() };
+      }
+      await page.waitForTimeout(200);
+    }
+    throw new Error('no seat changed over the socket within 60 s');
+  }
+
   await page.goto('/en');
   const start = page.getByRole('button', { name: 'Start race · 2,000 bots' });
   const began = Date.now();
@@ -70,11 +114,11 @@ test('a 200-bot race: this store sells no seat twice, the naive store does', asy
   await expect(real.getByRole('grid', { name: 'Seats' })).toBeVisible();
   await expect(page.getByText(/^running · \d+:\d\d$/)).toBeVisible();
 
-  // Mid-race: seats change on both maps over the socket, not only on reload.
-  await expect(naive.getByRole('gridcell', { name: /, sold$/ }).first()).toBeVisible({
-    timeout: 60_000,
-  });
-  await expect(real.getByRole('gridcell', { name: /, sold$/ }).first()).toBeVisible();
+  const naiveRise = await risesOverSocket(naive);
+  const realRise = await risesOverSocket(real);
+  console.log(
+    `socket: naive taken ${naiveRise.from} -> ${naiveRise.to}, real ${realRise.from} -> ${realRise.to}, no seat fetch between`,
+  );
 
   // Starting again while it runs is refused, and says the race on screen is the one.
   await start.click();
