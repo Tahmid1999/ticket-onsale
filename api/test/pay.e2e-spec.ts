@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { makeQueue, QUEUES, type QueueName } from '../src/queues';
 import { CaptureJob } from '../src/pay/capture.job';
 import { FinishService } from '../src/pay/finish.service';
+import { PayQueues } from '../src/pay/pay-queues';
 import { StubProvider } from '../src/pay/stub.provider';
 import { WebhookJob } from '../src/pay/webhook.job';
 import { splitVat } from '../src/money/vat';
@@ -35,7 +36,7 @@ describe('pay, finish and capture', () => {
     return { show, f, seats, holdId, byLabel };
   }
 
-  // Authorization lands and the inbox job runs, which queues finish.
+  // Authorization lands and the event is in the inbox, queued for the webhook job.
   async function authorized(holdId: string) {
     const pi = await w.authorize(holdId);
     await w.tick();
@@ -43,10 +44,12 @@ describe('pay, finish and capture', () => {
       where: { objectId: pi, type: 'payment_intent.amount_capturable_updated' },
     });
     expect(await queued(QUEUES.webhook, ev.id)).toBeTruthy();
-    await w.get(WebhookJob).run(ev.id);
-    expect(await queued(QUEUES.finish, `finish-${holdId}`)).toBeTruthy();
-    return pi;
+    return { pi, eventId: ev.id };
   }
+
+  const resultOf = async (eventId: string) =>
+    (await w.db.stripeEvent.findUniqueOrThrow({ where: { id: eventId } }))
+      .result;
 
   describe('POST /holds/:id/pay', () => {
     it('creates one intent when called twice and moves the hold to paying', async () => {
@@ -174,8 +177,13 @@ describe('pay, finish and capture', () => {
 
   it('sells in one transaction and writes the ledger only after capture', async () => {
     const { show, f, seats, holdId } = await payingHold();
-    await authorized(holdId);
-    expect(await w.get(FinishService).finish(holdId)).toBe('sold');
+    const { eventId } = await authorized(holdId);
+    // An earlier trigger's finish job still holds the jobId; BullMQ would drop a second
+    // add, so the webhook job has to finish the sale itself.
+    await w.api.get(PayQueues).finish(holdId);
+    expect(await queued(QUEUES.finish, `finish-${holdId}`)).toBeTruthy();
+    await w.get(WebhookJob).run(eventId);
+    expect(await resultOf(eventId)).toBe('finish_sold');
 
     const order = await w.db.order.findUniqueOrThrow({
       where: { holdId },
@@ -266,7 +274,7 @@ describe('pay, finish and capture', () => {
     });
     const other = await w.fan();
     const otherHold = await w.take(other, show.id, [seats[1].id]);
-    const pi = await authorized(holdId);
+    const { pi } = await authorized(holdId);
 
     expect(await w.get(FinishService).finish(holdId)).toBe('lost');
     expect(
@@ -314,7 +322,7 @@ describe('pay, finish and capture', () => {
       },
     });
     await w.take(await w.fan(), show.id, [seats[0].id]);
-    const pi = await authorized(holdId);
+    const { pi } = await authorized(holdId);
 
     expect(await w.get(FinishService).finish(holdId)).toBe('gone');
     expect(await queued(QUEUES.cancel, `cancel-${holdId}`)).toBeTruthy();
@@ -344,6 +352,54 @@ describe('pay, finish and capture', () => {
     });
   });
 
+  it('keeps the hold paying after a declined card, and a second card still sells', async () => {
+    const { f, seats, holdId } = await payingHold(['C-4-01']);
+    const pi = await w.intentOf(holdId);
+    // Stripe reports a decline as payment_failed and leaves the intent at
+    // requires_payment_method, ready for another card.
+    const declined = `evt_decline_${pi}`;
+    const body = JSON.stringify({
+      id: declined,
+      object: 'event',
+      type: 'payment_intent.payment_failed',
+      data: {
+        object: {
+          id: pi,
+          object: 'payment_intent',
+          status: 'requires_payment_method',
+        },
+      },
+    });
+    expect((await w.send(body)).status).toBe(200);
+    await w.get(WebhookJob).run(declined);
+    expect(await resultOf(declined)).toBe('finish_waiting');
+    // The browser reports back after the decline too.
+    expect((await w.call('POST', `/holds/${holdId}/confirmed`, f)).status).toBe(
+      202,
+    );
+    expect(await w.get(FinishService).finish(holdId)).toBe('waiting');
+    expect(
+      (await w.db.hold.findUniqueOrThrow({ where: { id: holdId } })).status,
+    ).toBe('paying');
+    expect(
+      (await w.db.seat.findUniqueOrThrow({ where: { id: seats[0].id } }))
+        .status,
+    ).toBe('paying');
+    expect((await w.get(StubProvider).retrieve(pi)).status).toBe(
+      'requires_payment_method',
+    );
+    expect(await queued(QUEUES.cancel, `cancel-${holdId}`)).toBeFalsy();
+
+    const { eventId } = await authorized(holdId);
+    await w.get(WebhookJob).run(eventId);
+    expect(await resultOf(eventId)).toBe('finish_sold');
+    expect(
+      (await w.db.seat.findUniqueOrThrow({ where: { id: seats[0].id } }))
+        .status,
+    ).toBe('sold');
+    expect(await w.db.order.count({ where: { holdId } })).toBe(1);
+  });
+
   it('leaves a processing intent to the sweeper', async () => {
     const { holdId } = await payingHold(['C-1-09']);
     const pi = await w.intentOf(holdId);
@@ -358,7 +414,7 @@ describe('pay, finish and capture', () => {
 
   it('records one ledger transaction when the capture response and the succeeded webhook race', async () => {
     const { holdId } = await payingHold(['C-2-01', 'C-2-02', 'C-2-03']);
-    const pi = await authorized(holdId);
+    const { pi } = await authorized(holdId);
     await w.get(FinishService).finish(holdId);
     const order = await w.db.order.findUniqueOrThrow({ where: { holdId } });
     // The capture call has returned, and the succeeded webhook is already in the inbox.
@@ -384,7 +440,7 @@ describe('pay, finish and capture', () => {
 
   it('a refused capture marks the order capture_failed, frees the seats and writes no ledger rows', async () => {
     const { show, seats, holdId } = await payingHold(['C-3-01', 'C-3-02']);
-    const pi = await authorized(holdId);
+    const { pi } = await authorized(holdId);
     await w.get(FinishService).finish(holdId);
     const order = await w.db.order.findUniqueOrThrow({ where: { holdId } });
     // The authorization is gone by the time capture runs (expired, or voided by the bank).

@@ -69,7 +69,7 @@ describe('webhook inbox', () => {
     await w.tick();
     const events = await allProcessed(pi, 2);
     expect(Object.fromEntries(events.map((e) => [e.type, e.result]))).toEqual({
-      'payment_intent.amount_capturable_updated': 'finish',
+      'payment_intent.amount_capturable_updated': 'finish_sold',
       'payment_intent.succeeded': 'captured',
     });
     expect(events.every((e) => e.source === 'stub')).toBe(true);
@@ -122,7 +122,37 @@ describe('webhook inbox', () => {
       200,
     );
     const events = await allProcessed(pi, 2);
-    expect(events.map((e) => e.result).sort()).toEqual(['captured', 'finish']);
+    expect(events.map((e) => e.result).sort()).toEqual([
+      'captured',
+      'finish_already_sold',
+    ]);
+    await expectSoldOnce(
+      holdId,
+      seats.map((s) => s.id),
+    );
+  });
+
+  it('processes a redelivered event whose first delivery was stored but never queued', async () => {
+    const { seats, holdId } = await payingHold(['C-4-01']);
+    await w.toRecorder();
+    const pi = await w.authorize(holdId);
+    await w.tick();
+    const [e] = w.heldFor(pi);
+    const ev = JSON.parse(e.body) as { id: string; type: string };
+    // As if the insert committed and the queue add then failed.
+    await w.db.stripeEvent.create({
+      data: {
+        id: ev.id,
+        source: 'stub',
+        type: ev.type,
+        objectId: pi,
+        receivedAt: w.clock.now(),
+      },
+    });
+    expect((await w.send(e.body, e.sig)).status).toBe(200);
+    await captured(holdId);
+    const [row] = await allProcessed(pi, 1);
+    expect(row.result).toBe('finish_sold');
     await expectSoldOnce(
       holdId,
       seats.map((s) => s.id),

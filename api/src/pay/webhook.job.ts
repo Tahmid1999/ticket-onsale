@@ -3,7 +3,6 @@ import { CLOCK, type Clock } from '../clock';
 import { PrismaService } from '../prisma.service';
 import { FinishService } from './finish.service';
 import { PaymentProviders } from './payment-providers.service';
-import { PayQueues } from './pay-queues';
 
 const FINISH_ON = new Set([
   'payment_intent.amount_capturable_updated',
@@ -17,7 +16,6 @@ export class WebhookJob {
     private readonly prisma: PrismaService,
     private readonly providers: PaymentProviders,
     private readonly finish: FinishService,
-    private readonly queues: PayQueues,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
@@ -43,19 +41,18 @@ export class WebhookJob {
     });
     if (!hold) return 'unknown_intent';
     if (hold.show.mode === 'naive') return 'naive';
-    if (FINISH_ON.has(type)) {
-      await this.queues.finish(hold.id);
-      return 'finish';
-    }
+    // finish runs inline, not queued: BullMQ drops an add whose jobId is already active, so
+    // a queued finish could be swallowed by one still running from an earlier trigger, while
+    // this event got marked processed. finish is idempotent and this job is deduped by event id.
+    if (FINISH_ON.has(type))
+      return `finish_${await this.finish.finish(hold.id)}`;
     if (type !== 'payment_intent.succeeded') return 'ignored';
     // No order yet means the sale has not been made; finish makes it and queues capture.
     const paid =
       hold.order &&
       (await this.providers.providerFor(hold.provider).captured(objectId));
-    if (!hold.order || !paid) {
-      await this.queues.finish(hold.id);
-      return 'finish';
-    }
+    if (!hold.order || !paid)
+      return `finish_${await this.finish.finish(hold.id)}`;
     const recorded = await this.finish.recordCapture(
       hold.order.id,
       paid.chargeId,

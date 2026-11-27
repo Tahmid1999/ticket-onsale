@@ -6,7 +6,6 @@ import { PrismaService } from '../prisma.service';
 import { HoodBus } from '../seats/hood-bus';
 import { SeatEvents } from '../seats/seat-events';
 import { TicketsService } from '../tickets/tickets.service';
-import type { IntentStatus } from './payment-provider';
 import { PaymentProviders } from './payment-providers.service';
 import { PayQueues } from './pay-queues';
 
@@ -55,10 +54,11 @@ export class FinishService {
       case 'succeeded':
         return this.sell(hold);
       case 'canceled':
-      case 'requires_payment_method':
-        return this.free(hold, intent.status);
+        return this.free(hold);
       default:
-        // The bank has not answered yet; only the sweeper decides when to stop waiting.
+        // processing / requires_action: the bank has not answered. requires_payment_method:
+        // the card was declined (or not tried yet) and the fan may try another on the same
+        // intent. Either way only the sweeper, at payingUntil, decides to stop waiting.
         return 'waiting';
     }
   }
@@ -160,7 +160,7 @@ export class FinishService {
     }
   }
 
-  private async free(hold: Hold, status: IntentStatus): Promise<FinishResult> {
+  private async free(hold: Hold): Promise<FinishResult> {
     const freed = await this.events.run(async (tx, mark) => {
       const moved = await tx.hold.updateMany({
         where: { id: hold.id, status: 'paying' },
@@ -175,17 +175,10 @@ export class FinishService {
       return true;
     });
     if (!freed) return 'noop';
-    // requires_payment_method can still be confirmed later; cancelling stops a card being
-    // authorized for seats that are no longer held.
-    if (status !== 'canceled') await this.queues.cancel(hold.id);
     await this.hood.emit({
       kind: 'finish.freed',
       show: hold.showId,
-      detail: {
-        fan: hold.fan.displayName,
-        seats: hold.seatIds.length,
-        intent: status,
-      },
+      detail: { fan: hold.fan.displayName, seats: hold.seatIds.length },
     });
     return 'freed';
   }

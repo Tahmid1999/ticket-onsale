@@ -58,13 +58,23 @@ export class WebhookController {
     if (!verified) throw new BadRequestException('bad signature');
     const { source, event } = verified;
     const objectId = (event.data.object as { id: string }).id;
-    // The insert is the dedupe: a redelivered event id inserts nothing and queues nothing.
+    // The insert is the dedupe: a redelivered event id inserts nothing.
     const inserted = await this.prisma.$queryRaw<{ id: string }[]>`
       INSERT INTO "StripeEvent" (id, source, type, "objectId", "receivedAt")
       VALUES (${event.id}, ${source}::"Provider", ${event.type}, ${objectId}, ${this.clock.now()})
       ON CONFLICT (id) DO NOTHING
       RETURNING id`;
-    if (inserted.length) await this.queues.webhook(event.id);
-    else await this.redis.incr(DUPLICATES_KEY);
+    if (inserted.length) {
+      await this.queues.webhook(event.id);
+      return;
+    }
+    await this.redis.incr(DUPLICATES_KEY);
+    // A row still unprocessed may never have been queued (the add failed after the insert
+    // committed), so a redelivery queues it again; the jobId collapses it with a pending one.
+    const prior = await this.prisma.stripeEvent.findUniqueOrThrow({
+      where: { id: event.id },
+      select: { processedAt: true },
+    });
+    if (!prior.processedAt) await this.queues.webhook(event.id);
   }
 }

@@ -5,12 +5,12 @@ import { makeQueue, QUEUES, type QueueName } from '../queues';
 // BullMQ ignores an add whose jobId already exists in any state. Removing jobs once they
 // finish means duplicates collapse only while one is pending, and a later trigger (a second
 // webhook, the sweeper) still runs. BullMQ refuses ':' in custom ids, hence '-'.
-const once = (jobId: string): JobsOptions => ({
+const once = (jobId: string, attempts = 5, delay = 1000): JobsOptions => ({
   jobId,
   removeOnComplete: true,
   removeOnFail: true,
-  attempts: 5,
-  backoff: { type: 'exponential', delay: 1000 },
+  attempts,
+  backoff: { type: 'exponential', delay },
 });
 
 @Injectable()
@@ -44,7 +44,9 @@ export class PayQueues implements OnApplicationShutdown {
     return this.queue(QUEUES.capture).add(
       'capture',
       { orderId },
-      once(`capture-${orderId}`),
+      // An authorized order waits on this job alone, so it rides out a provider outage:
+      // 10 tries 2 s apart, doubling, span about 17 minutes.
+      once(`capture-${orderId}`, 10, 2000),
     );
   }
 
