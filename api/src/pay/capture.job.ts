@@ -35,6 +35,12 @@ export class CaptureJob {
       // Anything but a refusal (network, 5xx) goes back to BullMQ for a retry.
       if (!(e instanceof CaptureRefused)) throw e;
     }
+    // A refusal while the provider still holds the authorization is not a lost payment
+    // (a glitch, an incident on their side); voiding the sale then would take a paid seat
+    // away. Thrown, so it is retried, and the sweeper re-queues it if the retries run out.
+    if ((await provider.retrieve(pi)).status === 'requires_capture') {
+      throw new Error(`capture of ${pi} refused while still authorized`);
+    }
     // Stripe also refuses a capture that already happened, so ask before calling it failed.
     const paid = await provider.captured(pi);
     if (paid) {

@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { makeQueue, QUEUES, type QueueName } from '../src/queues';
 import { CaptureJob } from '../src/pay/capture.job';
+import { CaptureRefused } from '../src/pay/payment-provider';
 import { FinishService } from '../src/pay/finish.service';
 import { PayQueues } from '../src/pay/pay-queues';
 import { StubProvider } from '../src/pay/stub.provider';
@@ -475,5 +476,34 @@ describe('pay, finish and capture', () => {
     // The freed seats can be sold again: their old tickets are gone.
     const again = await w.take(await w.fan(), show.id, [seats[0].id]);
     expect(again).toBeTruthy();
+  });
+
+  it('keeps the sale when a capture is refused but the money is still authorized', async () => {
+    const { seats, holdId } = await payingHold(['C-4-01']);
+    await authorized(holdId);
+    await w.get(FinishService).finish(holdId);
+    const order = await w.db.order.findUniqueOrThrow({ where: { holdId } });
+    const refuse = jest
+      .spyOn(w.get(StubProvider), 'capture')
+      .mockRejectedValueOnce(new CaptureRefused('not capturable right now'));
+    try {
+      // Thrown, so BullMQ retries it, instead of voiding a paid sale.
+      await expect(w.get(CaptureJob).run(order.id)).rejects.toThrow();
+    } finally {
+      refuse.mockRestore();
+    }
+    expect(
+      (await w.db.order.findUniqueOrThrow({ where: { id: order.id } })).payment,
+    ).toBe('authorized');
+    expect(await w.db.ticket.count({ where: { orderId: order.id } })).toBe(1);
+    expect(
+      (await w.db.seat.findUniqueOrThrow({ where: { id: seats[0].id } }))
+        .status,
+    ).toBe('sold');
+    expect(await queued(QUEUES.cancel, `cancel-${holdId}`)).toBeFalsy();
+
+    expect(await w.get(CaptureJob).run(order.id)).toBe('captured');
+    await w.expectBalanced();
+    await w.db.ledgerEntry.deleteMany();
   });
 });
