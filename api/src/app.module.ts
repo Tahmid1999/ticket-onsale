@@ -23,6 +23,9 @@ import { SeatEvents } from './seats/seat-events';
 import { FanGuard } from './fans/fan.guard';
 import { TicketsController } from './tickets/tickets.controller';
 import { TicketsService } from './tickets/tickets.service';
+import { PayController } from './pay/pay.controller';
+import { PayQueues } from './pay/pay-queues';
+import { WebhookController } from './pay/webhook.controller';
 
 @Module({
   controllers: [
@@ -33,6 +36,8 @@ import { TicketsService } from './tickets/tickets.service';
     StubController,
     HoldsController,
     TicketsController,
+    PayController,
+    WebhookController,
   ],
   providers: [
     PrismaService,
@@ -49,6 +54,7 @@ import { TicketsService } from './tickets/tickets.service';
     AdmissionGuard,
     StubProvider,
     PaymentProviders,
+    PayQueues,
     JwtService,
     { provide: RNG, useValue: Math.random },
     { provide: REDIS, useClass: AppRedis },

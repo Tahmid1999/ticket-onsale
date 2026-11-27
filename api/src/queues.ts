@@ -4,6 +4,7 @@ export const QUEUES = {
   webhook: 'webhook',
   finish: 'finish',
   capture: 'capture',
+  cancel: 'cancel',
   sweep: 'sweep',
   admit: 'admit',
   stub: 'stub',

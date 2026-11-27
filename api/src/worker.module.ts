@@ -11,6 +11,11 @@ import { HoodBus } from './seats/hood-bus';
 import { SeatEvents } from './seats/seat-events';
 import { TicketsService } from './tickets/tickets.service';
 import { RNG } from './queue/queue.service';
+import { CaptureJob } from './pay/capture.job';
+import { FinishService } from './pay/finish.service';
+import { PayQueues } from './pay/pay-queues';
+import { PayWorkers } from './pay/pay-workers';
+import { WebhookJob } from './pay/webhook.job';
 
 @Module({
   providers: [
@@ -25,6 +30,11 @@ import { RNG } from './queue/queue.service';
     PaymentProviders,
     StubTickerJob,
     StubTickerSchedule,
+    PayQueues,
+    FinishService,
+    WebhookJob,
+    CaptureJob,
+    PayWorkers,
     { provide: RNG, useValue: Math.random },
     { provide: REDIS, useClass: AppRedis },
     { provide: CLOCK, useClass: SystemClock },

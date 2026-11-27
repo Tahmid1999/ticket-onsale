@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
+import { PayWorkers } from './pay/pay-workers';
 import { StubTickerSchedule } from './pay/stub-ticker.job';
 import { AdmitSchedule } from './queue/admit.job';
 import { WorkerModule } from './worker.module';
@@ -9,6 +10,7 @@ async function main() {
   app.enableShutdownHooks();
   await app.get(AdmitSchedule).start();
   await app.get(StubTickerSchedule).start();
+  app.get(PayWorkers).start();
 }
 
 void main();
