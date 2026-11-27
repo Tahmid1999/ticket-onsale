@@ -1,7 +1,9 @@
-# Run with --env-file /srv/ticket-onsale/.env (deploy.sh does): compose reads the passwords
-# from it for interpolation, and the same file feeds each container through env_file.
+# Two files on the VPS, kept apart on purpose. Run with --env-file /srv/ticket-onsale/db.env
+# (deploy.sh does): compose reads the three database passwords from it to build URLs and to
+# set up Postgres, and no container is ever given that file. The app containers get only
+# /srv/ticket-onsale/.env (app secrets) plus a URL for the to_app role, so a bug in the API
+# cannot reach the owner or superuser credentials.
 x-api: &api
-  build: ../api
   image: ticket-onsale-api
   env_file: /srv/ticket-onsale/.env
   restart: unless-stopped
@@ -13,8 +15,7 @@ x-api: &api
   environment: &api-env
     NODE_ENV: production
     TRUST_PROXY: "1"
-    DATABASE_URL: postgresql://to_app:${APP_DB_PASSWORD}@postgres:5432/tickets
-    OWNER_DATABASE_URL: postgresql://to_owner:${OWNER_DB_PASSWORD}@postgres:5432/tickets
+    DATABASE_URL: postgresql://to_app:${APP_DB_PASSWORD:?set in db.env}@postgres:5432/tickets
     REDIS_URL: redis://redis:6379
 
 services:
@@ -35,6 +36,7 @@ services:
 
   api1:
     <<: *api
+    build: ../api
     mem_limit: 384m
     environment:
       <<: *api-env
@@ -72,9 +74,9 @@ services:
     restart: unless-stopped
     mem_limit: 1g
     environment:
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      OWNER_DB_PASSWORD: ${OWNER_DB_PASSWORD}
-      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in db.env}
+      OWNER_DB_PASSWORD: ${OWNER_DB_PASSWORD:?set in db.env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set in db.env}
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./pg-init.prod.sh:/docker-entrypoint-initdb.d/pg-init.sh:ro
@@ -98,6 +100,29 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  # One-off commands, started by deploy.sh with `run`; `up` never starts them.
+  # Only this one holds the owner role: migrations need it, nothing else does.
+  migrate:
+    image: ticket-onsale-api
+    profiles: [tools]
+    command: ["npm", "run", "migrate"]
+    environment:
+      DATABASE_URL: postgresql://to_app:${APP_DB_PASSWORD:?set in db.env}@postgres:5432/tickets
+      OWNER_DATABASE_URL: postgresql://to_owner:${OWNER_DB_PASSWORD:?set in db.env}@postgres:5432/tickets
+
+  seed:
+    <<: *api
+    profiles: [tools]
+    command: ["node", "dist/seed/seed.js"]
+
+  # In the app's network and env so BOT_KEY never leaves the VPS and the host needs no Node.
+  smoke:
+    <<: *api
+    profiles: [tools]
+    command: ["sh", "-c", 'node smoke.mjs "$$WEB_ORIGIN" "$$PUBLIC_API_URL"']
+    volumes:
+      - ./smoke.mjs:/app/smoke.mjs:ro
 
 volumes:
   pgdata:

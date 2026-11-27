@@ -25,9 +25,10 @@ jobs:
           printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-      # deploy.sh pulls, builds, migrates, seeds on the first run and ends with the smoke test.
-      - name: Run deploy.sh on the VPS
+      # Pulled here, not inside deploy.sh: bash keeps reading the old copy of a script that
+      # replaces itself. deploy.sh builds, migrates, seeds if needed and ends with the smoke test.
+      - name: Pull and run deploy.sh on the VPS
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
-        run: ssh "$VPS_USER@$VPS_HOST" 'cd /srv/ticket-onsale/repo && ./deploy/deploy.sh'
+        run: ssh "$VPS_USER@$VPS_HOST" 'cd /srv/ticket-onsale/repo && git pull --ff-only && bash ./deploy/deploy.sh'

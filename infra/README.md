@@ -10,7 +10,7 @@ Terraform for the two DNS records and the two free Hostinger objects the deploy 
   - Nothing else in the zone is managed or imported. A plan that shows any other record is wrong: stop.
 - Hostinger: a post-install script (`bootstrap.sh`: Docker, firewall open on 22, 80 and 443 only) and the deploy SSH key. Both just sit in the account.
 - **The VPS itself is ordered by hand** in hPanel, and only its IPv4 address comes in as `vps_ip`. The Hostinger provider (0.1.23) has no data source for an existing VPS, and its `hostinger_vps` resource orders and bills a new server, with destroy cancelling the subscription. Nothing here can spend money.
-- To use the script on a fresh VPS, pick it as the post-install script when ordering, or run `bootstrap.sh` over SSH once. It is safe to run twice.
+- To use the script on a fresh VPS, pick it as the post-install script when ordering, or run `bash bootstrap.sh` over SSH once. It is safe to run twice.
 - State is local (`terraform.tfstate`, gitignored). Keep a copy outside the repo after every apply.
 
 ## Steps
