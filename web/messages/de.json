@@ -35,7 +35,7 @@
   "show": {
     "meta": "{venue} · {date}",
     "loading": "Show wird geladen…",
-    "down": "Ich erreiche den Ticket-Server nicht.",
+    "down": "Der Ticket-Server ist nicht erreichbar.",
     "retry": "Noch einmal",
     "notFound": "Zu diesem Link gibt es keine Show."
   },
@@ -111,7 +111,7 @@
   },
   "errors": {
     "taken": "Jemand war schneller{count, plural, one { bei diesem Platz} other { bei # dieser Plätze}}: {seats}. Wähle neu.",
-    "active_hold": "Du hältst für diese Show schon Plätze, ich habe sie geladen.",
+    "active_hold": "Du hältst für diese Show schon Plätze. Hier sind sie.",
     "too_many": "Mehr als 6 Plätze kann ein Fan nicht halten.",
     "expired": "Deine Zeit ist abgelaufen, bevor die Zahlung begann. Die Plätze sind wieder im Verkauf.",
     "not_active": "Dieser Hold ist nicht mehr aktiv.",
@@ -152,13 +152,13 @@
   "ops": {
     "title": "Betriebsansicht",
     "readOnly": "Nur lesen. Fans erscheinen als Gastnummern.",
-    "failed": "Die API antwortet nicht. Ich versuche es erneut.",
+    "failed": "Die API antwortet nicht. Neuer Versuch läuft.",
     "empty": "Noch nichts da.",
     "loading": "Lädt…",
     "tabs": {
       "shows": "Shows",
       "sales": "Verkäufe",
-      "holds": "Reservierungen",
+      "holds": "Gehaltene Plätze",
       "webhooks": "Webhooks",
       "ledger": "Hauptbuch",
       "races": "Rennen"
@@ -231,7 +231,7 @@
       "failed": "Anmeldung nicht möglich.",
       "signedIn": "Angemeldet",
       "reset": "Rennen zurücksetzen",
-      "confirm": "Rennsperre und Zähler löschen, damit ein neues Rennen starten kann? Verkäufe und Buchungen bleiben unberührt.",
+      "confirm": "Startschutz und Zähler des Rennens löschen, damit ein neues Rennen starten kann? Verkäufe und Buchungen bleiben unberührt.",
       "yes": "Zurücksetzen",
       "no": "Abbrechen",
       "done": "Rennstatus gelöscht ({n, number} Schlüssel).",
@@ -248,7 +248,7 @@
     "reconnecting": "Verbindung wird neu aufgebaut…",
     "paused": "Pausiert. {n, plural, one {# neueres Ereignis wartet} other {# neuere Ereignisse warten}}.",
     "count": "{n, plural, one {# Ereignis} other {# Ereignisse}} angezeigt, höchstens 500",
-    "waiting": "Warte auf das erste Ereignis. Reserviere Plätze in einer Show, um eines zu sehen.",
+    "waiting": "Warte auf das erste Ereignis. Halte Plätze in einer Show, um eines zu sehen.",
     "col": {
       "time": "Zeit",
       "kind": "Art",

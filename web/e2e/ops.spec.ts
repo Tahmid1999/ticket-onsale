@@ -51,13 +51,13 @@ test('the ops page lists shows and a sales table with the sale, no login', async
 
 test('holds update live and the German page uses German words', async ({ page, browser }) => {
   await page.goto('/de/ops');
-  await page.getByRole('tab', { name: 'Reservierungen' }).click();
+  await page.getByRole('tab', { name: 'Gehaltene Plätze' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Betriebsansicht');
   const other = await browser.newPage();
   await other.goto(showPath('en'));
   await other.getByRole('button', { name: /^2 best available · Block C, / }).click();
   await expect(other.getByText(/^yours · /)).toBeVisible();
-  const holds = page.getByRole('table', { name: 'Reservierungen' });
+  const holds = page.getByRole('table', { name: 'Gehaltene Plätze' });
   await expect(holds.getByRole('row').filter({ hasText: /Guest \d{4}/ }).first()).toBeVisible({ timeout: 6000 });
   await other.close();
 });

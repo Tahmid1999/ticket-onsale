@@ -35,7 +35,7 @@
   "show": {
     "meta": "{venue} · {date}",
     "loading": "Loading the show…",
-    "down": "I can't reach the ticket server.",
+    "down": "The ticket server can't be reached.",
     "retry": "Try again",
     "notFound": "There's no show at this link."
   },
@@ -111,7 +111,7 @@
   },
   "errors": {
     "taken": "Someone got {count, plural, one {that seat} other {# of those seats}} first: {seats}. Pick again.",
-    "active_hold": "You already hold seats for this show, so I loaded that hold.",
+    "active_hold": "You already hold seats for this show. Here they are.",
     "too_many": "6 seats is the most one fan can hold.",
     "expired": "Your hold ran out before payment started. The seats are back on sale.",
     "not_active": "This hold isn't active any more.",
@@ -231,7 +231,7 @@
       "failed": "Could not log in.",
       "signedIn": "Signed in",
       "reset": "Reset race",
-      "confirm": "Clear the race lock and counters so a new race can start? No sales or ledger rows are touched.",
+      "confirm": "Clear the race start guard and counters so a new race can start? No sales or ledger rows are touched.",
       "yes": "Reset",
       "no": "Cancel",
       "done": "Race state cleared ({n, number} keys).",
