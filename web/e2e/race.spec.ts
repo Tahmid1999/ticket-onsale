@@ -40,9 +40,12 @@ test('idle: both stores and their counters, no race yet', async ({ page }) => {
   }
   await expect(page.getByText(/times compressed for the race/i)).toBeVisible();
   await expect(page.getByText('No race has run yet.')).toBeVisible();
-  // The harness sets no NEXT_PUBLIC_DEMO_SHOW_ID: then there is no link, and no variable
-  // name either, on the page a recruiter sees first.
-  await expect(page.getByRole('link', { name: /Buy a real ticket/ })).toHaveCount(0);
+  // The harness's on-sale show sits in a seeded workspace, so /shows/demo finds it and the
+  // link points at it. The upcoming show has no on-sale time yet and is not offered.
+  await expect(page.getByRole('link', { name: /Buy a real ticket/ })).toHaveAttribute(
+    'href',
+    `/en/shows/${process.env.SHOW_ID}`,
+  );
   await expect(page.locator('body')).not.toContainText('NEXT_PUBLIC');
   await expect(page.getByRole('button', { name: 'Start race · 2,000 bots' })).toBeEnabled();
   // Slice 2 builds the organizer flow, so this is text, not a link to nowhere.

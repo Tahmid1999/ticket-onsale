@@ -7,6 +7,7 @@ import { StubTickerSchedule } from './pay/stub-ticker.job';
 import { AdmitSchedule } from './queue/admit.job';
 import { BotsWorker } from './race/bots.job';
 import { RaceCleanupSchedule } from './race/race-cleanup.job';
+import { RolloverSchedule } from './seed/rollover.job';
 import { WorkerModule } from './worker.module';
 
 async function main() {
@@ -19,6 +20,7 @@ async function main() {
   app.get(PayWorkers).start();
   app.get(BotsWorker).start();
   await app.get(RaceCleanupSchedule).start();
+  await app.get(RolloverSchedule).start();
 }
 
 void main();

@@ -159,7 +159,15 @@ export class BotsJob {
 
   constructor(@Inject(REDIS) private readonly redis: Redis) {}
 
-  async run({ showId, store, count }: BotsData) {
+  run(data: BotsData) {
+    return this.swarm(data, () => this.redis.decr(botsKey(data.showId)));
+  }
+
+  // The seed sends bots the same way without a race counter; `home` runs as each bot ends.
+  async swarm(
+    { showId, store, count }: BotsData,
+    home: () => Promise<unknown>,
+  ) {
     const pool = new Pool(
       process.env.PUBLIC_API_URL || 'http://localhost:4130',
       {
@@ -181,7 +189,7 @@ export class BotsJob {
             // One bot's error ends that bot only; the race goes on without it.
             tally.failed++;
           } finally {
-            await this.redis.decr(botsKey(showId));
+            await home();
           }
         }),
       );

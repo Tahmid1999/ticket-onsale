@@ -56,6 +56,24 @@ export class ShowsService {
     });
   }
 
+  // The race page links here, and the seeded show changes every week, so the web asks
+  // instead of carrying an id.
+  async demo(now: Date) {
+    const show = await this.prisma.show.findFirst({
+      where: {
+        workspace: { isSeeded: true },
+        kind: 'onsale',
+        mode: 'real',
+        endedAt: null,
+        onSaleAt: { lte: now },
+      },
+      orderBy: [{ startsAt: 'desc' }, { onSaleAt: 'desc' }],
+      select: { id: true },
+    });
+    if (!show) throw new NotFoundException('no demo show');
+    return show;
+  }
+
   async describe(id: string) {
     const show = await this.prisma.show.findUnique({
       where: { id },

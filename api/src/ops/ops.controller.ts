@@ -5,8 +5,10 @@ import {
   Get,
   HttpException,
   HttpStatus,
+  HttpCode,
   Inject,
   Logger,
+  OnApplicationShutdown,
   NotFoundException,
   Param,
   Post,
@@ -25,6 +27,7 @@ import { LedgerService } from '../ledger/ledger.service';
 import { limit } from '../limits';
 import { DUPLICATES_KEY } from '../pay/webhook.controller';
 import { PrismaService } from '../prisma.service';
+import { makeQueue, QUEUES } from '../queues';
 import { RaceService } from '../race/race.service';
 import { REDIS } from '../redis';
 import { ADMIN_COOKIE, ADMIN_TTL_MS, AdminGuard, isAdmin } from './admin-auth';
@@ -43,8 +46,9 @@ const shortId = (id: string) =>
   createHash('sha256').update(id).digest('hex').slice(0, 8);
 
 @Controller('ops')
-export class OpsController {
+export class OpsController implements OnApplicationShutdown {
   private readonly log = new Logger(OpsController.name);
+  private rollover?: ReturnType<typeof makeQueue>;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -360,5 +364,19 @@ export class OpsController {
       keys.push(...found);
     } while (cursor !== '0');
     return { cleared: await this.redis.del(...keys) };
+  }
+
+  // The bots take minutes, so this only queues the job; the worker does the rollover.
+  @Post('rollover')
+  @UseGuards(AdminGuard)
+  @HttpCode(202)
+  async startRollover() {
+    this.rollover ??= makeQueue(QUEUES.rollover);
+    const job = await this.rollover.add('rollover', {});
+    return { jobId: job.id };
+  }
+
+  async onApplicationShutdown() {
+    await this.rollover?.close();
   }
 }

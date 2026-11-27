@@ -22,6 +22,10 @@ import { BotsJob, BotsWorker } from './race/bots.job';
 import { NaiveService } from './race/naive.service';
 import { RaceCleanupJob, RaceCleanupSchedule } from './race/race-cleanup.job';
 
+import { DemoSales } from './seed/demo-sales';
+import { RolloverJob, RolloverSchedule } from './seed/rollover.job';
+import { ShowsService } from './shows/shows.service';
+
 @Module({
   providers: [
     PrismaService,
@@ -49,6 +53,10 @@ import { RaceCleanupJob, RaceCleanupSchedule } from './race/race-cleanup.job';
     BotsWorker,
     RaceCleanupJob,
     RaceCleanupSchedule,
+    ShowsService,
+    DemoSales,
+    RolloverJob,
+    RolloverSchedule,
     { provide: RNG, useValue: Math.random },
     { provide: REDIS, useClass: AppRedis },
     { provide: CLOCK, useClass: SystemClock },

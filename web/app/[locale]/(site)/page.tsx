@@ -1,13 +1,31 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { RaceBoard } from '@/components/RaceBoard';
+import { API_URL } from '@/api';
 import { Link } from '@/i18n';
 import styles from './page.module.css';
+
+// The seeded show changes every Monday, so its id is read per request; a prerendered page
+// would keep last week's.
+export const dynamic = 'force-dynamic';
+
+async function demoShowId() {
+  try {
+    const res = await fetch(`${API_URL}/shows/demo`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(3000),
+    });
+    return res.ok ? ((await res.json()) as { id: string }).id : null;
+  } catch {
+    // An API that is down must not take the race page with it.
+    return null;
+  }
+}
 
 export default async function Race({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('race');
-  const show = process.env.NEXT_PUBLIC_DEMO_SHOW_ID;
+  const show = await demoShowId();
 
   return (
     <>
@@ -16,8 +34,7 @@ export default async function Race({ params }: { params: Promise<{ locale: strin
       <p className={styles.compressed}>{t('compressed')}</p>
       <RaceBoard />
       <p className={styles.links}>
-        {/* No link without NEXT_PUBLIC_DEMO_SHOW_ID (web/.env.example): a fan has no use for
-            the variable's name, so the line just isn't there. */}
+        {/* No demo show, no link and no message: a fan has nothing to do about it. */}
         {show && <Link href={`/shows/${show}`}>{t('buy')} →</Link>}
         {/* The organizer flow is slice 2; a link to it now would go nowhere. */}
         <span className={styles.later}>
