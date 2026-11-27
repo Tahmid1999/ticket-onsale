@@ -21,6 +21,7 @@
   "queue": {
     "heading": "Warteschlange",
     "line": "Du bist in der Warteschlange · {ahead, number} vor dir · {eta}",
+    "linePresale": "Du bist in der Warteschlange · {ahead, number} vor dir",
     "etaMin": "etwa {min} Min.",
     "etaSoon": "unter einer Minute",
     "joining": "Du stellst dich an…",
@@ -38,6 +39,7 @@
     "row": "Reihe {row}",
     "section": "{section} · Eingang {door}",
     "seat": "{section}, Reihe {row}, Platz {number}, {price}, {state}",
+    "short": "{section}, Reihe {row}, Platz {number}",
     "state": {
       "free": "frei",
       "picked": "ausgewählt",

@@ -21,6 +21,7 @@
   "queue": {
     "heading": "Queue",
     "line": "You're in line · {ahead, number} ahead · {eta}",
+    "linePresale": "You're in line · {ahead, number} ahead",
     "etaMin": "about {min} min",
     "etaSoon": "under a minute",
     "joining": "Joining the queue…",
@@ -38,6 +39,7 @@
     "row": "Row {row}",
     "section": "{section} · Door {door}",
     "seat": "{section}, row {row}, seat {number}, {price}, {state}",
+    "short": "{section}, row {row}, seat {number}",
     "state": {
       "free": "free",
       "picked": "picked",
