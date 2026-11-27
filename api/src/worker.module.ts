@@ -15,6 +15,7 @@ import { CaptureJob } from './pay/capture.job';
 import { FinishService } from './pay/finish.service';
 import { PayQueues } from './pay/pay-queues';
 import { PayWorkers } from './pay/pay-workers';
+import { SweepJob, SweepSchedule } from './holds/sweep.job';
 import { WebhookJob } from './pay/webhook.job';
 
 @Module({
@@ -35,6 +36,8 @@ import { WebhookJob } from './pay/webhook.job';
     WebhookJob,
     CaptureJob,
     PayWorkers,
+    SweepJob,
+    SweepSchedule,
     { provide: RNG, useValue: Math.random },
     { provide: REDIS, useClass: AppRedis },
     { provide: CLOCK, useClass: SystemClock },
