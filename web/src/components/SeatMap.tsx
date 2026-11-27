@@ -14,12 +14,16 @@ type Props = {
   // Set when the map replaces something the fan was on (the queue), so focus lands here
   // instead of falling back to the top of the page.
   focusHeading?: boolean;
+  heading?: string;
 };
 
 const LEGEND: SeatLook[] = ['free', 'picked', 'held', 'yours', 'paying', 'sold'];
+// Nothing on a read-only map is the viewer's, so picked and yours never show.
+const WATCH_LEGEND: SeatLook[] = ['free', 'held', 'paying', 'sold'];
 
-export function SeatMap({ seats, lookOf, onToggle, focusHeading }: Props) {
+export function SeatMap({ seats, lookOf, onToggle, focusHeading, heading: title }: Props) {
   const t = useTranslations('map');
+  const states = onToggle ? 'state' : 'watch';
   const names = useSeatNames();
   const helpId = useId();
   const rows = useMemo(() => gridRows(seats), [seats]);
@@ -70,7 +74,7 @@ export function SeatMap({ seats, lookOf, onToggle, focusHeading }: Props) {
   return (
     <div className={styles.wrap}>
       <h2 ref={heading} tabIndex={-1} className={styles.heading}>
-        {t('heading')}
+        {title ?? t('heading')}
       </h2>
       <div className={styles.scroll} ref={scroller}>
         <div className={styles.stage}>{t('stage')}</div>
@@ -107,7 +111,7 @@ export function SeatMap({ seats, lookOf, onToggle, focusHeading }: Props) {
                     }}
                     role="gridcell"
                     tabIndex={r === at.r && c === at.c ? 0 : -1}
-                    aria-label={names.full(seat, look)}
+                    aria-label={names.full(seat, look, states)}
                     aria-selected={onToggle && open ? look === 'picked' : undefined}
                     aria-disabled={onToggle && !open ? true : undefined}
                     className={`${styles.seat} ${styles[look]} ${seat.number === 1 && c > 0 ? styles.aisle : ''}`}
@@ -126,16 +130,16 @@ export function SeatMap({ seats, lookOf, onToggle, focusHeading }: Props) {
         </div>
       </div>
       <p id={helpId} className={styles.help}>
-        {t('help')}
+        {t(onToggle ? 'help' : 'helpWatch')}
       </p>
       <p className={styles.readout} aria-hidden="true">
-        {shown ? names.full(shown, lookOf(shown)) : ' '}
+        {shown ? names.full(shown, lookOf(shown), states) : ' '}
       </p>
       <ul className={styles.legend} aria-label={t('legend')}>
-        {LEGEND.map((look) => (
+        {(onToggle ? LEGEND : WATCH_LEGEND).map((look) => (
           <li key={look}>
             <span className={`${styles.seat} ${styles[look]} ${styles.key}`} aria-hidden="true" />
-            {t(`state.${look}`)}
+            {t(`${states}.${look}`)}
           </li>
         ))}
       </ul>

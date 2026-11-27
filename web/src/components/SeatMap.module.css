@@ -1,5 +1,5 @@
-/* 24 px pitch: WCAG 2.2 target size. A parent may set --seat and --seat-gap for a
-   read-only map where nothing is a target. */
+/* 24 px pitch: WCAG 2.2 target size. A parent may set --seat, --seat-gap and --seat-font
+   for a read-only map where nothing is a target. */
 .wrap {
   --pitch: calc(var(--seat, 20px) + var(--seat-gap, 4px));
   --aisle: 10px;
@@ -89,7 +89,7 @@
   border: 1.5px solid var(--muted);
   border-radius: 3px 3px 6px 6px;
   background: var(--paper);
-  font-size: 11px;
+  font-size: var(--seat-font, 11px);
   line-height: 1;
   cursor: default;
   user-select: none;

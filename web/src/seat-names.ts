@@ -10,8 +10,9 @@ export function useSeatNames() {
   return {
     money,
     short: (s: SeatView) => t('short', parts(s)),
-    full: (s: SeatView, look: SeatLook) =>
-      t('seat', { ...parts(s), price: money(s.priceCents), state: t(`state.${look}`) }),
+    // `watch` names states from the outside (`paying`), for a map nobody is buying on.
+    full: (s: SeatView, look: SeatLook, states: 'state' | 'watch' = 'state') =>
+      t('seat', { ...parts(s), price: money(s.priceCents), state: t(`${states}.${look}`) }),
     list: (seats: SeatView[]) => seats.map((s) => t('short', parts(s))).join('; '),
   };
 }

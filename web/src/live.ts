@@ -39,8 +39,7 @@ export function liveSocket() {
 }
 
 // Rooms are per connection, so every reconnect has to ask to watch again.
-export function watchShow(showId: string, onConnect: () => void) {
-  const s = liveSocket();
+export function watchShow(showId: string, onConnect: () => void, s: Socket = liveSocket()) {
   const watch = () => {
     s.emit('watch', { showId });
     onConnect();
@@ -61,7 +60,15 @@ export type LiveSeats = {
 
 // The seat map as the API last described it. `rows` is fetched once per refetch for the
 // static fields; `status` follows the socket.
-export function useLiveSeats(showId: string, enabled: boolean): LiveSeats | null {
+//
+// `ownSocket` is for a page that watches more than one show: a `seats` message does not say
+// which show it is for, so two shows on the tab's one socket would patch each other's maps.
+// Rooms are per socket, so a socket per show keeps every message unambiguous.
+export function useLiveSeats(
+  showId: string,
+  enabled: boolean,
+  ownSocket = false,
+): LiveSeats | null {
   const state = useRef<SeatState>({ v: -1, seats: new Map() });
   const [rows, setRows] = useState<SeatRow[] | null>(null);
   const [status, setStatus] = useState<Map<string, SeatStatus>>(new Map());
@@ -95,18 +102,21 @@ export function useLiveSeats(showId: string, enabled: boolean): LiveSeats | null
       if (applyDiff(state.current, msg) === 'refetch') void refetch();
       else setStatus(new Map(state.current.seats));
     };
-    const s = liveSocket();
+    const s = ownSocket
+      ? io(API_URL + '/live', { withCredentials: true, forceNew: true })
+      : liveSocket();
     s.on('seats', onSeats);
     // Fetched once now so the map shows even with no socket, and again on every (re)connect,
     // because diffs sent before the room join never reach this tab.
-    const stop = watchShow(showId, () => void refetch());
+    const stop = watchShow(showId, () => void refetch(), s);
     if (!s.connected) void refetch();
     return () => {
       alive = false;
       s.off('seats', onSeats);
       stop();
+      if (ownSocket) s.disconnect();
     };
-  }, [showId, enabled]);
+  }, [showId, enabled, ownSocket]);
 
   if (!rows) return null;
   return { rows, status, refetch: () => refetchRef.current() };
