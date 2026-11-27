@@ -15,6 +15,8 @@ import { HoodBus } from '../seats/hood-bus';
 import { SeatEvents } from '../seats/seat-events';
 
 const BATCH = 200;
+// Long enough that a capture queued at the sale has had its first tries.
+const CAPTURE_STALE_MS = 60_000;
 
 type Hold = Prisma.HoldGetPayload<{
   include: { show: true; fan: { select: { displayName: true } } };
@@ -50,6 +52,23 @@ export class SweepJob {
     for (const { holdId } of paying) {
       await this.guarded(holdId, (h) => this.settle(h));
     }
+    await this.requeueCaptures(now);
+  }
+
+  // A sold order waits on its capture job alone. That job is dropped after its last retry,
+  // and a crash between the sale's commit and the enqueue never makes one, so without this
+  // the fan would hold a ticket whose money is never taken. Same job id, so an order whose
+  // capture is still queued is not queued twice.
+  private async requeueCaptures(now: Date) {
+    const stale = await this.prisma.order.findMany({
+      where: {
+        payment: 'authorized',
+        createdAt: { lte: new Date(now.getTime() - CAPTURE_STALE_MS) },
+      },
+      select: { id: true },
+      take: BATCH,
+    });
+    for (const { id } of stale) await this.queues.capture(id);
   }
 
   // One hold at a time, and one hold's failure (a provider outage on its retrieve) must not

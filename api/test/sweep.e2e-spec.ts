@@ -1,5 +1,6 @@
 import { Logger } from '@nestjs/common';
 import { makeQueue, QUEUES } from '../src/queues';
+import { CaptureJob } from '../src/pay/capture.job';
 import { FinishService } from '../src/pay/finish.service';
 import { StubProvider } from '../src/pay/stub.provider';
 import { SweepJob } from '../src/holds/sweep.job';
@@ -242,6 +243,36 @@ describe('sweeper', () => {
     const ids = seats.map((s) => s.id);
     for (const s of await seatRows(ids)) expect(s.status).toBe('sold');
     expect(await w.db.ticket.count({ where: { seatId: { in: ids } } })).toBe(2);
+  });
+
+  it('re-queues the capture of an order left authorized for over a minute', async () => {
+    const captureQueue = makeQueue(QUEUES.capture);
+    try {
+      const { holdId } = await payingHold(['C-3-01']);
+      await w.authorize(holdId);
+      await w.tick();
+      await w.get(FinishService).finish(holdId);
+      const order = await w.db.order.findUniqueOrThrow({ where: { holdId } });
+      // The capture job ran out of retries, or the process died before queueing it.
+      await (await captureQueue.getJob(`capture-${order.id}`))!.remove();
+      const age = (ms: number) =>
+        w.db.order.update({
+          where: { id: order.id },
+          data: { createdAt: new Date(w.clock.now().getTime() - ms) },
+        });
+
+      await age(30_000);
+      await sweep();
+      expect(await captureQueue.getJob(`capture-${order.id}`)).toBeFalsy();
+
+      await age(61_000);
+      await sweep();
+      expect(await captureQueue.getJob(`capture-${order.id}`)).toBeTruthy();
+      expect(await w.get(CaptureJob).run(order.id)).toBe('captured');
+      await w.db.ledgerEntry.deleteMany();
+    } finally {
+      await captureQueue.close();
+    }
   });
 
   it('keeps sweeping the other holds when one retrieve throws', async () => {
