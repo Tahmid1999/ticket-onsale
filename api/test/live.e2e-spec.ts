@@ -157,6 +157,7 @@ describe('live seat map and queue', () => {
     await tick();
     await until(() => a.got.seats.length > 0 && b.got.seats.length > 0);
     const want = {
+      showId,
       from: 0,
       v: 1,
       changed: [

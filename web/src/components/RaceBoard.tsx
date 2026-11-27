@@ -3,7 +3,8 @@
 import { useFormatter, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, raceNow, startRace, type RaceStore, type RaceView } from '@/api';
-import { useLiveSeats } from '@/live';
+import type { Socket } from 'socket.io-client';
+import { pageSocket, useLiveSeats } from '@/live';
 import { seatViews, type SeatView } from '@/seats';
 import { SeatMap } from './SeatMap';
 import styles from './RaceBoard.module.css';
@@ -14,9 +15,9 @@ const BOTS = 2000;
 
 const lookOf = (s: SeatView) => s.status;
 
-function RaceMap({ showId, name }: { showId: string; name: string }) {
+function RaceMap({ showId, name, socket }: { showId: string; name: string; socket: Socket }) {
   const t = useTranslations('race');
-  const live = useLiveSeats(showId, true, true);
+  const live = useLiveSeats(showId, true, socket);
   const rows = live?.rows;
   const status = live?.status;
   const seats = useMemo(() => (rows && status ? seatViews(rows, status) : []), [rows, status]);
@@ -49,6 +50,16 @@ export function RaceBoard() {
   const [note, setNote] = useState('');
   const pollNow = useRef<() => void>(() => {});
   const last = useRef<RaceView | null>(null);
+  const [socket, setSocket] = useState<Socket | null>(null);
+
+  // One socket for both maps; each `seats` message names its show.
+  useEffect(() => {
+    const s = pageSocket();
+    setSocket(s);
+    return () => {
+      s.disconnect();
+    };
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -180,10 +191,20 @@ export function RaceBoard() {
         </tbody>
       </table>
 
-      {race ? (
+      {race && socket ? (
         <div className={styles.maps}>
-          <RaceMap key={race.stores.naive.showId} showId={race.stores.naive.showId} name={t('naive')} />
-          <RaceMap key={race.stores.real.showId} showId={race.stores.real.showId} name={t('real')} />
+          <RaceMap
+            key={race.stores.naive.showId}
+            showId={race.stores.naive.showId}
+            name={t('naive')}
+            socket={socket}
+          />
+          <RaceMap
+            key={race.stores.real.showId}
+            showId={race.stores.real.showId}
+            name={t('real')}
+            socket={socket}
+          />
         </div>
       ) : null}
     </div>

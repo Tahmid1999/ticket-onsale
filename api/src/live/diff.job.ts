@@ -61,6 +61,7 @@ export class DiffJob {
       );
       const from = Number((await this.redis.get(diffVersionKey(showId))) ?? 0);
       const msg: SeatsMsg = {
+        showId,
         from,
         v: show.seatVersion,
         changed: seats.map((s) => [s.id, s.status]),
