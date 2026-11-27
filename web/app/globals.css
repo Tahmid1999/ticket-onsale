@@ -40,8 +40,38 @@ a {
 }
 
 button {
+  padding: 5px 10px;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
   font: inherit;
-  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--tint);
+}
+
+button:disabled {
+  border-color: var(--rule);
+  color: var(--muted);
+  cursor: default;
+}
+
+button.primary {
+  background: var(--ink);
+  color: #fff;
+}
+
+button.primary:hover:not(:disabled) {
+  background: #142640;
+}
+
+button.primary:disabled {
+  background: var(--tint);
+  color: var(--muted);
 }
 
 :focus-visible {

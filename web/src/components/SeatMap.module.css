@@ -1,0 +1,177 @@
+/* 24 px pitch: WCAG 2.2 target size. A parent may set --seat and --seat-gap for a
+   read-only map where nothing is a target. */
+.wrap {
+  --pitch: calc(var(--seat, 20px) + var(--seat-gap, 4px));
+  --aisle: 10px;
+  min-width: 0;
+}
+
+.scroll {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.stage,
+.sections,
+.grid {
+  width: max-content;
+  margin-left: calc(var(--pitch) + 2px);
+}
+
+.stage {
+  width: calc(50 * var(--pitch) - var(--seat-gap, 4px) + 2 * var(--aisle));
+  margin-bottom: 8px;
+  padding: 2px 0;
+  border-bottom: 2px solid var(--text);
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  font-weight: 650;
+}
+
+.sections {
+  display: flex;
+  gap: var(--aisle);
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.w15 {
+  width: calc(15 * var(--pitch) - var(--seat-gap, 4px));
+}
+
+.w20 {
+  width: calc(20 * var(--pitch) - var(--seat-gap, 4px));
+}
+
+.grid {
+  margin-left: 0;
+}
+
+.row {
+  display: flex;
+  gap: var(--seat-gap, 4px);
+  align-items: center;
+  margin-bottom: var(--seat-gap, 4px);
+}
+
+.rowName {
+  width: calc(var(--pitch) - var(--seat-gap, 4px) + 2px);
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.seat {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--seat, 20px);
+  height: var(--seat, 20px);
+  border: 1.5px solid var(--muted);
+  border-radius: 3px 3px 6px 6px;
+  background: var(--paper);
+  font-size: 11px;
+  line-height: 1;
+  cursor: default;
+  user-select: none;
+  transition: background-color 120ms linear;
+}
+
+.seat:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+
+.aisle {
+  margin-left: var(--aisle);
+}
+
+.free,
+.picked {
+  cursor: pointer;
+}
+
+.free:hover {
+  background: var(--tint);
+}
+
+.picked {
+  border: 2px solid var(--ink);
+  color: var(--ink);
+}
+
+.picked::after {
+  content: '✓';
+  font-weight: 700;
+}
+
+.held {
+  border-color: var(--sold);
+  background: repeating-linear-gradient(-45deg, var(--sold) 0 1.5px, var(--paper) 1.5px 4px);
+}
+
+.yours {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+
+.yours::after {
+  content: '◆';
+  font-size: 13px;
+}
+
+.paying {
+  border-color: var(--paying);
+  background: var(--paying);
+  color: var(--text);
+}
+
+.paying::after {
+  content: '€';
+  font-weight: 700;
+}
+
+.sold {
+  border-color: var(--sold);
+  background: var(--sold);
+}
+
+.help,
+.readout {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.readout {
+  min-height: 1.45em;
+  margin-top: 2px;
+  color: var(--text);
+  font-family: var(--mono);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.key {
+  width: 16px;
+  height: 16px;
+  font-size: 10px;
+  cursor: default;
+}

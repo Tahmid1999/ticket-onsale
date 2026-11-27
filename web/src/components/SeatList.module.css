@@ -1,0 +1,47 @@
+.list h2,
+.list h3 {
+  font-size: 13px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.list h3 {
+  margin-top: 14px;
+}
+
+.best,
+.picked {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.best li + li {
+  margin-top: 4px;
+}
+
+.picked li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.price {
+  font-variant-numeric: tabular-nums;
+}
+
+.none {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
