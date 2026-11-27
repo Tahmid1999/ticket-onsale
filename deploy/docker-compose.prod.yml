@@ -82,7 +82,9 @@ services:
       - pgdata:/var/lib/postgresql/data
       - ./pg-init.prod.sh:/docker-entrypoint-initdb.d/pg-init.sh:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      # Over TCP: on first boot the entrypoint runs the init scripts on a socket-only server,
+      # and a socket check would call that ready before the roles exist.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
       interval: 5s
       timeout: 3s
       retries: 10
