@@ -5,6 +5,8 @@ import { DiffSchedule } from './live/diff.job';
 import { PayWorkers } from './pay/pay-workers';
 import { StubTickerSchedule } from './pay/stub-ticker.job';
 import { AdmitSchedule } from './queue/admit.job';
+import { BotsWorker } from './race/bots.job';
+import { RaceCleanupSchedule } from './race/race-cleanup.job';
 import { WorkerModule } from './worker.module';
 
 async function main() {
@@ -15,6 +17,8 @@ async function main() {
   await app.get(SweepSchedule).start();
   await app.get(DiffSchedule).start();
   app.get(PayWorkers).start();
+  app.get(BotsWorker).start();
+  await app.get(RaceCleanupSchedule).start();
 }
 
 void main();

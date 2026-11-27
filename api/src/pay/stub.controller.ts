@@ -5,6 +5,7 @@ import {
   Param,
   Post,
 } from '@nestjs/common';
+import { isBotKey } from '../race/bot-key';
 import { StubProvider } from './stub.provider';
 
 @Controller('stub')
@@ -15,8 +16,7 @@ export class StubController {
   // Real Stripe intents are never in StubIntent, so they 404 here whatever the caller sends.
   @Post('intents/:id/authorize')
   authorize(@Param('id') id: string, @Headers('x-bot-key') botKey?: string) {
-    const bot = !!process.env.BOT_KEY && botKey === process.env.BOT_KEY;
-    if (!bot && process.env.PAY_PROVIDER_FOR_HUMANS !== 'stub') {
+    if (!isBotKey(botKey) && process.env.PAY_PROVIDER_FOR_HUMANS !== 'stub') {
       throw new ForbiddenException();
     }
     return this.stub.stubAuthorize(id);

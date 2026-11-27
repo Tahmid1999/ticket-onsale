@@ -18,6 +18,9 @@ import { PayWorkers } from './pay/pay-workers';
 import { SweepJob, SweepSchedule } from './holds/sweep.job';
 import { WebhookJob } from './pay/webhook.job';
 import { DiffJob, DiffSchedule } from './live/diff.job';
+import { BotsJob, BotsWorker } from './race/bots.job';
+import { NaiveService } from './race/naive.service';
+import { RaceCleanupJob, RaceCleanupSchedule } from './race/race-cleanup.job';
 
 @Module({
   providers: [
@@ -41,6 +44,11 @@ import { DiffJob, DiffSchedule } from './live/diff.job';
     SweepSchedule,
     DiffJob,
     DiffSchedule,
+    NaiveService,
+    BotsJob,
+    BotsWorker,
+    RaceCleanupJob,
+    RaceCleanupSchedule,
     { provide: RNG, useValue: Math.random },
     { provide: REDIS, useClass: AppRedis },
     { provide: CLOCK, useClass: SystemClock },

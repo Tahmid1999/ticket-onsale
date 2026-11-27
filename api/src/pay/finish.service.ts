@@ -10,7 +10,7 @@ import { PaymentProviders } from './payment-providers.service';
 import { PayQueues } from './pay-queues';
 
 const VAT_BPS = 700;
-const PLATFORM_FEE = 0.04;
+export const PLATFORM_FEE = 0.04;
 
 export type FinishResult =
   'sold' | 'already_sold' | 'lost' | 'gone' | 'freed' | 'waiting' | 'noop';

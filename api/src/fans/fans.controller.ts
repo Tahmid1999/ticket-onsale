@@ -1,6 +1,7 @@
 import { Controller, Post, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { FAN_COOKIE, fanIdFrom } from './fan-cookie';
+import { isBotKey } from '../race/bot-key';
 import { FansService } from './fans.service';
 
 @Controller('fans')
@@ -14,7 +15,10 @@ export class FansController {
     if (existing) {
       return { id: existing.id, displayName: existing.displayName };
     }
-    const fan = await this.fans.createGuest(req.ip ?? '');
+    const fan = await this.fans.createGuest(
+      req.ip ?? '',
+      isBotKey(req.headers['x-bot-key']),
+    );
     res.cookie(FAN_COOKIE, fan.id, {
       signed: true,
       httpOnly: true,

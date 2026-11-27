@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { CLOCK, type Clock } from '../clock';
 import { PrismaService } from '../prisma.service';
+import { NaiveService } from '../race/naive.service';
 import { FinishService } from './finish.service';
 import { PaymentProviders } from './payment-providers.service';
 
@@ -16,6 +17,7 @@ export class WebhookJob {
     private readonly prisma: PrismaService,
     private readonly providers: PaymentProviders,
     private readonly finish: FinishService,
+    private readonly naive: NaiveService,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
@@ -40,7 +42,12 @@ export class WebhookJob {
       include: { show: { select: { mode: true } }, order: true },
     });
     if (!hold) return 'unknown_intent';
-    if (hold.show.mode === 'naive') return 'naive';
+    // The naive store settles its own way: the charge is automatic, so success is final.
+    if (hold.show.mode === 'naive') {
+      return type === 'payment_intent.succeeded'
+        ? `naive_${await this.naive.onSucceeded(hold.id)}`
+        : 'naive';
+    }
     // finish runs inline, not queued: BullMQ drops an add whose jobId is already active, so
     // a queued finish could be swallowed by one still running from an earlier trigger, while
     // this event got marked processed. finish is idempotent and this job is deduped by event id.

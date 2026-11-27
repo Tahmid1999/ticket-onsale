@@ -8,6 +8,7 @@ import {
 import { CLOCK, type Clock } from '../clock';
 import { PrismaService } from '../prisma.service';
 import { RNG } from '../queue/queue.service';
+import { raceTimeScale } from '../race/time-scale';
 import {
   CaptureRefused,
   type Intent,
@@ -128,7 +129,10 @@ export class StubProvider implements PaymentProvider {
             select: { kind: true },
           })
         : null;
-      d = drawAuthorize(this.rng, show?.kind === 'race' ? 'race' : 'real');
+      const race = show?.kind === 'race';
+      d = drawAuthorize(this.rng, race ? 'race' : 'real');
+      // Shrunk with the race's hold, so a slow bank screen still outlasts it.
+      if (race) d = { ...d, delayMs: Math.round(d.delayMs * raceTimeScale()) };
     }
     const authorizeAt = new Date(this.clock.now().getTime() + d.delayMs);
     // The status guard makes two concurrent authorizes race on one row, not both win.

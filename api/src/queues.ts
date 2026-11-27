@@ -1,4 +1,4 @@
-import { Job, Queue, Worker } from 'bullmq';
+import { Job, Queue, Worker, type WorkerOptions } from 'bullmq';
 
 export const QUEUES = {
   webhook: 'webhook',
@@ -11,6 +11,7 @@ export const QUEUES = {
   diff: 'diff',
   bots: 'bots',
   rollover: 'rollover',
+  raceCleanup: 'race-cleanup',
 } as const;
 
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];
@@ -32,6 +33,7 @@ export function makeQueue(name: QueueName) {
 export function makeWorker(
   name: QueueName,
   fn: (job: Job) => Promise<unknown>,
+  opts: Omit<WorkerOptions, 'connection'> = {},
 ) {
-  return new Worker(name, fn, { connection: connection() });
+  return new Worker(name, fn, { ...opts, connection: connection() });
 }

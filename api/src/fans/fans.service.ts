@@ -24,9 +24,11 @@ export class FansService {
     return this.prisma.fan.findUnique({ where: { id } });
   }
 
-  async createGuest(ip: string) {
+  // Race bots all come from the worker's one address, so the per-IP limit would stop them
+  // at ten; the bot key is what lets them past it.
+  async createGuest(ip: string, isBot = false) {
     const hash = ipHash(ip);
-    if (!(await limit(this.redis, `fans:${hash}`, 10, HOUR))) {
+    if (!isBot && !(await limit(this.redis, `fans:${hash}`, 10, HOUR))) {
       throw new HttpException(
         'too many new guests',
         HttpStatus.TOO_MANY_REQUESTS,
@@ -34,7 +36,7 @@ export class FansService {
     }
     const digits = String(Math.floor(Math.random() * 10_000)).padStart(4, '0');
     return this.prisma.fan.create({
-      data: { displayName: `Guest ${digits}`, ipHash: hash, isBot: false },
+      data: { displayName: `Guest ${digits}`, ipHash: hash, isBot },
     });
   }
 }

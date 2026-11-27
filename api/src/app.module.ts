@@ -27,6 +27,10 @@ import { PayController } from './pay/pay.controller';
 import { PayQueues } from './pay/pay-queues';
 import { WebhookController } from './pay/webhook.controller';
 import { LiveGateway } from './live/live.gateway';
+import { NaiveController } from './race/naive.controller';
+import { NaiveService } from './race/naive.service';
+import { RaceController } from './race/race.controller';
+import { RaceService } from './race/race.service';
 
 @Module({
   controllers: [
@@ -39,6 +43,8 @@ import { LiveGateway } from './live/live.gateway';
     TicketsController,
     PayController,
     WebhookController,
+    NaiveController,
+    RaceController,
   ],
   providers: [
     PrismaService,
@@ -57,6 +63,8 @@ import { LiveGateway } from './live/live.gateway';
     PaymentProviders,
     PayQueues,
     LiveGateway,
+    NaiveService,
+    RaceService,
     JwtService,
     { provide: RNG, useValue: Math.random },
     { provide: REDIS, useClass: AppRedis },

@@ -2,7 +2,7 @@ import { createHmac } from 'node:crypto';
 import { createServer, type Server } from 'node:http';
 import { INestApplication } from '@nestjs/common';
 import { TestingModule } from '@nestjs/testing';
-import { PrismaClient, type ShowMode } from '@prisma/client';
+import { PrismaClient, type ShowKind, type ShowMode } from '@prisma/client';
 import Redis from 'ioredis';
 import Stripe from 'stripe';
 import { FixedClock } from '../src/clock';
@@ -112,15 +112,18 @@ export class PayWorld {
     return this.worker.get(type);
   }
 
-  async show(mode: ShowMode = 'real') {
+  async show(
+    mode: ShowMode = 'real',
+    o: { kind?: ShowKind; startsAt?: Date } = {},
+  ) {
     const show = await this.api.get(ShowsService).createShow({
       workspaceId: this.workspaceId,
       venueId: this.venueId,
       title: 'Evening',
-      startsAt: new Date('2026-12-20T19:00:00Z'),
+      startsAt: o.startsAt ?? new Date('2026-12-20T19:00:00Z'),
       onSaleAt: new Date('2026-12-01T10:00:00Z'),
       mode,
-      kind: 'onsale',
+      kind: o.kind ?? 'onsale',
     });
     const seats = await this.db.seat.findMany({
       where: { showId: show.id },
