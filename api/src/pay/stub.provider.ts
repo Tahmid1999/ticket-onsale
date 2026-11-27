@@ -1,4 +1,4 @@
-import { createHash } from 'crypto';
+import { createHmac } from 'crypto';
 import {
   ConflictException,
   Inject,
@@ -26,8 +26,17 @@ type Row = {
   holdId: string | null;
 };
 
+// Keyed, because the idempotency key is built from the hold id and the hold id is public
+// on the ops view; an unkeyed hash would let anyone compute the intent id, and so its
+// client secret. Still the same id for the same key, so createIntent stays idempotent.
 const digest = (s: string) =>
-  createHash('sha256').update(s).digest('hex').slice(0, 24);
+  createHmac(
+    'sha256',
+    process.env.STUB_WEBHOOK_SECRET || process.env.COOKIE_SECRET!,
+  )
+    .update(s)
+    .digest('hex')
+    .slice(0, 24);
 
 const toIntent = (r: Row): Intent => ({
   id: r.id,

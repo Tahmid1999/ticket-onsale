@@ -1,10 +1,12 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
   HttpException,
   HttpStatus,
   Inject,
+  Logger,
   NotFoundException,
   Param,
   Post,
@@ -42,6 +44,8 @@ const shortId = (id: string) =>
 
 @Controller('ops')
 export class OpsController {
+  private readonly log = new Logger(OpsController.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly ledger: LedgerService,
@@ -53,11 +57,23 @@ export class OpsController {
   // couple of seconds per endpoint and argument is all the database ever sees.
   private async cached<T>(key: string, load: () => Promise<T>): Promise<T> {
     const k = `ops:cache:${key}`;
-    const hit = await this.redis.get(k);
+    // A cache that is down must not take the page with it: compute directly instead.
+    const hit = await this.redis.get(k).catch((e) => this.cacheDown(e));
     if (hit) return JSON.parse(hit) as T;
     const value = await load();
-    await this.redis.set(k, JSON.stringify(value), 'PX', CACHE_MS);
+    await this.redis
+      .set(k, JSON.stringify(value), 'PX', CACHE_MS)
+      .catch((e) => this.cacheDown(e));
     return value;
+  }
+
+  private warned = false;
+  private cacheDown(e: unknown) {
+    if (!this.warned) {
+      this.warned = true;
+      this.log.warn(`ops cache unavailable, querying directly: ${String(e)}`);
+    }
+    return null;
   }
 
   private async seatCounts(showIds: string[]) {
@@ -155,7 +171,9 @@ export class OpsController {
   }
 
   @Get('holds')
-  holds(@Query('show') show?: string) {
+  holds(@Query('show') show?: string | string[]) {
+    // ?show=a&show=b arrives as an array, which Prisma would take as something else.
+    if (Array.isArray(show)) throw new BadRequestException();
     return this.cached(`holds:${(show ?? '').slice(0, 40)}`, () =>
       this.loadHolds(show),
     );
@@ -178,7 +196,7 @@ export class OpsController {
     return holds.map((h) => {
       const mine = seats.filter((s) => s.holdId === h.id);
       return {
-        id: h.id,
+        id: shortId(h.id),
         show: h.showId,
         fan: h.fan.displayName,
         status: h.status,

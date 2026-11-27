@@ -1,5 +1,8 @@
 /* eslint-disable @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-return -- response bodies are read as loose JSON */
+import { createHash } from 'node:crypto';
 import { type IncomingMessage, request as httpRequest } from 'node:http';
+import type Redis from 'ioredis';
+import { REDIS } from '../src/redis';
 import { ipHash } from '../src/fans/fans.service';
 import { CaptureJob } from '../src/pay/capture.job';
 import { FinishService } from '../src/pay/finish.service';
@@ -193,8 +196,15 @@ describe('ops view and hood stream', () => {
     const intents = await w.db.stubIntent.findMany();
     expect(intents.length).toBeGreaterThan(0);
     const holds = await w.db.hold.findMany();
+    // The intent id used to be a plain hash of the hold id, which the holds table shows.
+    const oldFormula = (holdId: string) =>
+      `pi_stub_${createHash('sha256').update(`pi:hold:${holdId}`).digest('hex').slice(0, 24)}`;
+    const paid = holds.filter((h) => h.paymentIntentId);
+    expect(paid.length).toBeGreaterThan(0);
+    for (const h of paid) expect(h.paymentIntentId).not.toBe(oldFormula(h.id));
     const forbidden = [
       ...fanIds,
+      ...holds.flatMap((h) => [h.id, oldFormula(h.id)]),
       ...hashes,
       ...intents.flatMap((i) => [i.id, i.id.slice(8), i.chargeId ?? i.id]),
       ...holds.map((h) => h.paymentIntentId ?? 'none'),
@@ -211,6 +221,36 @@ describe('ops view and hood stream', () => {
         (s) => s.includes('_secret_') || forbidden.some((f) => s.includes(f)),
       );
       expect({ path, found }).toEqual({ path, found: [] });
+    }
+    // Everything the hood published while this world ran.
+    const hood = strings(w.hood).filter(
+      (s) => s.includes('_secret_') || forbidden.some((f) => s.includes(f)),
+    );
+    expect(w.hood.length).toBeGreaterThan(0);
+    expect(hood).toEqual([]);
+  });
+
+  it('shows holds under a short hash, not the hold id', async () => {
+    const [h] = (await getJson(`/ops/holds?show=${showId}`)) as Json[];
+    const real = await w.db.hold.findFirstOrThrow({
+      where: { status: 'paying', showId },
+    });
+    expect(h.id).toMatch(/^[0-9a-f]{8}$/);
+    expect(h.id).not.toBe(real.id);
+  });
+
+  it('rejects a repeated show parameter', async () => {
+    expect((await get(`/ops/holds?show=a&show=b`)).status).toBe(400);
+  });
+
+  it('still answers when Redis fails the cache', async () => {
+    const redis = w.api.get<Redis>(REDIS);
+    const spy = jest.spyOn(redis, 'get').mockRejectedValue(new Error('down'));
+    try {
+      expect((await get('/ops/shows')).status).toBe(200);
+      expect((await get('/ops/shows')).status).toBe(200);
+    } finally {
+      spy.mockRestore();
     }
   });
 
