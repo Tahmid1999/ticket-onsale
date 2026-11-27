@@ -8,8 +8,10 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@ant-design/nextjs-registry": "^1.3.0",
     "@stripe/react-stripe-js": "^7.1.0",
     "@stripe/stripe-js": "^10.4.0",
+    "antd": "^5.29.3",
     "next": "^15.5.29",
     "next-intl": "^4.16.2",
     "qrcode": "^1.5.4",

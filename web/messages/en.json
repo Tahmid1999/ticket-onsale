@@ -148,5 +148,113 @@
     "stripeCookies": "When the card form opens, and only then, Stripe's own script loads and sets its cookies (such as __stripe_mid) for fraud checks. With the test stub it never loads.",
     "device": "Your tickets are also kept in this browser's local storage, so they show when the ticket server can't be reached. Clearing site data removes them.",
     "retention": "Not built yet: deleting guest data after 24 hours, and Download my data and Delete my data. They come in the next version (slice 2). Until then guest rows stay in the database."
+  },
+  "ops": {
+    "title": "Ops view",
+    "readOnly": "Read-only. Fans appear as guest numbers.",
+    "failed": "The API did not answer. Trying again.",
+    "empty": "Nothing here yet.",
+    "loading": "Loading…",
+    "tabs": {
+      "shows": "Shows",
+      "sales": "Sales",
+      "holds": "Holds",
+      "webhooks": "Webhooks",
+      "ledger": "Ledger",
+      "races": "Races"
+    },
+    "col": {
+      "show": "Show",
+      "title": "Title",
+      "workspace": "Workspace",
+      "mode": "Mode",
+      "kind": "Kind",
+      "starts": "Starts",
+      "free": "Free",
+      "held": "Held",
+      "paying": "Paying",
+      "sold": "Sold",
+      "hold": "Hold",
+      "fan": "Guest",
+      "seats": "Seats",
+      "provider": "Provider",
+      "status": "Status",
+      "until": "Until",
+      "order": "Order",
+      "total": "Total (cents)",
+      "fee": "Platform fee (cents)",
+      "payment": "Payment",
+      "time": "Time",
+      "event": "Event",
+      "source": "Source",
+      "type": "Type",
+      "received": "Received",
+      "processed": "Processed",
+      "result": "Result",
+      "txn": "Transaction",
+      "account": "Account",
+      "amount": "Amount (cents)",
+      "ref": "Ref",
+      "started": "Started",
+      "naive": "Naive store",
+      "real": "This store",
+      "oversold": "Oversold",
+      "charged": "Charged for a lost seat",
+      "balance": "Balance (cents)",
+      "sim": "Simulated"
+    },
+    "sim": "sim",
+    "pending": "pending",
+    "sales": {
+      "pick": "Show",
+      "gross": "Gross (cents)",
+      "vat": "VAT (cents)",
+      "platformFee": "Platform fee (cents)",
+      "stripeFee": "Stripe fee (cents)",
+      "summary": "Totals for this show",
+      "orders": "Orders"
+    },
+    "webhooks": {
+      "duplicates": "Duplicate deliveries dropped: {n, number}",
+      "caption": "Last 200 events"
+    },
+    "ledger": {
+      "balances": "Balances",
+      "transactions": "Last transactions"
+    },
+    "admin": {
+      "label": "Admin",
+      "password": "Admin password",
+      "login": "Log in",
+      "wrong": "Wrong password.",
+      "tooMany": "Too many tries. Wait an hour.",
+      "failed": "Could not log in.",
+      "signedIn": "Signed in",
+      "reset": "Reset race",
+      "confirm": "Clear the race lock and counters so a new race can start? No sales or ledger rows are touched.",
+      "yes": "Reset",
+      "no": "Cancel",
+      "done": "Race state cleared ({n, number} keys).",
+      "resetFailed": "Reset failed."
+    }
+  },
+  "hood": {
+    "title": "Under the hood",
+    "intro": "Live events from the system itself, newest first. Guests are numbers; no fan ids or addresses leave the server.",
+    "pause": "Pause",
+    "resume": "Resume",
+    "clear": "Clear",
+    "connected": "Connected",
+    "reconnecting": "Reconnecting…",
+    "paused": "Paused. {n, plural, one {# newer event is} other {# newer events are}} waiting.",
+    "count": "{n, plural, one {# event} other {# events}} shown, up to 500",
+    "waiting": "Waiting for the first event. Take a hold on a show to see one.",
+    "col": {
+      "time": "Time",
+      "kind": "Kind",
+      "show": "Show",
+      "detail": "Detail"
+    },
+    "table": "System events"
   }
 }

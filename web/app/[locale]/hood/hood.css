@@ -1,0 +1,8 @@
+/* The page sits in an iframe with no site header, so it zeroes the body margin itself. */
+body {
+  margin: 0;
+  background: #fff;
+  color: #1b1f24;
+  font: 13px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+

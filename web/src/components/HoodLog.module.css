@@ -1,0 +1,82 @@
+.page {
+  padding: 10px 14px 20px;
+}
+
+.title {
+  margin: 0 0 2px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.intro {
+  margin: 0 0 8px;
+  color: #59616c;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-bottom: 8px;
+}
+
+.bar button {
+  padding: 3px 10px;
+  border: 1px solid #8d99ae;
+  border-radius: 2px;
+  background: #fff;
+  color: #1b1f24;
+  font: inherit;
+  cursor: pointer;
+}
+
+.bar button:hover {
+  background: #f3f5f7;
+}
+
+.bar button:focus-visible {
+  outline: 2px solid #1b1f24;
+  outline-offset: 2px;
+}
+
+.status {
+  color: #59616c;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+
+.table th {
+  padding: 3px 8px 3px 0;
+  border-bottom: 1px solid #cfd5dc;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-weight: 600;
+  text-align: left;
+}
+
+.table td {
+  padding: 2px 8px 2px 0;
+  border-bottom: 1px solid #eef0f3;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.table td:last-child {
+  width: 100%;
+  white-space: normal;
+}
+
+/* Red for failures only, and the kind name says it too. */
+.bad {
+  color: #b3261e;
+}
+
+.empty {
+  margin: 12px 0 0;
+  color: #59616c;
+}

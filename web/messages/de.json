@@ -148,5 +148,113 @@
     "stripeCookies": "Erst wenn sich das Kartenformular öffnet, lädt Stripe sein eigenes Skript und setzt seine Cookies (etwa __stripe_mid) zur Betrugsprüfung. Mit dem Test-Stub wird es nie geladen.",
     "device": "Deine Tickets liegen zusätzlich im lokalen Speicher dieses Browsers, damit sie auch erscheinen, wenn der Ticket-Server nicht erreichbar ist. Wenn du die Websitedaten löschst, sind sie weg.",
     "retention": "Noch nicht gebaut: das Löschen von Gastdaten nach 24 Stunden sowie „Meine Daten herunterladen“ und „Meine Daten löschen“. Das kommt in der nächsten Version (Slice 2). Bis dahin bleiben Gastdaten in der Datenbank."
+  },
+  "ops": {
+    "title": "Betriebsansicht",
+    "readOnly": "Nur lesen. Fans erscheinen als Gastnummern.",
+    "failed": "Die API antwortet nicht. Ich versuche es erneut.",
+    "empty": "Noch nichts da.",
+    "loading": "Lädt…",
+    "tabs": {
+      "shows": "Shows",
+      "sales": "Verkäufe",
+      "holds": "Reservierungen",
+      "webhooks": "Webhooks",
+      "ledger": "Hauptbuch",
+      "races": "Rennen"
+    },
+    "col": {
+      "show": "Show",
+      "title": "Titel",
+      "workspace": "Workspace",
+      "mode": "Modus",
+      "kind": "Art",
+      "starts": "Beginn",
+      "free": "Frei",
+      "held": "Gehalten",
+      "paying": "Zahlung",
+      "sold": "Verkauft",
+      "hold": "Hold",
+      "fan": "Gast",
+      "seats": "Plätze",
+      "provider": "Anbieter",
+      "status": "Status",
+      "until": "Bis",
+      "order": "Bestellung",
+      "total": "Summe (Cent)",
+      "fee": "Plattformgebühr (Cent)",
+      "payment": "Zahlung",
+      "time": "Zeit",
+      "event": "Event",
+      "source": "Quelle",
+      "type": "Typ",
+      "received": "Eingang",
+      "processed": "Verarbeitet",
+      "result": "Ergebnis",
+      "txn": "Buchung",
+      "account": "Konto",
+      "amount": "Betrag (Cent)",
+      "ref": "Referenz",
+      "started": "Gestartet",
+      "naive": "Naiver Shop",
+      "real": "Dieser Shop",
+      "oversold": "Überverkauft",
+      "charged": "Für verlorenen Platz belastet",
+      "balance": "Saldo (Cent)",
+      "sim": "Simuliert"
+    },
+    "sim": "sim",
+    "pending": "offen",
+    "sales": {
+      "pick": "Show",
+      "gross": "Brutto (Cent)",
+      "vat": "MwSt. (Cent)",
+      "platformFee": "Plattformgebühr (Cent)",
+      "stripeFee": "Stripe-Gebühr (Cent)",
+      "summary": "Summen für diese Show",
+      "orders": "Bestellungen"
+    },
+    "webhooks": {
+      "duplicates": "Doppelte Zustellungen verworfen: {n, number}",
+      "caption": "Letzte 200 Events"
+    },
+    "ledger": {
+      "balances": "Salden",
+      "transactions": "Letzte Buchungen"
+    },
+    "admin": {
+      "label": "Admin",
+      "password": "Admin-Passwort",
+      "login": "Anmelden",
+      "wrong": "Falsches Passwort.",
+      "tooMany": "Zu viele Versuche. Warte eine Stunde.",
+      "failed": "Anmeldung nicht möglich.",
+      "signedIn": "Angemeldet",
+      "reset": "Rennen zurücksetzen",
+      "confirm": "Rennsperre und Zähler löschen, damit ein neues Rennen starten kann? Verkäufe und Buchungen bleiben unberührt.",
+      "yes": "Zurücksetzen",
+      "no": "Abbrechen",
+      "done": "Rennstatus gelöscht ({n, number} Schlüssel).",
+      "resetFailed": "Zurücksetzen fehlgeschlagen."
+    }
+  },
+  "hood": {
+    "title": "Unter der Haube",
+    "intro": "Live-Ereignisse des Systems selbst, neueste zuerst. Gäste sind Nummern; keine Fan-IDs oder Adressen verlassen den Server.",
+    "pause": "Pausieren",
+    "resume": "Fortsetzen",
+    "clear": "Leeren",
+    "connected": "Verbunden",
+    "reconnecting": "Verbindung wird neu aufgebaut…",
+    "paused": "Pausiert. {n, plural, one {# neueres Ereignis wartet} other {# neuere Ereignisse warten}}.",
+    "count": "{n, plural, one {# Ereignis} other {# Ereignisse}} angezeigt, höchstens 500",
+    "waiting": "Warte auf das erste Ereignis. Reserviere Plätze in einer Show, um eines zu sehen.",
+    "col": {
+      "time": "Zeit",
+      "kind": "Art",
+      "show": "Show",
+      "detail": "Detail"
+    },
+    "table": "Systemereignisse"
   }
 }
