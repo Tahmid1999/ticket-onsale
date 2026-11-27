@@ -14,7 +14,7 @@ import {
   stubAuthorize,
   takeHold,
   type Hold,
-  type Provider,
+  type Payment,
   type Show,
 } from '@/api';
 import { useLiveSeats } from '@/live';
@@ -34,6 +34,11 @@ type Phase = 'loading' | 'down' | 'missing' | 'queue' | 'seats' | 'tickets';
 type Note = { text: string; error?: boolean };
 
 const passKey = (showId: string) => `pass:${showId}`;
+
+// The card went through (or the bank is deciding): nothing is left for the fan to enter,
+// and a second card form on the same intent would only fail. The ticket view waits instead.
+const paidFor = (p: Payment) =>
+  p.status === 'processing' || p.status === 'requires_capture' || p.status === 'succeeded';
 
 // The pass is a JWT; reading its exp locally saves a 401 on the first hold after a reload.
 function passLeftMs(pass: string) {
@@ -80,7 +85,7 @@ export function ShowFlow({ showId }: { showId: string }) {
   const [show, setShow] = useState<Show | null>(null);
   const [pass, setPass] = useState<string | null>(null);
   const [hold, setHold] = useState<Hold | null>(null);
-  const [payment, setPayment] = useState<{ clientSecret: string; provider: Provider } | null>(null);
+  const [payment, setPayment] = useState<Payment | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [acted, setActed] = useState(false);
@@ -123,12 +128,12 @@ export function ShowFlow({ showId }: { showId: string }) {
             // Same hold, same intent: /pay hands back the client secret it already made.
             const p = await pay(h.holdId);
             if (!alive) return;
-            setPayment(p);
             const back = takeBankReturn();
-            if (back === 'succeeded') {
+            if (back === 'succeeded' || paidFor(p)) {
               await confirmed(h.holdId);
               return alive && setPhase('tickets');
             }
+            setPayment(p);
           }
           setPass(readPass(showId));
           return setPhase('seats');
@@ -241,7 +246,7 @@ export function ShowFlow({ showId }: { showId: string }) {
         return say(t('errors.taken', { count: lost.length, seats: names.list(lost) }), true);
       }
       if (code === 'active_hold') {
-        setHold(await myHold(showId));
+        if (await resume(await myHold(showId))) return;
         return say(t('errors.active_hold'), true);
       }
       say(t(code === 'too_many' ? 'errors.too_many' : 'errors.network'), true);
@@ -278,7 +283,7 @@ export function ShowFlow({ showId }: { showId: string }) {
       clearHold();
       say(t('hold.released'));
     } catch (e) {
-      if (e instanceof ApiError && e.status === 409) setHold(await myHold(showId));
+      if (e instanceof ApiError && e.status === 409) await resume(await myHold(showId));
       else say(t('errors.network'), true);
     } finally {
       setBusy(false);
@@ -290,6 +295,21 @@ export function ShowFlow({ showId }: { showId: string }) {
     await confirmed(holdId).catch(() => {});
     setNote(null);
     setPhase('tickets');
+  };
+
+  // A hold this tab did not know about: another tab took it, or started paying for it. The
+  // same hold has the same intent, so /pay hands back what it already made; without it the
+  // fan would see the hold with no way to pay. True when it went to the tickets instead.
+  const resume = async (h: Hold | null) => {
+    setHold(h);
+    if (h?.status !== 'paying') return false;
+    const p = await pay(h.holdId);
+    if (paidFor(p)) {
+      await toTickets(h.holdId);
+      return true;
+    }
+    setPayment(p);
+    return false;
   };
 
   const stubPay = async () => {

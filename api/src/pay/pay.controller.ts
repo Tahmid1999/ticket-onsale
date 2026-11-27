@@ -52,12 +52,17 @@ export class PayController {
   @Post(':id/pay')
   async pay(@Param('id') id: string, @Req() req: FanRequest) {
     const hold = await this.owned(id, req.fanId);
-    // A reload of the card page lands here again and must get the same intent back.
+    // A reload of the card page lands here again and must get the same intent back, with
+    // its status: an intent already authorized must not get a second card form.
     if (hold.status === 'paying') {
       const intent = await this.providers
         .providerFor(hold.provider)
         .retrieve(hold.paymentIntentId!);
-      return { clientSecret: intent.clientSecret, provider: hold.provider };
+      return {
+        clientSecret: intent.clientSecret,
+        provider: hold.provider,
+        status: intent.status,
+      };
     }
     if (hold.status !== 'held') {
       throw new ConflictException({ error: 'not_active' });
@@ -122,7 +127,11 @@ export class PayController {
         provider: hold.provider,
       },
     });
-    return { clientSecret: intent.clientSecret, provider: hold.provider };
+    return {
+      clientSecret: intent.clientSecret,
+      provider: hold.provider,
+      status: intent.status,
+    };
   }
 
   // The browser is back from 3-D Secure. It says nothing about the outcome; finish asks the

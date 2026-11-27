@@ -132,6 +132,50 @@ test('a reload while paying resumes the same hold and intent', async ({ page }) 
   await waitForTicket(page, 'Door 3 · Block R · Row C · Seat 5');
 });
 
+test('a second tab that runs into the paying hold can still pay for it', async ({ browser }) => {
+  // One browser, two tabs: the same fan cookie, but each tab queues for its own pass.
+  const ctx = await browser.newContext();
+  const a = await ctx.newPage();
+  await a.goto(showPath('en'));
+  await a.getByRole('gridcell', { name: 'L, row D, seat 4, €42.00, free' }).click();
+  const b = await ctx.newPage();
+  await b.goto(showPath('en'));
+  await expect(b.getByRole('gridcell', { name: 'L, row D, seat 6, €42.00, free' })).toBeVisible();
+
+  await a.getByRole('button', { name: 'Hold 1 seat · €42.00' }).click();
+  await a.getByRole('button', { name: 'Pay €42.00 incl. VAT' }).click();
+  await expect(a.getByText(/^paying · /)).toBeVisible();
+
+  await b.getByRole('gridcell', { name: 'L, row D, seat 6, €42.00, free' }).click();
+  await b.getByRole('button', { name: 'Hold 1 seat · €42.00' }).click();
+  await expect(b.getByText('You already hold seats for this show. Here they are.')).toBeVisible();
+  await b.getByRole('button', { name: 'Pay with the test stub' }).click();
+  await waitForTicket(b, 'Door 1 · Block L · Row D · Seat 4');
+  await ctx.close();
+});
+
+test('a reload after the payment went through waits for the ticket, with no second payment', async ({
+  page,
+}) => {
+  await page.goto(showPath('en'));
+  await page.getByRole('gridcell', { name: 'L, row E, seat 2, €42.00, free' }).click();
+  await page.getByRole('button', { name: 'Hold 1 seat · €42.00' }).click();
+  await page.getByRole('button', { name: 'Pay €42.00 incl. VAT' }).click();
+  const authorized = page.waitForResponse((r) => r.url().endsWith('/authorize'));
+  await page.getByRole('button', { name: 'Pay with the test stub' }).click();
+  await authorized;
+
+  // The stub holds the authorization in processing for 1.2 s, so the reload lands on a
+  // paying hold whose money is already on its way.
+  const again = page.waitForResponse(isPay);
+  await page.reload();
+  const { status } = (await (await again).json()) as { status: string };
+  expect(['processing', 'requires_capture']).toContain(status);
+  await expect(page.getByText('Waiting for the bank. Your tickets show here as soon as it says yes.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Pay with the test stub' })).toHaveCount(0);
+  await waitForTicket(page, 'Door 1 · Block L · Row E · Seat 2');
+});
+
 test('/de shows the fan flow in German', async ({ page }) => {
   await page.goto(showPath('de', process.env.UPCOMING_SHOW_ID));
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
@@ -148,6 +192,22 @@ test('/de shows the fan flow in German', async ({ page }) => {
   await page.getByRole('link', { name: 'English' }).click();
   await expect(page).toHaveURL(new RegExp(`/en/shows/${process.env.SHOW_ID}$`));
   await expect(page.getByText(/^yours · [78]:\d\d left$/)).toBeVisible();
+});
+
+// The privacy page is in his own voice ("one cookie of mine"); everything else is the app.
+test('app copy says hold, not reserve, cart or lock, and never speaks as "I"', () => {
+  const banned = {
+    en: [/\breserv/i, /\bcart\b/i, /\block/i, /\bI\b/, /\bI'/],
+    de: [/reservier/i, /warenkorb/i, /sperr/i, /\bich\b/i],
+  };
+  for (const locale of ['en', 'de'] as const) {
+    const { privacy, ...app } = JSON.parse(
+      readFileSync(resolve(__dirname, `../messages/${locale}.json`), 'utf8'),
+    ) as Record<string, unknown>;
+    expect(privacy).toBeTruthy();
+    const copy = JSON.stringify(app);
+    for (const word of banned[locale]) expect(copy).not.toMatch(word);
+  }
 });
 
 test('no fan-facing string names an environment variable', () => {

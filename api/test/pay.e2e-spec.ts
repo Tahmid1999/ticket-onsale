@@ -65,6 +65,7 @@ describe('pay, finish and capture', () => {
       expect(again.body).toEqual({
         clientSecret: `${intents[0].id}_secret_stub`,
         provider: 'stub',
+        status: 'requires_payment_method',
       });
       expect(intents[0]).toMatchObject({
         amountCents: 11600,
@@ -85,6 +86,14 @@ describe('pay, finish and capture', () => {
       );
       const v = await w.db.show.findUniqueOrThrow({ where: { id: show.id } });
       expect(v.seatVersion).toBe(2);
+    });
+
+    it('tells a reloaded page the money is already authorized', async () => {
+      const { f, holdId } = await payingHold(['C-5-01']);
+      await w.authorize(holdId);
+      await w.tick();
+      const again = await w.pay(f, holdId);
+      expect(again.body).toMatchObject({ status: 'requires_capture' });
     });
 
     it('gives the paying window five minutes when the hold has less left', async () => {

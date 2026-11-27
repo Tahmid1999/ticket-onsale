@@ -97,8 +97,17 @@ export async function myHold(showId: string): Promise<Hold | null> {
 
 export const releaseHold = (holdId: string) => call<void>('DELETE', `/holds/${holdId}`);
 
-export const pay = (holdId: string) =>
-  call<{ clientSecret: string; provider: Provider }>('POST', `/holds/${holdId}/pay`);
+export type IntentStatus =
+  | 'requires_payment_method'
+  | 'requires_action'
+  | 'processing'
+  | 'requires_capture'
+  | 'succeeded'
+  | 'canceled';
+
+export type Payment = { clientSecret: string; provider: Provider; status: IntentStatus };
+
+export const pay = (holdId: string) => call<Payment>('POST', `/holds/${holdId}/pay`);
 
 export const confirmed = (holdId: string) => call<void>('POST', `/holds/${holdId}/confirmed`);
 
