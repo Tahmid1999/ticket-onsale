@@ -4,7 +4,6 @@ import { NestFactory } from '@nestjs/core';
 import { CLOCK, SystemClock, type Clock } from '../clock';
 import { BotsJob } from '../race/bots.job';
 import { AppRedis, REDIS } from '../redis';
-import { RolloverJob } from './rollover.job';
 import { PrismaService } from '../prisma.service';
 import { ShowsService } from '../shows/shows.service';
 import { DemoSales, seedTarget, SLACK, WEEK_MS } from './demo-sales';
@@ -81,7 +80,6 @@ export class Seeder {
     ShowsService,
     BotsJob,
     DemoSales,
-    RolloverJob,
     Seeder,
     { provide: REDIS, useClass: AppRedis },
     { provide: CLOCK, useClass: SystemClock },
