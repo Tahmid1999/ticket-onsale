@@ -1,0 +1,91 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { Show, ShowKind, ShowMode } from '@prisma/client';
+import { PrismaService } from '../prisma.service';
+import { PRICE_TIERS, theatre500 } from './venue-templates';
+
+interface Timings {
+  holdMs: number;
+  payingMs: number;
+  extendMs: number;
+  admitPerSecond: number;
+}
+
+const MIN = 60_000;
+
+// One place for the numbers; race shows (Task 11) read the same table.
+export const DEFAULT_TIMINGS: Record<ShowKind, Timings> = {
+  onsale: {
+    holdMs: 8 * MIN,
+    payingMs: 5 * MIN,
+    extendMs: 2 * MIN,
+    admitPerSecond: 50,
+  },
+  race: {
+    holdMs: 20_000,
+    payingMs: 10_000,
+    extendMs: 10_000,
+    admitPerSecond: 50,
+  },
+};
+
+export interface CreateShowInput {
+  workspaceId: string;
+  venueId: string;
+  title: string;
+  startsAt: Date;
+  onSaleAt: Date;
+  mode: ShowMode;
+  kind: ShowKind;
+  timings?: Partial<Timings>;
+}
+
+@Injectable()
+export class ShowsService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async createShow(input: CreateShowInput): Promise<Show> {
+    const { timings, ...fields } = input;
+    return this.prisma.$transaction(async (tx) => {
+      const show = await tx.show.create({
+        data: { ...fields, ...DEFAULT_TIMINGS[input.kind], ...timings },
+      });
+      await tx.seat.createMany({
+        data: theatre500().map((s) => ({ ...s, showId: show.id })),
+      });
+      return show;
+    });
+  }
+
+  async describe(id: string) {
+    const show = await this.prisma.show.findUnique({
+      where: { id },
+      include: { venue: true },
+    });
+    if (!show) throw new NotFoundException('show not found');
+    return {
+      id: show.id,
+      title: show.title,
+      startsAt: show.startsAt,
+      onSaleAt: show.onSaleAt,
+      venue: { id: show.venue.id, name: show.venue.name },
+      prices: PRICE_TIERS,
+      seatVersion: show.seatVersion,
+    };
+  }
+
+  async seatMap(id: string) {
+    const show = await this.prisma.show.findUnique({
+      where: { id },
+      select: { seatVersion: true },
+    });
+    if (!show) throw new NotFoundException('show not found');
+    const seats = await this.prisma.seat.findMany({
+      where: { showId: id },
+      orderBy: [{ section: 'asc' }, { row: 'asc' }, { number: 'asc' }],
+    });
+    return {
+      v: show.seatVersion,
+      seats: seats.map((s) => [s.id, s.label, s.status, s.priceCents, s.door]),
+    };
+  }
+}
