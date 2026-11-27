@@ -110,3 +110,24 @@ export const stubAuthorize = (clientSecret: string) =>
   );
 
 export const myTickets = (showId: string) => call<Ticket[]>('GET', `/tickets/mine?show=${showId}`);
+
+export type RaceStore = {
+  showId: string;
+  sold: number;
+  oversold: number;
+  chargedForLostSeat: number;
+};
+
+export type RaceView =
+  | { state: 'idle' }
+  | {
+      state: 'running' | 'done';
+      raceId: string;
+      startedAt: string;
+      stores: { naive: RaceStore; real: RaceStore };
+    };
+
+export const raceNow = () => call<RaceView>('GET', '/race/current');
+
+export const startRace = () =>
+  call<{ raceId: string; shows: { naive: string; real: string } }>('POST', '/race');

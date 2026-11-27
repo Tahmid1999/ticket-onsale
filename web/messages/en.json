@@ -5,11 +5,33 @@
     "privacy": "Privacy",
     "testMode": "Stripe test mode only. No real card is ever charged."
   },
-  "home": {
+  "race": {
     "title": "The race",
-    "soon": "The race between the naive store and this one goes here next.",
+    "intro": "Two stores with 500 seats each sell to bots at the same time, through the same queue and the same test-stub bank. The naive store checks a seat in app code before it writes it, and charges at once on a plain timer. This store takes a seat only if it is still free in that same write, and captures the charge only once the ticket exists.",
+    "compressed": "Times compressed for the race: a hold lasts 20 s instead of 8 minutes, and some bank screens take longer than that.",
+    "start": "Start race · {bots, number} bots",
+    "naive": "naive store",
+    "real": "this store",
+    "caption": "Counters, from the database · 500 seats per store",
+    "sold": "sold",
+    "oversold": "oversold",
+    "charged": "charged for a lost seat",
+    "none": "–",
+    "checking": "Checking for a race…",
+    "idle": "No race has run yet.",
+    "running": "running · {time}",
+    "done": "done · started {time}",
+    "loadingMap": "Loading the seats…",
+    "started": "Race started. Both maps follow it live.",
+    "alreadyRunning": "A race is already running. It's the one on screen now.",
+    "tooSoon": "One race per minute, and the last one started less than a minute ago. Try again shortly.",
+    "network": "The ticket server didn't answer. Try again.",
+    "down": "The ticket server isn't answering, so these counters may be out of date.",
+    "finished": "Race done. naive store: oversold {naiveOver}, charged for a lost seat {naiveCharged}. this store: oversold {realOver}, charged for a lost seat {realCharged}.",
     "buy": "Buy a real ticket (test card)",
-    "noShow": "No demo show is set (NEXT_PUBLIC_DEMO_SHOW_ID)."
+    "noShow": "No demo show is set (NEXT_PUBLIC_DEMO_SHOW_ID).",
+    "own": "Run your own show",
+    "later": "slice 2"
   },
   "show": {
     "meta": "{venue} · {date}",
@@ -37,6 +59,7 @@
     "label": "Seats",
     "heading": "Seat map",
     "help": "Arrow keys move between seats. Enter or Space picks one.",
+    "helpWatch": "Arrow keys move between seats.",
     "stage": "STAGE",
     "row": "Row {row}",
     "section": "{section} · Door {door}",
@@ -48,6 +71,12 @@
       "held": "held by someone",
       "yours": "yours",
       "paying": "yours, paying",
+      "sold": "sold"
+    },
+    "watch": {
+      "free": "free",
+      "held": "held",
+      "paying": "paying",
       "sold": "sold"
     },
     "legend": "Key",

@@ -1,0 +1,191 @@
+'use client';
+
+import { useFormatter, useTranslations } from 'next-intl';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ApiError, raceNow, startRace, type RaceStore, type RaceView } from '@/api';
+import { useLiveSeats } from '@/live';
+import { seatViews, type SeatView } from '@/seats';
+import { SeatMap } from './SeatMap';
+import styles from './RaceBoard.module.css';
+
+// The button names the production race. The e2e harness runs 200 bots behind the same
+// label, because the page has no way to know and a fan never sees that harness.
+const BOTS = 2000;
+
+const lookOf = (s: SeatView) => s.status;
+
+function RaceMap({ showId, name }: { showId: string; name: string }) {
+  const t = useTranslations('race');
+  const live = useLiveSeats(showId, true, true);
+  const rows = live?.rows;
+  const status = live?.status;
+  const seats = useMemo(() => (rows && status ? seatViews(rows, status) : []), [rows, status]);
+
+  return (
+    <section aria-label={name} className={styles.map}>
+      {live ? (
+        <SeatMap seats={seats} lookOf={lookOf} heading={name} />
+      ) : (
+        <>
+          <h2 className={styles.mapName}>{name}</h2>
+          <p className={styles.muted}>{t('loadingMap')}</p>
+        </>
+      )}
+    </section>
+  );
+}
+
+const clock = (ms: number) => {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
+
+export function RaceBoard() {
+  const t = useTranslations('race');
+  const format = useFormatter();
+  const [view, setView] = useState<RaceView | null>(null);
+  const [down, setDown] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState('');
+  const pollNow = useRef<() => void>(() => {});
+  const last = useRef<RaceView | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    let seq = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    // The API caches the view for a second, so polling faster than that buys nothing. Idle
+    // and done still poll, slower, because anyone on the internet can start the next race.
+    const tick = async () => {
+      const mine = ++seq;
+      clearTimeout(timer);
+      let next = 5000;
+      try {
+        const v = await raceNow();
+        if (!alive || mine !== seq) return;
+        setView(v);
+        setDown(false);
+        if (v.state === 'running') next = 1000;
+      } catch {
+        if (!alive || mine !== seq) return;
+        setDown(true);
+      }
+      timer = setTimeout(() => void tick(), next);
+    };
+    pollNow.current = () => void tick();
+    void tick();
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, []);
+
+  // Said once, when this tab saw the race end; a page opened on a finished race says nothing.
+  useEffect(() => {
+    const prev = last.current;
+    last.current = view;
+    if (view?.state !== 'done' || prev?.state !== 'running' || prev.raceId !== view.raceId) return;
+    const { naive, real } = view.stores;
+    setNote(
+      t('finished', {
+        naiveOver: naive.oversold,
+        naiveCharged: naive.chargedForLostSeat,
+        realOver: real.oversold,
+        realCharged: real.chargedForLostSeat,
+      }),
+    );
+  }, [view, t]);
+
+  const start = async () => {
+    setBusy(true);
+    try {
+      await startRace();
+      setNote(t('started'));
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 409) setNote(t('alreadyRunning'));
+      else if (e instanceof ApiError && e.status === 429) setNote(t('tooSoon'));
+      else setNote(t('network'));
+    } finally {
+      setBusy(false);
+      pollNow.current();
+    }
+  };
+
+  const race = view && view.state !== 'idle' ? view : null;
+  const stores: [string, RaceStore | undefined][] = [
+    [t('naive'), race?.stores.naive],
+    [t('real'), race?.stores.real],
+  ];
+  // `+` on oversold reads as seats beyond the hall, the way the spec's sketch has it.
+  const lines: { label: string; pick: (s: RaceStore) => number; failure?: true; plus?: true }[] = [
+    { label: t('sold'), pick: (s) => s.sold },
+    { label: t('oversold'), pick: (s) => s.oversold, failure: true, plus: true },
+    { label: t('charged'), pick: (s) => s.chargedForLostSeat, failure: true },
+  ];
+
+  let state = t('checking');
+  if (view?.state === 'idle') state = t('idle');
+  if (race?.state === 'running') {
+    state = t('running', { time: clock(Date.now() - Date.parse(race.startedAt)) });
+  }
+  if (race?.state === 'done') {
+    state = t('done', {
+      time: format.dateTime(new Date(race.startedAt), { hour: '2-digit', minute: '2-digit' }),
+    });
+  }
+
+  return (
+    <div className={styles.board}>
+      <div className={styles.controls}>
+        <button type="button" className="primary" onClick={start} disabled={busy}>
+          {t('start', { bots: BOTS })}
+        </button>
+        <span className={styles.state}>{state}</span>
+      </div>
+      <p role="status" className={styles.note}>
+        {note}
+      </p>
+      {down && <p className={styles.down}>{t('down')}</p>}
+
+      <table className={styles.counters}>
+        <caption>{t('caption')}</caption>
+        <thead>
+          <tr>
+            <td />
+            {stores.map(([name]) => (
+              <th key={name} scope="col">
+                {name}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {lines.map(({ label, pick, failure, plus }) => (
+            <tr key={label}>
+              <th scope="row">{label}</th>
+              {stores.map(([name, store]) => {
+                if (!store) return <td key={name}>{t('none')}</td>;
+                const n = pick(store);
+                // Above zero is a store failing a fan: the one thing on the page in red.
+                const bad = failure && n > 0;
+                return (
+                  <td key={name} className={bad ? styles.bad : undefined}>
+                    {plus && n > 0 ? '+' : ''}
+                    {format.number(n)}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      {race ? (
+        <div className={styles.maps}>
+          <RaceMap key={race.stores.naive.showId} showId={race.stores.naive.showId} name={t('naive')} />
+          <RaceMap key={race.stores.real.showId} showId={race.stores.real.showId} name={t('real')} />
+        </div>
+      ) : null}
+    </div>
+  );
+}

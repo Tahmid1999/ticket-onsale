@@ -1,0 +1,105 @@
+.board {
+  margin-top: 12px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+}
+
+.state {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.note {
+  min-height: 1.45em;
+  margin: 6px 0;
+  font-size: 14px;
+}
+
+.down {
+  margin-bottom: 6px;
+  color: var(--fail);
+  font-size: 14px;
+}
+
+.counters {
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.counters caption {
+  padding-bottom: 4px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: left;
+}
+
+.counters th,
+.counters td {
+  padding: 3px 0 3px 20px;
+  border-bottom: 1px solid var(--rule);
+  text-align: right;
+}
+
+.counters th[scope='row'] {
+  padding-left: 0;
+  font-weight: 400;
+  text-align: left;
+}
+
+.counters th[scope='col'] {
+  font-weight: 650;
+}
+
+.counters td {
+  min-width: 7ch;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.bad {
+  color: var(--fail);
+  font-weight: 700;
+}
+
+.maps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px 24px;
+  margin-top: 16px;
+}
+
+@media (min-width: 900px) {
+  .maps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The whole hall fits the column at any width: the map is 51 seat pitches plus about
+   72 px of row names and aisles. Nothing on it is a target, so seats may go small. */
+.map {
+  container-type: inline-size;
+  min-width: 0;
+  --seat-gap: 1px;
+  --seat: clamp(4px, (100cqi - 76px) / 51, 12px);
+  --seat-font: calc(var(--seat) * 0.85);
+}
+
+.mapName {
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}

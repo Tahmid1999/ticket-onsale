@@ -5,11 +5,33 @@
     "privacy": "Datenschutz",
     "testMode": "Nur Stripe-Testmodus. Keine echte Karte wird je belastet."
   },
-  "home": {
+  "race": {
     "title": "Das Rennen",
-    "soon": "Hier kommt als Nächstes das Rennen zwischen dem naiven Shop und diesem.",
+    "intro": "Zwei Shops mit je 500 Plätzen verkaufen gleichzeitig an Bots, über dieselbe Warteschlange und dieselbe Test-Stub-Bank. Der naive Shop prüft einen Platz im App-Code, bevor er ihn schreibt, und bucht sofort ab, nur mit einem Timer. Dieser Shop nimmt einen Platz nur, wenn er in genau diesem Schreibvorgang noch frei ist, und zieht das Geld erst ein, wenn das Ticket existiert.",
+    "compressed": "Zeiten fürs Rennen verkürzt: Ein Halten dauert 20 s statt 8 Minuten, und manche Bankseiten brauchen länger.",
+    "start": "Rennen starten · {bots, number} Bots",
+    "naive": "naiver Shop",
+    "real": "dieser Shop",
+    "caption": "Zähler, aus der Datenbank · 500 Plätze pro Shop",
+    "sold": "verkauft",
+    "oversold": "überbucht",
+    "charged": "abgebucht für einen verlorenen Platz",
+    "none": "–",
+    "checking": "Suche nach einem Rennen…",
+    "idle": "Bisher lief kein Rennen.",
+    "running": "läuft · {time}",
+    "done": "fertig · gestartet {time}",
+    "loadingMap": "Plätze werden geladen…",
+    "started": "Rennen gestartet. Beide Pläne folgen ihm live.",
+    "alreadyRunning": "Es läuft schon ein Rennen. Es ist das, was du gerade siehst.",
+    "tooSoon": "Ein Rennen pro Minute, und das letzte hat vor weniger als einer Minute begonnen. Versuch es gleich noch einmal.",
+    "network": "Der Ticket-Server hat nicht geantwortet. Versuch es noch einmal.",
+    "down": "Der Ticket-Server antwortet nicht, diese Zähler sind vielleicht nicht aktuell.",
+    "finished": "Rennen fertig. naiver Shop: überbucht {naiveOver}, abgebucht für einen verlorenen Platz {naiveCharged}. dieser Shop: überbucht {realOver}, abgebucht für einen verlorenen Platz {realCharged}.",
     "buy": "Echtes Ticket kaufen (Testkarte)",
-    "noShow": "Keine Demo-Show eingestellt (NEXT_PUBLIC_DEMO_SHOW_ID)."
+    "noShow": "Keine Demo-Show eingestellt (NEXT_PUBLIC_DEMO_SHOW_ID).",
+    "own": "Eigene Show anlegen",
+    "later": "Slice 2"
   },
   "show": {
     "meta": "{venue} · {date}",
@@ -37,6 +59,7 @@
     "label": "Plätze",
     "heading": "Saalplan",
     "help": "Pfeiltasten wechseln den Platz. Enter oder Leertaste wählt ihn aus.",
+    "helpWatch": "Pfeiltasten wechseln den Platz.",
     "stage": "BÜHNE",
     "row": "Reihe {row}",
     "section": "{section} · Eingang {door}",
@@ -48,6 +71,12 @@
       "held": "von jemandem gehalten",
       "yours": "deiner",
       "paying": "deiner, wird bezahlt",
+      "sold": "verkauft"
+    },
+    "watch": {
+      "free": "frei",
+      "held": "gehalten",
+      "paying": "wird bezahlt",
       "sold": "verkauft"
     },
     "legend": "Legende",
