@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import type { Locator, Response } from '@playwright/test';
 import { expect, showPath, test, waitForTicket } from './flow';
 
@@ -146,4 +148,12 @@ test('/de shows the fan flow in German', async ({ page }) => {
   await page.getByRole('link', { name: 'English' }).click();
   await expect(page).toHaveURL(new RegExp(`/en/shows/${process.env.SHOW_ID}$`));
   await expect(page.getByText(/^yours · [78]:\d\d left$/)).toBeVisible();
+});
+
+test('no fan-facing string names an environment variable', () => {
+  for (const locale of ['en', 'de']) {
+    const copy = readFileSync(resolve(__dirname, `../messages/${locale}.json`), 'utf8');
+    // NEXT_PUBLIC_STRIPE_PK, BOT_KEY and the like: setup hints go to code and the console.
+    expect(copy.match(/\b[A-Z][A-Z0-9]*_[A-Z0-9_]+\b/g)).toBeNull();
+  }
 });

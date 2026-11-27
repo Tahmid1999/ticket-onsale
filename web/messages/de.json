@@ -29,7 +29,6 @@
     "down": "Der Ticket-Server antwortet nicht, diese Zähler sind vielleicht nicht aktuell.",
     "finished": "Rennen fertig. naiver Shop: überbucht {naiveOver}, abgebucht für einen verlorenen Platz {naiveCharged}. dieser Shop: überbucht {realOver}, abgebucht für einen verlorenen Platz {realCharged}.",
     "buy": "Echtes Ticket kaufen (Testkarte)",
-    "noShow": "Keine Demo-Show eingestellt (NEXT_PUBLIC_DEMO_SHOW_ID).",
     "own": "Eigene Show anlegen",
     "later": "Slice 2"
   },
@@ -126,7 +125,7 @@
     "stubButton": "Mit dem Test-Stub bezahlen",
     "cardHint": "Testkarte 4242 4242 4242 4242, beliebiges künftiges Datum, beliebige Prüfnummer. Für die 3-D-Secure-Seite: 4000 0027 6000 3184.",
     "cardButton": "{total} bezahlen",
-    "noKey": "Kartenzahlung ist hier nicht eingerichtet: NEXT_PUBLIC_STRIPE_PK ist leer.",
+    "noKey": "Kartenzahlung ist auf dieser Seite noch nicht eingerichtet. Es wurde nichts abgebucht.",
     "declined": "{reason} Deine Plätze bleiben deine, bis der Timer abläuft, du kannst also eine andere Karte versuchen.",
     "waiting": "Warte auf die Bank. Deine Tickets erscheinen hier, sobald sie zusagt.",
     "dropped": "Die Zahlung ist nicht durchgegangen, nichts wurde belastet. Die Plätze sind wieder im Verkauf.",

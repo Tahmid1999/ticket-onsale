@@ -16,7 +16,9 @@ export default async function Race({ params }: { params: Promise<{ locale: strin
       <p className={styles.compressed}>{t('compressed')}</p>
       <RaceBoard />
       <p className={styles.links}>
-        {show ? <Link href={`/shows/${show}`}>{t('buy')} →</Link> : <span>{t('noShow')}</span>}
+        {/* No link without NEXT_PUBLIC_DEMO_SHOW_ID (web/.env.example): a fan has no use for
+            the variable's name, so the line just isn't there. */}
+        {show && <Link href={`/shows/${show}`}>{t('buy')} →</Link>}
         {/* The organizer flow is slice 2; a link to it now would go nowhere. */}
         <span className={styles.later}>
           {t('own')} <span className={styles.tag}>{t('later')}</span>

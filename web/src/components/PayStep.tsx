@@ -125,12 +125,21 @@ export function PayStep(p: Props) {
               onError={p.onCardError}
             />
           ) : (
-            <p>{tp('noKey')}</p>
+            <NoCardForm />
           )}
         </div>
       )}
     </section>
   );
+}
+
+// The fan gets plain words; whoever deployed it gets the variable's name in the console.
+function NoCardForm() {
+  const tp = useTranslations('pay');
+  useEffect(() => {
+    console.warn('NEXT_PUBLIC_STRIPE_PK is empty, so the card form cannot load.');
+  }, []);
+  return <p>{tp('noKey')}</p>;
 }
 
 function CardForm(props: {
