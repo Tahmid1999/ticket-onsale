@@ -14,6 +14,7 @@ import { BotsWorker } from '../src/race/bots.job';
 import { NaiveService } from '../src/race/naive.service';
 import { RaceCleanupJob } from '../src/race/race-cleanup.job';
 import { RaceService } from '../src/race/race.service';
+import { SeatEvents } from '../src/seats/seat-events';
 import { bootApi, bootWorker, flushRedis, resetDb } from './helpers';
 import { type Fan, PayWorld } from './pay-world';
 
@@ -114,19 +115,29 @@ describe('the two race stores, forced interleavings', () => {
         await gate;
       };
 
-      // B has read the seat as free and is parked before its write.
+      // B reads the seat free and parks before its write; A reads it free too and writes;
+      // then B's write lands on top. Both holds stand, B owns the seat row.
       const bHold = hold('naive', b, show.id, [seat]);
       await atBarrier;
-      await buy('naive', a, show.id, seat);
-      expect(await w.db.naiveTicket.count({ where: { seatId: seat } })).toBe(1);
-
+      const aRes = await hold('naive', a, show.id, [seat]);
+      expect(aRes.status).toBe(201);
       open();
       const bRes = await bHold;
       expect(bRes.status).toBe(201);
-      const bPi = await pay('naive', b, bRes.body.holdId);
-      await authorize(bPi, 1000);
-      w.clock.advance(1000);
-      await settle();
+      expect(
+        (await w.db.seat.findUniqueOrThrow({ where: { id: seat } })).holdId,
+      ).toBe(bRes.body.holdId);
+
+      // A pays first: its hold was never released, so it sells the seat B's write took.
+      for (const [f, h] of [
+        [a, aRes.body.holdId],
+        [b, bRes.body.holdId],
+      ] as const) {
+        const pi = await pay('naive', f, h);
+        await authorize(pi, 1000);
+        w.clock.advance(1000);
+        await settle();
+      }
 
       const tickets = await w.db.naiveTicket.findMany({
         where: { seatId: seat },
@@ -170,6 +181,33 @@ describe('the two race stores, forced interleavings', () => {
   });
 
   describe('flaw 2, timer hold with an immediate charge', () => {
+    it('naive: a hold the timer released still sells a seat nobody else took', async () => {
+      const { show, byLabel } = await w.show('naive', { kind: 'race' });
+      const seat = byLabel('C-1-03').id;
+      const a = await w.fan();
+      const t0 = w.clock.now().getTime();
+      const aHold = await hold('naive', a, show.id, [seat]);
+      const aPi = await pay('naive', a, aHold.body.holdId);
+      await authorize(aPi, 30_000);
+      w.clock.set(new Date(t0 + 20_000));
+      await sweep();
+      expect(
+        (
+          await w.db.hold.findUniqueOrThrow({
+            where: { id: aHold.body.holdId },
+          })
+        ).status,
+      ).toBe('released');
+      w.clock.set(new Date(t0 + 30_000));
+      await settle();
+      expect(await w.db.naiveTicket.count({ where: { seatId: seat } })).toBe(1);
+      expect(await counters(show.id)).toEqual({
+        sold: 1,
+        oversold: 0,
+        chargedForLostSeat: 0,
+      });
+    });
+
     it('naive: a 30 s bank screen outlasts the 20 s hold, the seat goes to another fan, and the first fan is still charged', async () => {
       const { show, byLabel } = await w.show('naive', { kind: 'race' });
       expect(show.holdMs).toBe(20_000);
@@ -251,6 +289,15 @@ describe('the two race stores, forced interleavings', () => {
       });
       await balancedTxns(w.db);
     });
+  });
+
+  // The sweeper picks a hold by its held seats; a naive write can take them all before the
+  // release runs, which then marks an empty list.
+  it('lets a seat transaction mark no seats', async () => {
+    const { show } = await w.show('naive', { kind: 'race' });
+    await expect(
+      w.get(SeatEvents).run((_tx, mark) => mark(show.id, [])),
+    ).resolves.toBeUndefined();
   });
 
   it('keeps each store on its own routes', async () => {
@@ -479,5 +526,11 @@ describe('the race, end to end', () => {
 
     // Generous for 200 bots a side at half time; about 33 s on the dev box.
     expect(wallMs).toBeLessThan(150_000);
+    // Each naive counter on its own depends on how the bots collide, so it is logged, not
+    // asserted; the forced tests prove each flaw.
+    process.stdout.write(
+      `race ${wallMs} ms: naive oversold ${naive.oversold}, charged ${naive.chargedForLostSeat}, sold ${naive.sold}; real sold ${real.sold}
+`,
+    );
   }, 200_000);
 });

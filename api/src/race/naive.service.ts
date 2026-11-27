@@ -122,7 +122,7 @@ export class NaiveService {
   }
 
   // The succeeded webhook for a naive hold. The money is already taken, so it is booked
-  // whatever happens to the seats; a seat gets a ticket only if this hold still has it.
+  // whatever happens to the seats.
   async onSucceeded(holdId: string): Promise<NaiveSettle> {
     const hold = await this.prisma.hold.findUniqueOrThrow({
       where: { id: holdId },
@@ -134,30 +134,38 @@ export class NaiveService {
     const { amountCents } = await this.stub.retrieve(pi);
 
     const out = await this.events.run(async (tx, mark) => {
-      const moved = await tx.hold.updateMany({
-        where: { id: holdId, status: { not: 'sold' } },
-        data: { status: 'sold' },
-      });
-      if (!moved.count) return 'duplicate' as const;
-      await tx.$queryRaw`
-        SELECT id FROM "Seat" WHERE id = ANY(${hold.seatIds}) ORDER BY id FOR UPDATE`;
-      const mine = await tx.$queryRaw<{ id: string }[]>`
-        UPDATE "Seat" SET status = 'sold', "heldUntil" = NULL
-        WHERE id = ANY(${hold.seatIds}) AND "holdId" = ${holdId}
-        RETURNING id`;
-      if (mine.length) {
+      // Hold row first, then seats: the sweeper's release locks in the same order.
+      const [row] = await tx.$queryRaw<{ status: string }[]>`
+        SELECT status FROM "Hold" WHERE id = ${holdId} FOR UPDATE`;
+      if (row.status === 'sold') return 'duplicate' as const;
+      await tx.hold.update({ where: { id: holdId }, data: { status: 'sold' } });
+      const seats = await tx.$queryRaw<{ id: string; status: string }[]>`
+        SELECT id, status FROM "Seat" WHERE id = ANY(${hold.seatIds})
+        ORDER BY id FOR UPDATE`;
+      // The naive store trusts its own hold row, not the seat. Flaw 1: a hold the timer has
+      // not released sells every seat it took, even one another fan's later write took
+      // over, so two fans who both read 'free' both get a ticket. Flaw 2: once the timer has
+      // released the hold, a seat now held or sold by someone else gets no ticket, and the
+      // charge stands. A released seat nobody took is simply sold.
+      const sell =
+        row.status === 'held'
+          ? seats
+          : seats.filter((s) => s.status === 'free');
+      if (sell.length) {
+        const ids = sell.map((s) => s.id);
+        await tx.seat.updateMany({
+          where: { id: { in: ids } },
+          data: { status: 'sold', holdId, heldUntil: null },
+        });
         await tx.naiveTicket.createMany({
-          data: mine.map((s) => ({
+          data: ids.map((seatId) => ({
             showId: hold.showId,
-            seatId: s.id,
+            seatId,
             fanId: hold.fanId,
             chargeId: paid.chargeId,
           })),
         });
-        await mark(
-          hold.showId,
-          mine.map((s) => s.id),
-        );
+        await mark(hold.showId, ids);
       }
       await this.ledger.post(tx, {
         ref: paid.chargeId,
@@ -170,7 +178,7 @@ export class NaiveService {
           sim: true,
         }),
       });
-      return mine.length === hold.seatIds.length
+      return sell.length === hold.seatIds.length
         ? ('ticketed' as const)
         : ('lost' as const);
     });
