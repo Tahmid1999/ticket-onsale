@@ -1,0 +1,36 @@
+.queue {
+  max-width: 62ch;
+  padding: 14px 16px;
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--ink);
+}
+
+.queue h2 {
+  font-size: 13px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.queue p + p,
+.queue p + button {
+  margin-top: 8px;
+}
+
+.line {
+  margin-top: 6px;
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.notice {
+  margin-top: 6px;
+  color: var(--fail);
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 14px;
+}
