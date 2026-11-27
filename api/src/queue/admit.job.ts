@@ -11,6 +11,7 @@ import {
   qhbKey,
   qKey,
 } from './keys';
+import { PASS_MS } from './admission.service';
 
 @Injectable()
 export class AdmitJob {
@@ -27,6 +28,11 @@ export class AdmitJob {
       select: { id: true, admitPerSecond: true },
     });
     for (const show of shows) {
+      await this.redis.zremrangebyscore(
+        admittedKey(show.id),
+        '-inf',
+        now.getTime() - PASS_MS,
+      );
       if (!(await this.redis.exists(qKey(show.id)))) continue;
       const stale = await this.redis.zrangebyscore(
         qhbKey(show.id),
@@ -45,7 +51,10 @@ export class AdmitJob {
       const admitted = popped.filter((_, i) => i % 2 === 0);
       if (admitted.length) {
         await this.redis.zrem(qhbKey(show.id), ...admitted);
-        await this.redis.sadd(admittedKey(show.id), ...admitted);
+        await this.redis.zadd(
+          admittedKey(show.id),
+          ...admitted.flatMap((id) => [now.getTime(), id]),
+        );
       }
       if (stale.length || admitted.length) {
         await this.redis.publish(

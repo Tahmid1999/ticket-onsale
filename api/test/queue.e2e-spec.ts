@@ -1,10 +1,11 @@
 import type { Server } from 'http';
-import { INestApplication } from '@nestjs/common';
+import { INestApplication, NotFoundException } from '@nestjs/common';
 import { INestApplicationContext } from '@nestjs/common';
 import request from 'supertest';
 import Redis from 'ioredis';
 import { PrismaClient } from '@prisma/client';
 import { FixedClock } from '../src/clock';
+import { PrismaService } from '../src/prisma.service';
 import { AdmitJob } from '../src/queue/admit.job';
 import { QueueService } from '../src/queue/queue.service';
 import { ShowsService } from '../src/shows/shows.service';
@@ -121,7 +122,7 @@ describe('queue and admission', () => {
     const [a] = await fans(1);
     await queue().join(id, a);
     await tick();
-    expect(await redis.scard(`admitted:${id}`)).toBe(0);
+    expect(await redis.zcard(`admitted:${id}`)).toBe(0);
   });
 
   it('admits admitPerSecond members per tick', async () => {
@@ -133,10 +134,10 @@ describe('queue and admission', () => {
       clock.advance(1);
     }
     await tick();
-    expect(await redis.smembers(`admitted:${id}`)).toHaveLength(3);
+    expect(await redis.zcard(`admitted:${id}`)).toBe(3);
     expect(await redis.zcard(`q:${id}`)).toBe(2);
     await tick();
-    expect(await redis.smembers(`admitted:${id}`)).toHaveLength(5);
+    expect(await redis.zcard(`admitted:${id}`)).toBe(5);
   });
 
   it('drops a member with no heartbeat for 2 minutes', async () => {
@@ -150,10 +151,69 @@ describe('queue and admission', () => {
     clock.set(ON_SALE);
     await tick();
 
-    expect(await redis.sismember(`admitted:${id}`, a)).toBe(1);
-    expect(await redis.sismember(`admitted:${id}`, b)).toBe(0);
+    expect(await redis.zscore(`admitted:${id}`, a)).not.toBeNull();
+    expect(await redis.zscore(`admitted:${id}`, b)).toBeNull();
     expect(await redis.zscore(`q:${id}`, b)).toBeNull();
     expect(await redis.zscore(`qhb:${id}`, b)).toBeNull();
+  });
+
+  const passExp = (pass: string) =>
+    (
+      JSON.parse(Buffer.from(pass.split('.')[1], 'base64url').toString()) as {
+        exp: number;
+      }
+    ).exp;
+
+  it('dates the pass from admission, not from the latest poll', async () => {
+    const id = await show();
+    const [a] = await fans(1);
+    clock.set(ON_SALE);
+    await queue().join(id, a);
+    await tick();
+    const admittedAt = clock.now().getTime();
+    clock.advance(5 * 60_000);
+    const me = await queue().me(id, a);
+    expect(me.state).toBe('admitted');
+    expect(passExp((me as { pass: string }).pass)).toBe(
+      (admittedAt + 10 * 60_000) / 1000,
+    );
+  });
+
+  it('ends the admission after 10 minutes: no pass, no new one, rejoin', async () => {
+    const id = await show();
+    const [a] = await fans(1);
+    clock.set(ON_SALE);
+    await queue().join(id, a);
+    await tick();
+    clock.advance(10 * 60_000 + 1000);
+    await expect(queue().me(id, a)).rejects.toThrow(NotFoundException);
+    await tick();
+    expect(await redis.zscore(`admitted:${id}`, a)).toBeNull();
+    expect(await queue().join(id, a)).toEqual({ position: 1 });
+  });
+
+  it('answers 404 to the queue of a show that has ended', async () => {
+    const id = await show();
+    const [a] = await fans(1);
+    await queue().join(id, a);
+    await db.show.update({ where: { id }, data: { endedAt: clock.now() } });
+    // The show row is cached for a second of wall time.
+    await new Promise((r) => setTimeout(r, 1100));
+    await expect(queue().me(id, a)).rejects.toThrow(NotFoundException);
+    await expect(queue().join(id, a)).rejects.toThrow(NotFoundException);
+  });
+
+  it('reads the show from Postgres at most once a second while fans poll', async () => {
+    const id = await show();
+    const ids = await fans(20);
+    for (const f of ids) await queue().join(id, f);
+    const reads = jest.spyOn(app.get(PrismaService).show, 'findUnique');
+    try {
+      for (const f of ids) await queue().me(id, f);
+      expect(reads.mock.calls.length).toBeLessThanOrEqual(1);
+    } finally {
+      reads.mockRestore();
+    }
   });
 
   it('publishes queue:moved when members move', async () => {

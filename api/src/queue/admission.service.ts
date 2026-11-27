@@ -2,7 +2,7 @@ import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { CLOCK, type Clock } from '../clock';
 
-const PASS_SECONDS = 10 * 60;
+export const PASS_MS = 10 * 60_000;
 
 export interface PassClaims {
   sub: string;
@@ -21,10 +21,17 @@ export class AdmissionService {
   }
 
   // iat/exp and the verify timestamp come from CLOCK so a FixedClock can expire a pass.
-  sign(fanId: string, showId: string) {
-    const iat = this.nowSeconds();
+  // A pass re-sent on a later poll keeps the admission's own window, so polling cannot
+  // stretch ten minutes into a pass that never runs out.
+  sign(fanId: string, showId: string, admittedAt = this.clock.now()) {
+    const ms = admittedAt.getTime();
     return this.jwt.sign(
-      { sub: fanId, show: showId, iat, exp: iat + PASS_SECONDS },
+      {
+        sub: fanId,
+        show: showId,
+        iat: Math.floor(ms / 1000),
+        exp: Math.ceil((ms + PASS_MS) / 1000),
+      },
       { secret: process.env.ADMISSION_SECRET, algorithm: 'HS256' },
     );
   }

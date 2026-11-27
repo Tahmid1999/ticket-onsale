@@ -231,7 +231,7 @@ describe('live seat map and queue', () => {
     await q.join(showId, lucky.id);
     await q.join(showId, waiting.id);
     await redis.zrem(`q:${showId}`, lucky.id);
-    await redis.sadd(`admitted:${showId}`, lucky.id);
+    await redis.zadd(`admitted:${showId}`, clock.now().getTime(), lucky.id);
     await redis.publish('queue:moved', JSON.stringify({ showId }));
     await until(() => a.got.admitted.length > 0 && b.got.queue.length > 0);
     await quiet();
@@ -249,7 +249,7 @@ describe('live seat map and queue', () => {
 
   it('does not push to a socket whose cookie signature is wrong', async () => {
     const f = await fan();
-    await redis.sadd(`admitted:${showId}`, f.id);
+    await redis.zadd(`admitted:${showId}`, clock.now().getTime(), f.id);
     const forged = { ...f, cookie: f.cookie.replace(/.{4}$/, 'AAAA') };
     const c = await connect(0, forged);
     await redis.publish('queue:moved', JSON.stringify({ showId }));
@@ -305,7 +305,7 @@ describe('live seat map and queue', () => {
     const a = await connect(0, bad);
     const b = await connect(0, good);
     for (const f of [bad, good]) {
-      await redis.sadd(`admitted:${showId}`, f.id);
+      await redis.zadd(`admitted:${showId}`, clock.now().getTime(), f.id);
     }
     const q = apps[0].get(QueueService);
     const real = q.me.bind(q);
@@ -322,6 +322,8 @@ describe('live seat map and queue', () => {
       await until(() => b.got.admitted.length > 0);
       expect(a.got.admitted).toEqual([]);
       expect(logged).toHaveBeenCalled();
+      // A fan id in a log line ties a guest to their traffic; the log says what broke only.
+      expect(JSON.stringify(logged.mock.calls)).not.toContain(bad.id);
       // The replica is still alive and answers the next move.
       await redis.publish('queue:moved', 'not json');
       await redis.publish('queue:moved', JSON.stringify({ showId }));

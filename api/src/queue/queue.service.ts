@@ -3,13 +3,28 @@ import Redis from 'ioredis';
 import { CLOCK, type Clock } from '../clock';
 import { PrismaService } from '../prisma.service';
 import { REDIS } from '../redis';
-import { AdmissionService } from './admission.service';
+import { AdmissionService, PASS_MS } from './admission.service';
 import { admittedKey, PRESALE_SPAN, qhbKey, qKey } from './keys';
 
 export const RNG = Symbol('RNG');
 
+type QueueShow = {
+  onSaleAt: Date;
+  admitPerSecond: number;
+  endedAt: Date | null;
+};
+
+// Every waiting fan polls `me`, and a race puts 4,000 bots in two queues at once: without
+// this each poll is a Postgres read for three columns that do not change. Wall time, not
+// CLOCK, because this is about load; a second of staleness only delays the 404 once a show
+// has ended.
+const SHOW_CACHE_MS = 1000;
+const SHOW_CACHE_MAX = 500;
+
 @Injectable()
 export class QueueService {
+  private readonly shows = new Map<string, { show: QueueShow; at: number }>();
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly admission: AdmissionService,
@@ -19,17 +34,37 @@ export class QueueService {
   ) {}
 
   private async loadShow(showId: string) {
-    const show = await this.prisma.show.findUnique({ where: { id: showId } });
-    if (!show) throw new NotFoundException('show not found');
+    const hit = this.shows.get(showId);
+    let show = hit && Date.now() - hit.at < SHOW_CACHE_MS ? hit.show : null;
+    if (!show) {
+      show = await this.prisma.show.findUnique({
+        where: { id: showId },
+        select: { onSaleAt: true, admitPerSecond: true, endedAt: true },
+      });
+      if (!show) throw new NotFoundException('show not found');
+      // One entry per show is tiny, but race shows are new every minute.
+      if (this.shows.size >= SHOW_CACHE_MAX) this.shows.clear();
+      this.shows.set(showId, { show, at: Date.now() });
+    }
+    // Nothing admits from an ended show, so a waiting fan there would wait forever.
+    if (show.endedAt && show.endedAt <= this.clock.now()) {
+      throw new NotFoundException('show has ended');
+    }
     return show;
+  }
+
+  private async admittedAt(showId: string, fanId: string) {
+    const at = await this.redis.zscore(admittedKey(showId), fanId);
+    return at === null ? null : Number(at);
   }
 
   async join(showId: string, fanId: string) {
     const show = await this.loadShow(showId);
     const now = this.clock.now().getTime();
-    if (await this.redis.sismember(admittedKey(showId), fanId)) {
-      return { position: 0 };
-    }
+    const at = await this.admittedAt(showId, fanId);
+    if (at !== null && now < at + PASS_MS) return { position: 0 };
+    // A lapsed admission goes to the back like anyone arriving now.
+    if (at !== null) await this.redis.zrem(admittedKey(showId), fanId);
     // Before the sale everyone gets a random place, so arriving early buys nothing.
     const score =
       now < show.onSaleAt.getTime()
@@ -43,19 +78,19 @@ export class QueueService {
 
   async me(showId: string, fanId: string) {
     const show = await this.loadShow(showId);
-    if (await this.redis.sismember(admittedKey(showId), fanId)) {
+    const now = this.clock.now().getTime();
+    const at = await this.admittedAt(showId, fanId);
+    if (at !== null) {
+      if (now >= at + PASS_MS) {
+        throw new NotFoundException('admission ended, join again');
+      }
       return {
         state: 'admitted' as const,
-        pass: this.admission.sign(fanId, showId),
+        pass: this.admission.sign(fanId, showId, new Date(at)),
       };
     }
     // XX: a member the job already dropped must rejoin, not be revived by a late poll.
-    await this.redis.zadd(
-      qhbKey(showId),
-      'XX',
-      this.clock.now().getTime(),
-      fanId,
-    );
+    await this.redis.zadd(qhbKey(showId), 'XX', now, fanId);
     const rank = await this.redis.zrank(qKey(showId), fanId);
     if (rank === null) throw new NotFoundException('not in the queue');
     return {
