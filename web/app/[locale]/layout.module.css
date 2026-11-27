@@ -1,0 +1,33 @@
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.name {
+  font-weight: 650;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.main {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.footer {
+  max-width: 1280px;
+  margin: 24px auto 0;
+  padding: 10px 16px 24px;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.footer a {
+  color: inherit;
+}

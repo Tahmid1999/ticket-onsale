@@ -1,0 +1,16 @@
+.page {
+  max-width: 62ch;
+}
+
+.page h1 {
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+
+.page p + p {
+  margin-top: 10px;
+}
+
+.page code {
+  font-family: var(--mono);
+}

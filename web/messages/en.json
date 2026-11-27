@@ -1,0 +1,119 @@
+{
+  "site": {
+    "name": "Ticket on-sale",
+    "language": "Language",
+    "privacy": "Privacy",
+    "testMode": "Stripe test mode only. No real card is ever charged."
+  },
+  "home": {
+    "title": "The race",
+    "soon": "The race between the naive store and this one goes here next.",
+    "buy": "Buy a real ticket (test card)",
+    "noShow": "No demo show is set (NEXT_PUBLIC_DEMO_SHOW_ID)."
+  },
+  "show": {
+    "meta": "{venue} · {date}",
+    "loading": "Loading the show…",
+    "down": "I can't reach the ticket server.",
+    "retry": "Try again",
+    "notFound": "There's no show at this link."
+  },
+  "queue": {
+    "heading": "Queue",
+    "line": "You're in line · {ahead, number} ahead · {eta}",
+    "etaMin": "about {min} min",
+    "etaSoon": "under a minute",
+    "joining": "Joining the queue…",
+    "front": "You're at the front. Getting your admission pass…",
+    "presale": "The sale opens {time}. Until then places are drawn at random, so coming early doesn't help.",
+    "keepOpen": "Keep this tab open. At the front you get an admission pass that's good for 10 minutes.",
+    "dropped": "You lost your place: this tab stopped checking in for two minutes.",
+    "rejoin": "Join again",
+    "passExpired": "Your admission pass ran out, so you're back in line."
+  },
+  "map": {
+    "label": "Seats",
+    "help": "Arrow keys move between seats. Enter or Space picks one.",
+    "stage": "STAGE",
+    "row": "Row {row}",
+    "section": "{section} · Door {door}",
+    "seat": "{section}, row {row}, seat {number}, {price}, {state}",
+    "state": {
+      "free": "free",
+      "picked": "picked",
+      "held": "held by someone",
+      "yours": "yours",
+      "paying": "yours, paying",
+      "sold": "sold"
+    },
+    "legend": "Key",
+    "prices": "Prices incl. VAT"
+  },
+  "pick": {
+    "heading": "Seats",
+    "best": "{count} best available · Block {section}, row {row}, {price} each",
+    "bestNone": "Block {section}: no {count} free seats together",
+    "picked": "Picked",
+    "nothing": "Pick up to 6 seats on the map, or take a best pair.",
+    "hold": "Hold {count, plural, one {# seat} other {# seats}} · {total}",
+    "clear": "Clear",
+    "holding": "Holding…",
+    "limit": "6 seats is the most one fan can hold.",
+    "unavailable": "{seat} is {state}.",
+    "lost": "Someone just took {seat}.",
+    "hasHold": "You already hold seats. Let them go to pick others."
+  },
+  "hold": {
+    "heading": "Your seats",
+    "yours": "yours · {time} left",
+    "paying": "paying · {time} left",
+    "total": "Total {total}",
+    "vat": "incl. {vat} VAT (7%)",
+    "pay": "Pay {total} incl. VAT",
+    "release": "Let these seats go",
+    "held": "Held {seats}. They're yours for {min} minutes.",
+    "oneMinute": "1 minute left.",
+    "expired": "Your hold ran out and the seats went back on sale.",
+    "released": "Seats let go.",
+    "ref": "Hold {id}"
+  },
+  "errors": {
+    "taken": "Someone got {count, plural, one {that seat} other {# of those seats}} first: {seats}. Pick again.",
+    "active_hold": "You already hold seats for this show, so I loaded that hold.",
+    "too_many": "6 seats is the most one fan can hold.",
+    "expired": "Your hold ran out before payment started. The seats are back on sale.",
+    "not_active": "This hold isn't active any more.",
+    "network": "The ticket server didn't answer. Try again.",
+    "guests": "Too many new guests from your network this hour. Try again later.",
+    "checkouts": "Too many card checkouts from your network this hour. Try again later."
+  },
+  "pay": {
+    "heading": "Payment",
+    "stubNote": "This deployment pays with the test stub: no card form, nothing charged. It answers the way a bank does, in 1 to 15 seconds, and drops 1 payment in 20, like a fan closing the tab.",
+    "stubButton": "Pay with the test stub",
+    "cardHint": "Test card 4242 4242 4242 4242, any future date, any CVC. For the 3-D Secure screen use 4000 0027 6000 3184.",
+    "cardButton": "Pay {total}",
+    "noKey": "Card payments aren't set up here: NEXT_PUBLIC_STRIPE_PK is empty.",
+    "declined": "{reason} Your seats stay yours until the timer runs out, so you can try another card.",
+    "waiting": "Waiting for the bank. Your tickets show here as soon as it says yes.",
+    "dropped": "The payment didn't go through and nothing was charged. The seats are back on sale.",
+    "again": "Pick seats again"
+  },
+  "ticket": {
+    "heading": "Your tickets",
+    "line": "Door {door} · Block {section} · Row {row} · Seat {number}",
+    "qr": "QR code for {seat}",
+    "id": "Ticket {id}",
+    "saved": "Saved on this device, so they still show when the ticket server can't be reached.",
+    "offline": "Can't reach the ticket server. This is the copy saved on this device.",
+    "signed": "Signed by the box office. The door checks the signature, not this page."
+  },
+  "privacy": {
+    "title": "Privacy",
+    "cookie": "One cookie, <code>to_fan</code>. It holds a random guest id so your place in the queue, your seats and your tickets stay yours across reloads. It's strictly necessary, so there's no cookie banner.",
+    "identity": "No name, no email, no account. You show up as something like Guest 4821.",
+    "payments": "Payments run in Stripe test mode only, and no real card is ever charged. With the test stub there are no card details at all. Stripe processes card payments.",
+    "device": "Your tickets are also kept in this browser's local storage, so they show when the ticket server can't be reached. Clearing site data removes them.",
+    "retention": "Not built yet: deleting guest data after 24 hours, and Download my data and Delete my data. They come in the next version (slice 2). Until then guest rows stay in the database."
+  }
+}

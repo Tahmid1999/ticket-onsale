@@ -1,0 +1,119 @@
+{
+  "site": {
+    "name": "Ticket on-sale",
+    "language": "Sprache",
+    "privacy": "Datenschutz",
+    "testMode": "Nur Stripe-Testmodus. Keine echte Karte wird je belastet."
+  },
+  "home": {
+    "title": "Das Rennen",
+    "soon": "Hier kommt als Nächstes das Rennen zwischen dem naiven Shop und diesem.",
+    "buy": "Echtes Ticket kaufen (Testkarte)",
+    "noShow": "Keine Demo-Show eingestellt (NEXT_PUBLIC_DEMO_SHOW_ID)."
+  },
+  "show": {
+    "meta": "{venue} · {date}",
+    "loading": "Show wird geladen…",
+    "down": "Ich erreiche den Ticket-Server nicht.",
+    "retry": "Noch einmal",
+    "notFound": "Zu diesem Link gibt es keine Show."
+  },
+  "queue": {
+    "heading": "Warteschlange",
+    "line": "Du bist in der Warteschlange · {ahead, number} vor dir · {eta}",
+    "etaMin": "etwa {min} Min.",
+    "etaSoon": "unter einer Minute",
+    "joining": "Du stellst dich an…",
+    "front": "Du bist vorne. Dein Einlasspass wird geholt…",
+    "presale": "Der Verkauf beginnt {time}. Bis dahin werden die Plätze in der Schlange ausgelost, früh kommen bringt also nichts.",
+    "keepOpen": "Lass diesen Tab offen. Vorne bekommst du einen Einlasspass, der 10 Minuten gilt.",
+    "dropped": "Du hast deinen Platz verloren: Dieser Tab hat sich zwei Minuten lang nicht gemeldet.",
+    "rejoin": "Neu anstellen",
+    "passExpired": "Dein Einlasspass ist abgelaufen, du stehst wieder in der Schlange."
+  },
+  "map": {
+    "label": "Plätze",
+    "help": "Pfeiltasten wechseln den Platz. Enter oder Leertaste wählt ihn aus.",
+    "stage": "BÜHNE",
+    "row": "Reihe {row}",
+    "section": "{section} · Eingang {door}",
+    "seat": "{section}, Reihe {row}, Platz {number}, {price}, {state}",
+    "state": {
+      "free": "frei",
+      "picked": "ausgewählt",
+      "held": "von jemandem gehalten",
+      "yours": "deiner",
+      "paying": "deiner, wird bezahlt",
+      "sold": "verkauft"
+    },
+    "legend": "Legende",
+    "prices": "Preise inkl. MwSt."
+  },
+  "pick": {
+    "heading": "Plätze",
+    "best": "{count} beste freie Plätze · Block {section}, Reihe {row}, je {price}",
+    "bestNone": "Block {section}: keine {count} freien Plätze nebeneinander",
+    "picked": "Ausgewählt",
+    "nothing": "Wähle bis zu 6 Plätze auf dem Plan oder nimm ein bestes Paar.",
+    "hold": "{count, plural, one {# Platz} other {# Plätze}} halten · {total}",
+    "clear": "Leeren",
+    "holding": "Wird gehalten…",
+    "limit": "Mehr als 6 Plätze kann ein Fan nicht halten.",
+    "unavailable": "{seat} ist {state}.",
+    "lost": "Jemand hat gerade {seat} genommen.",
+    "hasHold": "Du hältst schon Plätze. Gib sie frei, um andere zu wählen."
+  },
+  "hold": {
+    "heading": "Deine Plätze",
+    "yours": "deiner · noch {time}",
+    "paying": "wird bezahlt · noch {time}",
+    "total": "Gesamt {total}",
+    "vat": "inkl. {vat} MwSt. (7 %)",
+    "pay": "{total} inkl. MwSt. bezahlen",
+    "release": "Plätze freigeben",
+    "held": "{seats} gehalten. Sie sind {min} Minuten lang deine.",
+    "oneMinute": "Noch 1 Minute.",
+    "expired": "Deine Zeit ist abgelaufen, die Plätze sind wieder im Verkauf.",
+    "released": "Plätze freigegeben.",
+    "ref": "Hold {id}"
+  },
+  "errors": {
+    "taken": "Jemand war schneller{count, plural, one { bei diesem Platz} other { bei # dieser Plätze}}: {seats}. Wähle neu.",
+    "active_hold": "Du hältst für diese Show schon Plätze, ich habe sie geladen.",
+    "too_many": "Mehr als 6 Plätze kann ein Fan nicht halten.",
+    "expired": "Deine Zeit ist abgelaufen, bevor die Zahlung begann. Die Plätze sind wieder im Verkauf.",
+    "not_active": "Dieser Hold ist nicht mehr aktiv.",
+    "network": "Der Ticket-Server antwortet nicht. Versuch es noch einmal.",
+    "guests": "Zu viele neue Gäste aus deinem Netz in dieser Stunde. Versuch es später.",
+    "checkouts": "Zu viele Kartenzahlungen aus deinem Netz in dieser Stunde. Versuch es später."
+  },
+  "pay": {
+    "heading": "Zahlung",
+    "stubNote": "Diese Installation zahlt mit dem Test-Stub: kein Kartenformular, nichts wird belastet. Er antwortet wie eine Bank in 1 bis 15 Sekunden und lässt 1 von 20 Zahlungen fallen, so wie ein Fan, der den Tab schließt.",
+    "stubButton": "Mit dem Test-Stub bezahlen",
+    "cardHint": "Testkarte 4242 4242 4242 4242, beliebiges künftiges Datum, beliebige Prüfnummer. Für die 3-D-Secure-Seite: 4000 0027 6000 3184.",
+    "cardButton": "{total} bezahlen",
+    "noKey": "Kartenzahlung ist hier nicht eingerichtet: NEXT_PUBLIC_STRIPE_PK ist leer.",
+    "declined": "{reason} Deine Plätze bleiben deine, bis der Timer abläuft, du kannst also eine andere Karte versuchen.",
+    "waiting": "Warte auf die Bank. Deine Tickets erscheinen hier, sobald sie zusagt.",
+    "dropped": "Die Zahlung ist nicht durchgegangen, nichts wurde belastet. Die Plätze sind wieder im Verkauf.",
+    "again": "Neu wählen"
+  },
+  "ticket": {
+    "heading": "Deine Tickets",
+    "line": "Eingang {door} · Block {section} · Reihe {row} · Platz {number}",
+    "qr": "QR-Code für {seat}",
+    "id": "Ticket {id}",
+    "saved": "Auf diesem Gerät gespeichert, sie erscheinen also auch, wenn der Ticket-Server nicht erreichbar ist.",
+    "offline": "Ticket-Server nicht erreichbar. Das ist die auf diesem Gerät gespeicherte Kopie.",
+    "signed": "Von der Kasse signiert. Am Eingang wird die Signatur geprüft, nicht diese Seite."
+  },
+  "privacy": {
+    "title": "Datenschutz",
+    "cookie": "Ein Cookie, <code>to_fan</code>. Es enthält eine zufällige Gast-ID, damit dein Platz in der Warteschlange, deine Plätze und deine Tickets auch nach dem Neuladen deine bleiben. Es ist technisch notwendig, deshalb gibt es keinen Cookie-Banner.",
+    "identity": "Kein Name, keine E-Mail, kein Konto. Du erscheinst zum Beispiel als Guest 4821.",
+    "payments": "Zahlungen laufen nur im Stripe-Testmodus, keine echte Karte wird belastet. Mit dem Test-Stub gibt es gar keine Kartendaten. Kartenzahlungen verarbeitet Stripe.",
+    "device": "Deine Tickets liegen zusätzlich im lokalen Speicher dieses Browsers, damit sie auch erscheinen, wenn der Ticket-Server nicht erreichbar ist. Wenn du die Websitedaten löschst, sind sie weg.",
+    "retention": "Noch nicht gebaut: das Löschen von Gastdaten nach 24 Stunden sowie „Meine Daten herunterladen“ und „Meine Daten löschen“. Das kommt in der nächsten Version (Slice 2). Bis dahin bleiben Gastdaten in der Datenbank."
+  }
+}
