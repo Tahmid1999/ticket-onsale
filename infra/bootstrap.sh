@@ -1,6 +1,9 @@
 #!/bin/bash
 # Docker from Docker's own apt repository, a firewall that lets in only SSH and web
-# traffic, and the directory deploy.sh expects. Safe to run twice.
+# traffic, key-only SSH, and the directory deploy.sh expects. Safe to run twice.
+#
+# Make sure your own SSH key logs in before this runs: it turns password logins off, and
+# without a working key the only way back in is Hostinger's browser console.
 set -euo pipefail
 
 export DEBIAN_FRONTEND=noninteractive
@@ -19,3 +22,12 @@ ufw allow 443/tcp
 ufw --force enable
 
 mkdir -p /srv/ticket-onsale
+
+# Key-only SSH. A drop-in named to sort first, because sshd keeps the first value it reads
+# and cloud images ship their own file that turns passwords on.
+cat > /etc/ssh/sshd_config.d/01-keys-only.conf <<'CONF'
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+CONF
+sshd -t
+systemctl reload ssh
