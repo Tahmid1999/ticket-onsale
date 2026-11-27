@@ -1,4 +1,5 @@
-tickets-api.tahmidalavi.com {
+# API_SITE is only set by docker-compose.local.yml, to serve plain HTTP on a laptop.
+{$API_SITE:tickets-api.tahmidalavi.com} {
 	reverse_proxy api1:4130 api2:4130 {
 		# Socket.IO long-polling must keep reaching the replica that holds its session.
 		lb_policy cookie
