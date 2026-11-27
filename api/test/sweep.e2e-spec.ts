@@ -131,6 +131,21 @@ describe('sweeper', () => {
     expect(await kinds()).toContain('sweep.cancelled');
   });
 
+  it('extends from now, not from a window long past, when the sweep runs late', async () => {
+    const { holdId, show } = await payingHold();
+    await w.get(StubProvider).stubAuthorize(await w.intentOf(holdId), {
+      delayMs: 3_600_000,
+      outcome: 'authorize',
+    });
+    // The worker was down for ten minutes; the old window plus 2 min is already over.
+    w.clock.set(new Date((await payingUntil(holdId)).getTime() + 600_000));
+    await sweep();
+    expect((await holdOf(holdId)).extended).toBe(true);
+    expect((await payingUntil(holdId)).getTime()).toBe(
+      w.clock.now().getTime() + show.extendMs,
+    );
+  });
+
   it('extends a requires_action hold once, then cancels it', async () => {
     const { seats, holdId, show } = await payingHold();
     await w.db.stubIntent.update({

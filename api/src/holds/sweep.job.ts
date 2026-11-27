@@ -140,9 +140,12 @@ export class SweepJob {
         data: { extended: true },
       });
       if (!moved.count) return false;
+      // From now when the sweep runs late (a worker restart, a backlog): the old window
+      // plus the extension can already be over, and the next tick would cancel at once.
       await tx.$executeRaw`
         UPDATE "Seat"
-        SET "payingUntil" = "payingUntil" + ${hold.show.extendMs} * interval '1 millisecond'
+        SET "payingUntil" = GREATEST("payingUntil", ${this.clock.now()})
+          + ${hold.show.extendMs} * interval '1 millisecond'
         WHERE "holdId" = ${hold.id} AND status = 'paying'`;
       return true;
     });
