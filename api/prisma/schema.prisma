@@ -162,6 +162,8 @@ model Order {
   hold      Hold        @relation(fields: [holdId], references: [id])
   lines     OrderLine[]
   tickets   Ticket[]
+
+  @@index([showId])
 }
 
 model OrderLine {
@@ -192,6 +194,7 @@ model Ticket {
   seat  Seat  @relation(fields: [seatId], references: [id])
 
   @@unique([seatId])
+  @@index([orderId])
 }
 
 model NaiveTicket {
@@ -205,6 +208,10 @@ model NaiveTicket {
   show Show @relation(fields: [showId], references: [id])
   seat Seat @relation(fields: [seatId], references: [id])
   fan  Fan  @relation(fields: [fanId], references: [id])
+
+  // The race counters read a show's naive tickets, grouped by charge.
+  @@index([showId])
+  @@index([chargeId])
 }
 
 model StripeEvent {
@@ -215,6 +222,8 @@ model StripeEvent {
   receivedAt  DateTime  @default(now())
   processedAt DateTime?
   result      String?
+
+  @@index([objectId])
 }
 
 model LedgerEntry {
@@ -244,6 +253,8 @@ model StubIntent {
   holdId        String?
   showId        String?
   pendingEvent  String?
+
+  @@index([showId])
 }
 
 model User {
