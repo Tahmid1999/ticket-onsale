@@ -1,15 +1,24 @@
+import AxeBuilder from '@axe-core/playwright';
 import { test as base, expect, type Page } from '@playwright/test';
 import Redis from 'ioredis';
+
+// ioredis with no URL falls back to localhost:6379, which could be anyone's Redis, and a
+// wrong host or db here would delete someone else's keys. Only the test one passes.
+export function testRedis() {
+  const url = process.env.E2E_REDIS_URL;
+  const u = url ? new URL(url) : null;
+  if (u?.hostname !== '127.0.0.1' || u.port !== '6390' || u.pathname !== '/1') {
+    throw new Error(`not the test Redis: ${url}`);
+  }
+  return new Redis(url!);
+}
 
 // Every test is a new guest from one IP, and the API lets one IP make 10 guests an hour.
 // The counters go before each test; nothing else in Redis is touched.
 export const test = base.extend<{ freshGuestLimit: void }>({
   freshGuestLimit: [
     async ({}, use) => {
-      const url = process.env.E2E_REDIS_URL;
-      // ioredis with no URL falls back to localhost:6379, which could be anyone's Redis.
-      if (!url?.endsWith('/1')) throw new Error(`not the test Redis: ${url}`);
-      const redis = new Redis(url);
+      const redis = testRedis();
       const counters = await redis.keys('lim:*');
       if (counters.length) await redis.del(...counters);
       await redis.quit();
@@ -20,6 +29,16 @@ export const test = base.extend<{ freshGuestLimit: void }>({
 });
 
 export { expect };
+
+export async function scan(page: Page) {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
+    .analyze();
+  const bad = violations
+    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+    .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
+  expect(bad).toEqual([]);
+}
 
 export const showPath = (locale: 'en' | 'de', id = process.env.SHOW_ID) =>
   `/${locale}/shows/${id}`;
