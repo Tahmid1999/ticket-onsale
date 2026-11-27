@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
-import { showPath, waitForTicket } from './flow';
+import type { Page } from '@playwright/test';
+import { expect, showPath, test, waitForTicket } from './flow';
 
 async function scan(page: Page) {
   const { violations } = await new AxeBuilder({ page })

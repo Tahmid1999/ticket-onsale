@@ -6,7 +6,8 @@ import { resetDb } from './helpers';
 const DAY = 86_400_000;
 
 // web/e2e/global-setup.ts runs this once per test run, against the server that
-// web-e2e-server.ts started. The last line of output is the show ids as JSON.
+// web-e2e-server.ts started. The last line of output is JSON: the show ids, and the Redis
+// URL the tests use to reset the guest limit.
 async function main() {
   await resetDb();
   const redis = new Redis(process.env.REDIS_URL!);
@@ -50,7 +51,13 @@ async function main() {
     onSaleAt: new Date(Date.now() + DAY),
   });
   await db.$disconnect();
-  console.log(JSON.stringify({ onsale: onsale.id, upcoming: upcoming.id }));
+  console.log(
+    JSON.stringify({
+      onsale: onsale.id,
+      upcoming: upcoming.id,
+      redis: process.env.REDIS_URL,
+    }),
+  );
 }
 
 void main();

@@ -27,6 +27,10 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.29",
+    "ioredis": "^6.1.0",
     "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "playwright-core": "1.64.0"
   }
 }

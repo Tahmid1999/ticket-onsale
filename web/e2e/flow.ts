@@ -1,4 +1,25 @@
-import { expect, type Page } from '@playwright/test';
+import { test as base, expect, type Page } from '@playwright/test';
+import Redis from 'ioredis';
+
+// Every test is a new guest from one IP, and the API lets one IP make 10 guests an hour.
+// The counters go before each test; nothing else in Redis is touched.
+export const test = base.extend<{ freshGuestLimit: void }>({
+  freshGuestLimit: [
+    async ({}, use) => {
+      const url = process.env.E2E_REDIS_URL;
+      // ioredis with no URL falls back to localhost:6379, which could be anyone's Redis.
+      if (!url?.endsWith('/1')) throw new Error(`not the test Redis: ${url}`);
+      const redis = new Redis(url);
+      const counters = await redis.keys('lim:*');
+      if (counters.length) await redis.del(...counters);
+      await redis.quit();
+      await use();
+    },
+    { auto: true },
+  ],
+});
+
+export { expect };
 
 export const showPath = (locale: 'en' | 'de', id = process.env.SHOW_ID) =>
   `/${locale}/shows/${id}`;
