@@ -1,19 +1,37 @@
 import { Module } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import { CLOCK, SystemClock } from './clock';
 import { HealthController } from './health.controller';
 import { ShowsController } from './shows/shows.controller';
 import { ShowsService } from './shows/shows.service';
 import { PrismaService } from './prisma.service';
 import { AppRedis, REDIS } from './redis';
+import { FansController } from './fans/fans.controller';
+import { FansService } from './fans/fans.service';
+import { AdmissionGuard } from './queue/admission.guard';
+import { AdmissionService } from './queue/admission.service';
+import { QueueController } from './queue/queue.controller';
+import { QueueService, RNG } from './queue/queue.service';
 
 @Module({
-  controllers: [HealthController, ShowsController],
+  controllers: [
+    HealthController,
+    ShowsController,
+    FansController,
+    QueueController,
+  ],
   providers: [
     PrismaService,
     ShowsService,
+    FansService,
+    QueueService,
+    AdmissionService,
+    AdmissionGuard,
+    JwtService,
+    { provide: RNG, useValue: Math.random },
     { provide: REDIS, useClass: AppRedis },
     { provide: CLOCK, useClass: SystemClock },
   ],
-  exports: [PrismaService, ShowsService, REDIS, CLOCK],
+  exports: [PrismaService, ShowsService, AdmissionGuard, REDIS, CLOCK],
 })
 export class AppModule {}

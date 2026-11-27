@@ -3,6 +3,8 @@ import { Test } from '@nestjs/testing';
 import { PrismaClient } from '@prisma/client';
 import Redis from 'ioredis';
 import { AppModule } from '../src/app.module';
+import { setupApp } from '../src/app.setup';
+import { RNG } from '../src/queue/queue.service';
 import { CLOCK, FixedClock } from '../src/clock';
 import { WorkerModule } from '../src/worker.module';
 import { useTestEnv } from './env';
@@ -10,13 +12,15 @@ import { useTestEnv } from './env';
 useTestEnv();
 
 export async function bootApi(
-  opts: { clock?: FixedClock; port?: number } = {},
+  opts: { clock?: FixedClock; port?: number; rng?: () => number } = {},
 ) {
   const builder = Test.createTestingModule({ imports: [AppModule] });
   if (opts.clock) builder.overrideProvider(CLOCK).useValue(opts.clock);
+  if (opts.rng) builder.overrideProvider(RNG).useValue(opts.rng);
   const app: INestApplication = (await builder.compile()).createNestApplication(
     { rawBody: true },
   );
+  setupApp(app);
   // Two replicas in one test need real sockets; a single app is driven through supertest instead.
   if (opts.port) await app.listen(opts.port);
   else await app.init();
@@ -27,7 +31,7 @@ export async function bootWorker(clock?: FixedClock) {
   const builder = Test.createTestingModule({ imports: [WorkerModule] });
   if (clock) builder.overrideProvider(CLOCK).useValue(clock);
   const mod = await builder.compile();
-  return mod.createNestApplication().init();
+  return mod.init();
 }
 
 // Truncating needs to_owner; the runtime role has no TRUNCATE grant.

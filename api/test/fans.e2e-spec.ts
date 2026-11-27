@@ -1,0 +1,56 @@
+import type { Server } from 'http';
+import { INestApplication } from '@nestjs/common';
+import request from 'supertest';
+import { PrismaClient } from '@prisma/client';
+import { bootApi, flushRedis, resetDb } from './helpers';
+
+describe('fan guests', () => {
+  let app: INestApplication;
+  let db: PrismaClient;
+
+  beforeAll(async () => {
+    await resetDb();
+    await flushRedis();
+    app = await bootApi();
+    db = new PrismaClient();
+  });
+
+  afterAll(async () => {
+    await db.$disconnect();
+    await app.close();
+  });
+
+  const http = () => request(app.getHttpServer() as Server);
+
+  it('creates a guest and sets a signed httpOnly cookie', async () => {
+    const res = await http().post('/fans/me').expect(201);
+    const body = res.body as { id: string; displayName: string };
+    expect(body.displayName).toMatch(/^Guest \d{4}$/);
+
+    const cookie = (res.headers['set-cookie'] as unknown as string[])[0];
+    expect(cookie).toMatch(/^to_fan=s%3A/);
+    expect(cookie).toContain('HttpOnly');
+    expect(cookie).toContain('SameSite=Lax');
+    expect(cookie).toContain('Max-Age=86400');
+    expect(cookie).not.toContain('Domain=');
+
+    const fan = await db.fan.findUniqueOrThrow({ where: { id: body.id } });
+    expect(fan.isBot).toBe(false);
+    expect(fan.ipHash).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it('returns the same guest when the cookie comes back', async () => {
+    const agent = request.agent(app.getHttpServer() as Server);
+    const first = (await agent.post('/fans/me').expect(201)).body as {
+      id: string;
+    };
+    const second = (await agent.post('/fans/me')).body as { id: string };
+    expect(second.id).toBe(first.id);
+  });
+
+  it('refuses the 11th new guest from one IP in an hour', async () => {
+    await flushRedis();
+    for (let i = 0; i < 10; i++) await http().post('/fans/me').expect(201);
+    await http().post('/fans/me').expect(429);
+  });
+});
