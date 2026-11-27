@@ -12,16 +12,18 @@ const POLL_MS = 3000;
 type Props = {
   showId: string;
   onSaleAt: string;
-  notice?: string;
+  // Set when the fan was sent back here from the map, so focus does not drop to the page.
+  focusHeading?: boolean;
   onAdmitted: (pass: string) => void;
 };
 
-export function QueueView({ showId, onSaleAt, notice, onAdmitted }: Props) {
+export function QueueView({ showId, onSaleAt, focusHeading, onAdmitted }: Props) {
   const t = useTranslations('queue');
   const format = useFormatter();
   const [wait, setWait] = useState<{ ahead: number; etaSec: number } | null>(null);
   const [dropped, setDropped] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const heading = useRef<HTMLHeadingElement>(null);
   const admitted = useRef(onAdmitted);
   admitted.current = onAdmitted;
 
@@ -66,14 +68,19 @@ export function QueueView({ showId, onSaleAt, notice, onAdmitted }: Props) {
     };
   }, [showId, attempt]);
 
+  useEffect(() => {
+    if (focusHeading) heading.current?.focus();
+  }, [focusHeading]);
+
   const presale = new Date(onSaleAt).getTime() > Date.now();
   const eta = (sec: number) =>
     sec < 60 ? t('etaSoon') : t('etaMin', { min: Math.round(sec / 60) });
 
   return (
     <section className={styles.queue} aria-labelledby="queue-heading">
-      <h2 id="queue-heading">{t('heading')}</h2>
-      {notice && <p className={styles.notice}>{notice}</p>}
+      <h2 id="queue-heading" ref={heading} tabIndex={-1}>
+        {t('heading')}
+      </h2>
       {dropped ? (
         <>
           <p>{t('dropped')}</p>

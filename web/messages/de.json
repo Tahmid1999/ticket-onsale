@@ -30,10 +30,12 @@
     "keepOpen": "Lass diesen Tab offen. Vorne bekommst du einen Einlasspass, der 10 Minuten gilt.",
     "dropped": "Du hast deinen Platz verloren: Dieser Tab hat sich zwei Minuten lang nicht gemeldet.",
     "rejoin": "Neu anstellen",
-    "passExpired": "Dein Einlasspass ist abgelaufen, du stehst wieder in der Schlange."
+    "passExpired": "Dein Einlasspass ist abgelaufen, du stehst wieder in der Schlange.",
+    "admitted": "Du bist durch. Dein Einlasspass gilt 10 Minuten."
   },
   "map": {
     "label": "Plätze",
+    "heading": "Saalplan",
     "help": "Pfeiltasten wechseln den Platz. Enter oder Leertaste wählt ihn aus.",
     "stage": "BÜHNE",
     "row": "Reihe {row}",
@@ -112,9 +114,10 @@
   },
   "privacy": {
     "title": "Datenschutz",
-    "cookie": "Ein Cookie, <code>to_fan</code>. Es enthält eine zufällige Gast-ID, damit dein Platz in der Warteschlange, deine Plätze und deine Tickets auch nach dem Neuladen deine bleiben. Es ist technisch notwendig, deshalb gibt es keinen Cookie-Banner.",
+    "cookie": "Ein eigenes Cookie, <code>to_fan</code>. Es enthält eine zufällige Gast-ID, damit dein Platz in der Warteschlange, deine Plätze und deine Tickets auch nach dem Neuladen deine bleiben. Es ist technisch notwendig, deshalb gibt es keinen Cookie-Banner.",
     "identity": "Kein Name, keine E-Mail, kein Konto. Du erscheinst zum Beispiel als Guest 4821.",
     "payments": "Zahlungen laufen nur im Stripe-Testmodus, keine echte Karte wird belastet. Mit dem Test-Stub gibt es gar keine Kartendaten. Kartenzahlungen verarbeitet Stripe.",
+    "stripeCookies": "Erst wenn sich das Kartenformular öffnet, lädt Stripe sein eigenes Skript und setzt seine Cookies (etwa __stripe_mid) zur Betrugsprüfung. Mit dem Test-Stub wird es nie geladen.",
     "device": "Deine Tickets liegen zusätzlich im lokalen Speicher dieses Browsers, damit sie auch erscheinen, wenn der Ticket-Server nicht erreichbar ist. Wenn du die Websitedaten löschst, sind sie weg.",
     "retention": "Noch nicht gebaut: das Löschen von Gastdaten nach 24 Stunden sowie „Meine Daten herunterladen“ und „Meine Daten löschen“. Das kommt in der nächsten Version (Slice 2). Bis dahin bleiben Gastdaten in der Datenbank."
   }

@@ -1,7 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import styles from './page.module.css';
 
-const PARAGRAPHS = ['cookie', 'identity', 'payments', 'device', 'retention'] as const;
+const PARAGRAPHS = ['cookie', 'identity', 'payments', 'stripeCookies', 'device', 'retention'] as const;
 
 export default async function Privacy({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

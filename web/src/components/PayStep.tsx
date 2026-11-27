@@ -1,7 +1,11 @@
 'use client';
 
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
-import { loadStripe, type Stripe } from '@stripe/stripe-js';
+// The pure entry: the main one injects js.stripe.com (and its fraud cookies) the moment the
+// module is evaluated, which would be every show page, stub mode included. The type import
+// is erased.
+import type { Stripe } from '@stripe/stripe-js';
+import { loadStripe } from '@stripe/stripe-js/pure';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Hold, Provider } from '@/api';

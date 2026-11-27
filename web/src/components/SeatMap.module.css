@@ -6,6 +6,23 @@
   min-width: 0;
 }
 
+.heading {
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.heading:focus {
+  outline: none;
+}
+
+.heading:focus-visible {
+  outline: 2px solid var(--text);
+}
+
 .scroll {
   overflow-x: auto;
   padding-bottom: 4px;
@@ -137,6 +154,49 @@
 .sold {
   border-color: var(--sold);
   background: var(--sold);
+  color: var(--text);
+}
+
+.sold::after {
+  content: '✕';
+  font-weight: 700;
+}
+
+/* Windows high contrast would flatten every fill to the same Canvas colour, and sold would
+   look like free. System colours keep each look apart, glyphs included. */
+@media (forced-colors: active) {
+  .seat {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .picked {
+    border-color: Highlight;
+    color: Highlight;
+  }
+
+  .held {
+    background: repeating-linear-gradient(-45deg, CanvasText 0 1.5px, Canvas 1.5px 4px);
+  }
+
+  .yours {
+    background: CanvasText;
+    color: Canvas;
+  }
+
+  .paying {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .sold {
+    border-color: GrayText;
+    background: GrayText;
+    color: Canvas;
+  }
 }
 
 .help,

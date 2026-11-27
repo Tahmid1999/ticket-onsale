@@ -1,9 +1,14 @@
-import { expect, test, type Response } from '@playwright/test';
-import { showPath, waitForTicket } from './flow';
+import type { Locator, Response } from '@playwright/test';
+import { expect, showPath, test, waitForTicket } from './flow';
 
 const isPay = (r: Response) => r.url().endsWith('/pay') && r.request().method() === 'POST';
 
 test('buys one seat and shows the ticket with a QR, also when the API is down', async ({ page }) => {
+  // In stub mode Stripe's script, and the cookies it sets, must never load.
+  const stripe: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().includes('stripe.com')) stripe.push(r.url());
+  });
   await page.goto(showPath('en'));
   await page.getByRole('gridcell', { name: 'C, row F, seat 10, €42.00, free' }).click();
   await expect(page.getByRole('gridcell', { name: 'C, row F, seat 10, €42.00, picked' })).toBeVisible();
@@ -27,6 +32,7 @@ test('buys one seat and shows the ticket with a QR, also when the API is down', 
   await expect(qr).toBeVisible();
   expect(await qr.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(100);
   await page.screenshot({ path: 'e2e/__shots__/ticket.png', fullPage: true });
+  expect(stripe).toEqual([]);
 
   // At the door the connection is often what fails, so the saved copy has to stand alone.
   await page.route('http://localhost:4130/**', (r) => r.abort());
@@ -48,6 +54,36 @@ test('a hold on one page shows up held on another', async ({ browser }) => {
   await expect(
     b.getByRole('gridcell', { name: 'R, row G, seat 3, €29.00, held by someone' }),
   ).toBeVisible();
+});
+
+test('sold seats carry a glyph and stay apart from free ones in forced colours', async ({ page }) => {
+  await page.goto(showPath('en'));
+  // Sold by the first test in this file.
+  const sold = page.getByRole('gridcell', { name: 'C, row F, seat 10, €42.00, sold' });
+  const free = page.getByRole('gridcell', { name: 'C, row F, seat 11, €42.00, free' });
+  const glyph = (l: Locator) => l.evaluate((el) => getComputedStyle(el, '::after').content);
+  const fill = (l: Locator) => l.evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(await glyph(sold)).toBe('"✕"');
+  await page.emulateMedia({ forcedColors: 'active' });
+  expect(await glyph(sold)).toBe('"✕"');
+  expect(await fill(sold)).not.toBe(await fill(free));
+});
+
+test('a refused admission pass goes back to the queue and says so', async ({ page }) => {
+  const id = process.env.UPCOMING_SHOW_ID!;
+  // Unexpired but not signed by the API. The pre-sale show never admits, so the queue stays.
+  const exp = Math.floor(Date.now() / 1000) + 600;
+  const pass = `x.${Buffer.from(JSON.stringify({ exp })).toString('base64url')}.x`;
+  await page.addInitScript(([key, value]) => sessionStorage.setItem(key, value), [`pass:${id}`, pass]);
+  await page.goto(showPath('en', id));
+  await page.getByRole('gridcell', { name: 'R, row J, seat 1, €29.00, free' }).click();
+  await page.getByRole('button', { name: 'Hold 1 seat · €29.00' }).click();
+
+  await expect(page.getByRole('status')).toHaveText(
+    "Your admission pass ran out, so you're back in line.",
+  );
+  await expect(page.locator(':focus')).toHaveAccessibleName('Queue');
+  await expect(page.getByText(/^You're in line · /)).toBeVisible();
 });
 
 test('a seat someone else got first is refused in plain words', async ({ browser }) => {

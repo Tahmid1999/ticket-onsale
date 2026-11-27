@@ -11,11 +11,14 @@ type Props = {
   lookOf: (seat: SeatView) => SeatLook;
   // Without it the map is read-only: still walkable with the keyboard, nothing to pick.
   onToggle?: (seat: SeatView) => void;
+  // Set when the map replaces something the fan was on (the queue), so focus lands here
+  // instead of falling back to the top of the page.
+  focusHeading?: boolean;
 };
 
 const LEGEND: SeatLook[] = ['free', 'picked', 'held', 'yours', 'paying', 'sold'];
 
-export function SeatMap({ seats, lookOf, onToggle }: Props) {
+export function SeatMap({ seats, lookOf, onToggle, focusHeading }: Props) {
   const t = useTranslations('map');
   const names = useSeatNames();
   const helpId = useId();
@@ -24,6 +27,11 @@ export function SeatMap({ seats, lookOf, onToggle }: Props) {
   const [hover, setHover] = useState<SeatView | null>(null);
   const cells = useRef(new Map<string, HTMLDivElement>());
   const scroller = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (focusHeading) heading.current?.focus();
+  }, [focusHeading]);
 
   // On a phone only a slice of the hall fits; start on the centre block, not the left wall.
   useEffect(() => {
@@ -61,6 +69,9 @@ export function SeatMap({ seats, lookOf, onToggle }: Props) {
 
   return (
     <div className={styles.wrap}>
+      <h2 ref={heading} tabIndex={-1} className={styles.heading}>
+        {t('heading')}
+      </h2>
       <div className={styles.scroll} ref={scroller}>
         <div className={styles.stage}>{t('stage')}</div>
         <div className={styles.sections} aria-hidden="true">

@@ -1,11 +1,15 @@
-import { expect, test } from '@playwright/test';
-import { focused, showPath, tabTo, waitForTicket } from './flow';
+import { expect, focused, showPath, tabTo, test, waitForTicket } from './flow';
 
 test('buys a seat with the keyboard only', async ({ page }) => {
   await page.goto(showPath('en'));
   await expect(page.getByRole('grid', { name: 'Seats' })).toBeVisible();
+  // Admitted from the queue: told so, and focus is on the map, not back at the page top.
+  await expect(page.getByRole('status')).toHaveText(
+    "You're through. Your admission pass is good for 10 minutes.",
+  );
+  await expect(focused(page)).toHaveAccessibleName('Seat map');
 
-  await tabTo(page, /^L, row A, seat 1, /);
+  await tabTo(page, /^L, row A, seat 1, /, 1);
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowDown');

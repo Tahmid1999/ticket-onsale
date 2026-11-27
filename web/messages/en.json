@@ -30,10 +30,12 @@
     "keepOpen": "Keep this tab open. At the front you get an admission pass that's good for 10 minutes.",
     "dropped": "You lost your place: this tab stopped checking in for two minutes.",
     "rejoin": "Join again",
-    "passExpired": "Your admission pass ran out, so you're back in line."
+    "passExpired": "Your admission pass ran out, so you're back in line.",
+    "admitted": "You're through. Your admission pass is good for 10 minutes."
   },
   "map": {
     "label": "Seats",
+    "heading": "Seat map",
     "help": "Arrow keys move between seats. Enter or Space picks one.",
     "stage": "STAGE",
     "row": "Row {row}",
@@ -112,9 +114,10 @@
   },
   "privacy": {
     "title": "Privacy",
-    "cookie": "One cookie, <code>to_fan</code>. It holds a random guest id so your place in the queue, your seats and your tickets stay yours across reloads. It's strictly necessary, so there's no cookie banner.",
+    "cookie": "One cookie of mine, <code>to_fan</code>. It holds a random guest id so your place in the queue, your seats and your tickets stay yours across reloads. It's strictly necessary, so there's no cookie banner.",
     "identity": "No name, no email, no account. You show up as something like Guest 4821.",
     "payments": "Payments run in Stripe test mode only, and no real card is ever charged. With the test stub there are no card details at all. Stripe processes card payments.",
+    "stripeCookies": "When the card form opens, and only then, Stripe's own script loads and sets its cookies (such as __stripe_mid) for fraud checks. With the test stub it never loads.",
     "device": "Your tickets are also kept in this browser's local storage, so they show when the ticket server can't be reached. Clearing site data removes them.",
     "retention": "Not built yet: deleting guest data after 24 hours, and Download my data and Delete my data. They come in the next version (slice 2). Until then guest rows stay in the database."
   }

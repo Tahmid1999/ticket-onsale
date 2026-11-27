@@ -86,7 +86,8 @@ export function ShowFlow({ showId }: { showId: string }) {
   const [acted, setActed] = useState(false);
   const [lapsed, setLapsed] = useState(false);
   const [note, setNote] = useState<Note | null>(null);
-  const [queueNotice, setQueueNotice] = useState<string>();
+  // Which view replaced the one the fan was on, so that view takes focus.
+  const [arrived, setArrived] = useState<'queue' | 'seats' | null>(null);
 
   const live = useLiveSeats(showId, phase === 'seats');
   const rows = live?.rows;
@@ -213,7 +214,8 @@ export function ShowFlow({ showId }: { showId: string }) {
   const backToQueue = (notice?: string) => {
     writePass(showId, null);
     setPass(null);
-    setQueueNotice(notice);
+    if (notice) say(notice, true);
+    setArrived('queue');
     setPhase('queue');
   };
 
@@ -312,6 +314,7 @@ export function ShowFlow({ showId }: { showId: string }) {
     const kept = readPass(showId);
     if (kept) {
       setPass(kept);
+      setArrived('seats');
       setPhase('seats');
     } else backToQueue();
   };
@@ -359,11 +362,12 @@ export function ShowFlow({ showId }: { showId: string }) {
         <QueueView
           showId={showId}
           onSaleAt={show.onSaleAt}
-          notice={queueNotice}
+          focusHeading={arrived === 'queue'}
           onAdmitted={(p) => {
             writePass(showId, p);
             setPass(p);
-            setQueueNotice(undefined);
+            say(t('queue.admitted'));
+            setArrived('seats');
             setPhase('seats');
           }}
         />
@@ -373,7 +377,12 @@ export function ShowFlow({ showId }: { showId: string }) {
         (live ? (
           <div className={styles.seats}>
             <div className={styles.map}>
-              <SeatMap seats={seats} lookOf={lookOf} onToggle={toggle} />
+              <SeatMap
+                seats={seats}
+                lookOf={lookOf}
+                onToggle={toggle}
+                focusHeading={arrived === 'seats' && !hold}
+              />
               <p className={styles.prices}>
                 {t('map.prices')}:{' '}
                 {show?.prices.map((p) => `${p.label} ${names.money(p.cents)}`).join(' · ')}
