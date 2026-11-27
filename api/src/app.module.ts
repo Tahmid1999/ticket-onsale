@@ -21,6 +21,8 @@ import { HoldsService } from './holds/holds.service';
 import { HoodBus } from './seats/hood-bus';
 import { SeatEvents } from './seats/seat-events';
 import { FanGuard } from './fans/fan.guard';
+import { TicketsController } from './tickets/tickets.controller';
+import { TicketsService } from './tickets/tickets.service';
 
 @Module({
   controllers: [
@@ -30,6 +32,7 @@ import { FanGuard } from './fans/fan.guard';
     QueueController,
     StubController,
     HoldsController,
+    TicketsController,
   ],
   providers: [
     PrismaService,
@@ -40,6 +43,7 @@ import { FanGuard } from './fans/fan.guard';
     SeatEvents,
     HoodBus,
     HoldsService,
+    TicketsService,
     FanGuard,
     AdmissionService,
     AdmissionGuard,

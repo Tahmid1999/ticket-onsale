@@ -9,6 +9,7 @@ import { StubTickerJob, StubTickerSchedule } from './pay/stub-ticker.job';
 import { AdmitJob, AdmitSchedule } from './queue/admit.job';
 import { HoodBus } from './seats/hood-bus';
 import { SeatEvents } from './seats/seat-events';
+import { TicketsService } from './tickets/tickets.service';
 import { RNG } from './queue/queue.service';
 
 @Module({
@@ -16,6 +17,7 @@ import { RNG } from './queue/queue.service';
     PrismaService,
     AdmitJob,
     LedgerService,
+    TicketsService,
     SeatEvents,
     HoodBus,
     AdmitSchedule,
