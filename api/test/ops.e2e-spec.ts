@@ -301,6 +301,39 @@ describe('ops view and hood stream', () => {
     expect(await w.db.show.count()).toBe(shows);
   });
 
+  it('marks the admin cookie Secure in production only', async () => {
+    expect(
+      (await login(TEST_ADMIN_PASSWORD)).headers.get('set-cookie'),
+    ).not.toMatch(/Secure/);
+    const env = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'production';
+    try {
+      const ok = await login(TEST_ADMIN_PASSWORD);
+      expect(ok.headers.get('set-cookie')).toMatch(/Secure/);
+    } finally {
+      process.env.NODE_ENV = env;
+    }
+  });
+
+  it('refuses an admin cookie issued over two hours ago, whatever the browser kept', async () => {
+    const ok = await login(TEST_ADMIN_PASSWORD);
+    const jar = ok.headers.get('set-cookie')!.split(';')[0];
+    const me = async () =>
+      await (await fetch(`${API}/ops/me`, { headers: { cookie: jar } })).json();
+    expect(await me()).toEqual({ admin: true });
+    w.clock.advance(2 * 3_600_000 + 1000);
+    try {
+      expect(await me()).toEqual({ admin: false });
+      const reset = await fetch(`${API}/ops/race/reset`, {
+        method: 'POST',
+        headers: { cookie: jar },
+      });
+      expect(reset.status).toBe(401);
+    } finally {
+      w.clock.advance(-(2 * 3_600_000 + 1000));
+    }
+  });
+
   it('allows 5 login tries an hour per IP, the 6th is 429', async () => {
     for (let i = 0; i < 5; i++) expect((await login('nope')).status).toBe(401);
     expect((await login('nope')).status).toBe(429);

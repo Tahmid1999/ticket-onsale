@@ -27,10 +27,17 @@ import { LedgerService } from '../ledger/ledger.service';
 import { limit } from '../limits';
 import { DUPLICATES_KEY } from '../pay/webhook.controller';
 import { PrismaService } from '../prisma.service';
+import { CLOCK, type Clock } from '../clock';
 import { makeQueue, QUEUES } from '../queues';
 import { RaceService } from '../race/race.service';
 import { REDIS } from '../redis';
-import { ADMIN_COOKIE, ADMIN_TTL_MS, AdminGuard, isAdmin } from './admin-auth';
+import {
+  ADMIN_COOKIE,
+  ADMIN_TTL_MS,
+  AdminGuard,
+  adminCookieValue,
+  isAdmin,
+} from './admin-auth';
 
 // Everything the public ops view returns is capped, so a page of it can never grow with
 // the table behind it. Fan ids and IP hashes are never selected; a fan is its display name.
@@ -55,6 +62,7 @@ export class OpsController implements OnApplicationShutdown {
     private readonly ledger: LedgerService,
     private readonly race: RaceService,
     @Inject(REDIS) private readonly redis: Redis,
+    @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
   // Anyone can poll these without a login, and two replicas share Redis, so one query a
@@ -330,10 +338,11 @@ export class OpsController implements OnApplicationShutdown {
       typeof body.password === 'string' &&
       (await bcrypt.compare(body.password, hash));
     if (!ok) throw new UnauthorizedException();
-    res.cookie(ADMIN_COOKIE, 'yes', {
+    res.cookie(ADMIN_COOKIE, adminCookieValue(this.clock), {
       signed: true,
       httpOnly: true,
       sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
       maxAge: ADMIN_TTL_MS,
       domain: process.env.COOKIE_DOMAIN || undefined,
     });
@@ -342,7 +351,7 @@ export class OpsController implements OnApplicationShutdown {
 
   @Get('me')
   me(@Req() req: Request) {
-    return { admin: isAdmin(req) };
+    return { admin: isAdmin(req, this.clock) };
   }
 
   // For a race that got stuck: lets the next one start. Only Redis keys go; every sale,
