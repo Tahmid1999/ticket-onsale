@@ -4,7 +4,7 @@ import { CLOCK, type Clock } from '../clock';
 import { diffVersionKey } from '../live/diff.job';
 import { PrismaService } from '../prisma.service';
 import { admittedKey, qhbKey, qKey } from '../queue/keys';
-import { makeQueue, makeWorker, QUEUES } from '../queues';
+import { KEEP_JOBS, makeQueue, makeWorker, QUEUES } from '../queues';
 import { REDIS } from '../redis';
 import { diffKey } from '../seats/seat-events';
 import { botsKey, CURRENT_KEY, VIEW_KEY } from './race.service';
@@ -114,7 +114,11 @@ export class RaceCleanupSchedule implements OnApplicationShutdown {
 
   async start() {
     this.queue = makeQueue(QUEUES.raceCleanup);
-    await this.queue.upsertJobScheduler('race-cleanup', { every: DAY });
+    await this.queue.upsertJobScheduler(
+      'race-cleanup',
+      { every: DAY },
+      { opts: KEEP_JOBS },
+    );
     this.worker = makeWorker(QUEUES.raceCleanup, () =>
       this.job.run(this.clock.now()),
     );

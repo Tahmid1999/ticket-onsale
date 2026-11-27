@@ -1,7 +1,7 @@
 import { Inject, Injectable, OnApplicationShutdown } from '@nestjs/common';
 import { CLOCK, type Clock } from '../clock';
 import { PrismaService } from '../prisma.service';
-import { makeQueue, makeWorker, QUEUES } from '../queues';
+import { KEEP_JOBS, makeQueue, makeWorker, QUEUES } from '../queues';
 import { ShowsService } from '../shows/shows.service';
 import { DemoSales, WEEK_MS } from './demo-sales';
 import { ACTS } from './names';
@@ -56,7 +56,9 @@ export class RolloverSchedule implements OnApplicationShutdown {
   // The same worker also takes the one-off jobs `POST /ops/rollover` adds.
   async start() {
     this.queue = makeQueue(QUEUES.rollover);
-    await this.queue.upsertJobScheduler('weekly-rollover', ROLLOVER_REPEAT);
+    await this.queue.upsertJobScheduler('weekly-rollover', ROLLOVER_REPEAT, {
+      opts: KEEP_JOBS,
+    });
     this.worker = makeWorker(QUEUES.rollover, () =>
       this.job.run(this.clock.now()),
     );

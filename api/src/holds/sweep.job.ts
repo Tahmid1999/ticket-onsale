@@ -10,7 +10,7 @@ import { FinishService } from '../pay/finish.service';
 import { PayQueues } from '../pay/pay-queues';
 import { PaymentProviders } from '../pay/payment-providers.service';
 import { PrismaService } from '../prisma.service';
-import { makeQueue, makeWorker, QUEUES } from '../queues';
+import { KEEP_JOBS, makeQueue, makeWorker, QUEUES } from '../queues';
 import { HoodBus } from '../seats/hood-bus';
 import { SeatEvents } from '../seats/seat-events';
 
@@ -176,7 +176,11 @@ export class SweepSchedule implements OnApplicationShutdown {
 
   async start() {
     this.queue = makeQueue(QUEUES.sweep);
-    await this.queue.upsertJobScheduler('sweep-tick', { every: 5000 });
+    await this.queue.upsertJobScheduler(
+      'sweep-tick',
+      { every: 5000 },
+      { opts: KEEP_JOBS },
+    );
     this.worker = makeWorker(QUEUES.sweep, () => this.job.tick());
   }
 

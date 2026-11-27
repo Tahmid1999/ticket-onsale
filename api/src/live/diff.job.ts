@@ -3,7 +3,7 @@ import { Emitter } from '@socket.io/redis-emitter';
 import Redis from 'ioredis';
 import { PrismaService } from '../prisma.service';
 import { REDIS } from '../redis';
-import { makeQueue, makeWorker, QUEUES } from '../queues';
+import { KEEP_JOBS, makeQueue, makeWorker, QUEUES } from '../queues';
 import { DIFF_SHOWS, diffKey } from '../seats/seat-events';
 import type { SeatsMsg } from './apply-diff';
 
@@ -85,7 +85,11 @@ export class DiffSchedule implements OnApplicationShutdown {
 
   async start() {
     this.queue = makeQueue(QUEUES.diff);
-    await this.queue.upsertJobScheduler('diff-tick', { every: 250 });
+    await this.queue.upsertJobScheduler(
+      'diff-tick',
+      { every: 250 },
+      { opts: KEEP_JOBS },
+    );
     this.worker = makeWorker(QUEUES.diff, () => this.job.tick());
   }
 

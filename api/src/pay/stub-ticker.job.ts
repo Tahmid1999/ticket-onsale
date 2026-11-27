@@ -2,7 +2,7 @@ import { Inject, Injectable, OnApplicationShutdown } from '@nestjs/common';
 import Stripe from 'stripe';
 import { CLOCK, type Clock } from '../clock';
 import { PrismaService } from '../prisma.service';
-import { makeQueue, makeWorker, QUEUES } from '../queues';
+import { KEEP_JOBS, makeQueue, makeWorker, QUEUES } from '../queues';
 import { stubEvent } from './stub.provider';
 
 @Injectable()
@@ -101,7 +101,11 @@ export class StubTickerSchedule implements OnApplicationShutdown {
 
   async start() {
     this.queue = makeQueue(QUEUES.stub);
-    await this.queue.upsertJobScheduler('stub-tick', { every: 250 });
+    await this.queue.upsertJobScheduler(
+      'stub-tick',
+      { every: 250 },
+      { opts: KEEP_JOBS },
+    );
     this.worker = makeWorker(QUEUES.stub, () => this.job.tick());
   }
 

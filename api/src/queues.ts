@@ -26,8 +26,19 @@ function connection() {
   };
 }
 
+// BullMQ keeps every finished job unless told otherwise. The 250 ms tickers alone finish
+// about 700k jobs a day, and production Redis is 200 MB with noeviction: once it is full,
+// every write fails. Jobs that set their own removal (the pay and bot queues) keep theirs.
+export const KEEP_JOBS = {
+  removeOnComplete: { count: 100 },
+  removeOnFail: { count: 1000 },
+};
+
 export function makeQueue(name: QueueName) {
-  return new Queue(name, { connection: connection() });
+  return new Queue(name, {
+    connection: connection(),
+    defaultJobOptions: KEEP_JOBS,
+  });
 }
 
 export function makeWorker(
@@ -35,5 +46,9 @@ export function makeWorker(
   fn: (job: Job) => Promise<unknown>,
   opts: Omit<WorkerOptions, 'connection'> = {},
 ) {
-  return new Worker(name, fn, { ...opts, connection: connection() });
+  return new Worker(name, fn, {
+    ...KEEP_JOBS,
+    ...opts,
+    connection: connection(),
+  });
 }

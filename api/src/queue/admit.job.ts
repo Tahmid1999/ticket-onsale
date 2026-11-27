@@ -3,7 +3,7 @@ import Redis from 'ioredis';
 import { CLOCK, type Clock } from '../clock';
 import { PrismaService } from '../prisma.service';
 import { REDIS } from '../redis';
-import { makeQueue, makeWorker, QUEUES } from '../queues';
+import { KEEP_JOBS, makeQueue, makeWorker, QUEUES } from '../queues';
 import {
   admittedKey,
   HEARTBEAT_TTL_MS,
@@ -66,7 +66,11 @@ export class AdmitSchedule implements OnApplicationShutdown {
 
   async start() {
     this.queue = makeQueue(QUEUES.admit);
-    await this.queue.upsertJobScheduler('admit-tick', { every: 1000 });
+    await this.queue.upsertJobScheduler(
+      'admit-tick',
+      { every: 1000 },
+      { opts: KEEP_JOBS },
+    );
     this.worker = makeWorker(QUEUES.admit, () => this.job.tick());
   }
 
