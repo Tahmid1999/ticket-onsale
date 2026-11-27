@@ -5,6 +5,8 @@ import { BotsJob } from '../race/bots.job';
 export const WEEK_MS = 7 * 86_400_000;
 const SETTLE_TIMEOUT_MS = 120_000;
 const MAX_ROUNDS = 40;
+// A round of bots at real speed is done in well under a minute when the worker admits them.
+const SWARM_MS = 3 * 60_000;
 // Bots buy 1 to 4 seats; stopping a little under the target keeps the count from
 // overshooting while the last bots are still paying.
 export const SLACK = 10;
@@ -33,9 +35,18 @@ export class DemoSales {
       if (sold >= target - SLACK) return sold;
       // Sized to what is missing, since bots that collide on the front seats buy less.
       const count = Math.max(1, Math.floor((target - sold) / AVG_SEATS));
-      await this.bots.swarm({ showId, store: 'real', count }, () =>
-        Promise.resolve(0),
+      const tally = await this.bots.swarm(
+        { showId, store: 'real', count },
+        Date.now() + SWARM_MS,
+        () => Promise.resolve(0),
       );
+      // Another round would end the same way, forty times over.
+      if (!tally.paid) {
+        throw new Error(
+          `no bot bought a seat on show ${showId} (${JSON.stringify(tally)}); ` +
+            'are the API and the worker both up?',
+        );
+      }
     }
     throw new Error(
       `show ${showId} did not reach ${target - SLACK} sold seats`,
