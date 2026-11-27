@@ -39,6 +39,19 @@ describe('fan guests', () => {
     expect(fan.ipHash).toMatch(/^[0-9a-f]{64}$/);
   });
 
+  it('marks the cookie Secure in production only', async () => {
+    const dev = await http().post('/fans/me').expect(201);
+    expect(String(dev.headers['set-cookie'])).not.toContain('Secure');
+    const env = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'production';
+    try {
+      const prod = await http().post('/fans/me').expect(201);
+      expect(String(prod.headers['set-cookie'])).toContain('Secure');
+    } finally {
+      process.env.NODE_ENV = env;
+    }
+  });
+
   it('returns the same guest when the cookie comes back', async () => {
     const agent = request.agent(app.getHttpServer() as Server);
     const first = (await agent.post('/fans/me').expect(201)).body as {

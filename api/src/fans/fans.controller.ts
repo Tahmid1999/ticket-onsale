@@ -23,6 +23,8 @@ export class FansController {
       signed: true,
       httpOnly: true,
       sameSite: 'lax',
+      // Production is HTTPS only; a dev API on http://localhost could not set it.
+      secure: process.env.NODE_ENV === 'production',
       maxAge: 24 * 3_600_000,
       // Unset in dev and tests so a localhost cookie sticks.
       domain: process.env.COOKIE_DOMAIN || undefined,
