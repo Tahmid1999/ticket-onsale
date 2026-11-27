@@ -34,6 +34,9 @@ export class SeatEvents {
       return fn(tx, mark);
     });
     for (const [showId, ids] of changed) {
+      // A naive-store write can take a hold's seats between the sweeper's pick and its
+      // release, which then marks nothing; RPUSH with no values is a Redis error.
+      if (!ids.length) continue;
       await this.redis.rpush(diffKey(showId), ...ids);
       await this.redis.sadd(DIFF_SHOWS, showId);
     }
