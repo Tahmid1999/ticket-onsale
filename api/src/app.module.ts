@@ -29,6 +29,9 @@ import { WebhookController } from './pay/webhook.controller';
 import { LiveGateway } from './live/live.gateway';
 import { NaiveController } from './race/naive.controller';
 import { NaiveService } from './race/naive.service';
+import { HoodController } from './hood/hood.controller';
+import { HoodStream } from './hood/hood-stream';
+import { OpsController } from './ops/ops.controller';
 import { RaceController } from './race/race.controller';
 import { RaceService } from './race/race.service';
 
@@ -45,6 +48,8 @@ import { RaceService } from './race/race.service';
     WebhookController,
     NaiveController,
     RaceController,
+    OpsController,
+    HoodController,
   ],
   providers: [
     PrismaService,
@@ -54,6 +59,7 @@ import { RaceService } from './race/race.service';
     LedgerService,
     SeatEvents,
     HoodBus,
+    HoodStream,
     HoldsService,
     TicketsService,
     FanGuard,
