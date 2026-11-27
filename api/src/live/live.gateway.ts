@@ -110,7 +110,7 @@ export class LiveGateway
         // Watching the map without a queue place is normal. Anything else is one fan's
         // problem and must not stop the pushes to the rest.
         if (!(err instanceof NotFoundException)) {
-          this.log.error(`queue push to fan ${fanId} failed`, err);
+          this.log.error(`a queue push for show ${showId} failed`, err);
         }
       }
     }
