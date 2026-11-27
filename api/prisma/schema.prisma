@@ -1,0 +1,252 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// directUrl is what `migrate deploy` uses, so migrations run as to_owner
+// while the app connects as to_app through DATABASE_URL.
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("OWNER_DATABASE_URL")
+}
+
+enum ShowMode {
+  real
+  naive
+}
+
+enum ShowKind {
+  onsale
+  race
+}
+
+enum SeatStatus {
+  free
+  held
+  paying
+  sold
+}
+
+enum Provider {
+  stripe
+  stub
+}
+
+enum HoldStatus {
+  held
+  paying
+  sold
+  released
+  cancelled
+}
+
+enum OrderPayment {
+  authorized
+  captured
+  capture_failed
+}
+
+model Workspace {
+  id       String  @id @default(cuid())
+  slug     String  @unique
+  name     String
+  isSeeded Boolean
+
+  venues Venue[]
+  shows  Show[]
+  orders Order[]
+  ledger LedgerEntry[]
+}
+
+model Venue {
+  id          String @id @default(cuid())
+  workspaceId String
+  template    String
+  name        String
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id])
+  shows     Show[]
+}
+
+model Show {
+  id             String    @id @default(cuid())
+  workspaceId    String
+  venueId        String
+  title          String
+  startsAt       DateTime
+  onSaleAt       DateTime
+  mode           ShowMode
+  kind           ShowKind
+  admitPerSecond Int
+  holdMs         Int
+  payingMs       Int
+  extendMs       Int
+  seatVersion    Int       @default(0)
+  endedAt        DateTime?
+
+  workspace    Workspace     @relation(fields: [workspaceId], references: [id])
+  venue        Venue         @relation(fields: [venueId], references: [id])
+  seats        Seat[]
+  holds        Hold[]
+  orders       Order[]
+  naiveTickets NaiveTicket[]
+}
+
+model Seat {
+  id          String     @id @default(cuid())
+  showId      String
+  section     String
+  row         String
+  number      Int
+  label       String
+  door        Int
+  priceCents  Int
+  status      SeatStatus @default(free)
+  holdId      String?
+  heldUntil   DateTime?
+  payingUntil DateTime?
+
+  show         Show          @relation(fields: [showId], references: [id])
+  orderLines   OrderLine[]
+  tickets      Ticket[]
+  naiveTickets NaiveTicket[]
+
+  @@unique([showId, label])
+  @@index([showId, status])
+}
+
+model Fan {
+  id          String   @id @default(cuid())
+  displayName String
+  ipHash      String
+  isBot       Boolean
+  createdAt   DateTime @default(now())
+
+  holds        Hold[]
+  orders       Order[]
+  naiveTickets NaiveTicket[]
+}
+
+model Hold {
+  id              String     @id @default(cuid())
+  showId          String
+  fanId           String
+  seatIds         String[]
+  provider        Provider
+  paymentIntentId String?    @unique
+  status          HoldStatus
+  extended        Boolean    @default(false)
+  createdAt       DateTime   @default(now())
+
+  show  Show   @relation(fields: [showId], references: [id])
+  fan   Fan    @relation(fields: [fanId], references: [id])
+  order Order?
+}
+
+model Order {
+  id               String       @id @default(cuid())
+  workspaceId      String
+  showId           String
+  fanId            String
+  holdId           String       @unique
+  totalCents       Int
+  platformFeeCents Int
+  payment          OrderPayment
+  chargeId         String?      @unique
+  isSimulated      Boolean
+  createdAt        DateTime     @default(now())
+
+  workspace Workspace   @relation(fields: [workspaceId], references: [id])
+  show      Show        @relation(fields: [showId], references: [id])
+  fan       Fan         @relation(fields: [fanId], references: [id])
+  hold      Hold        @relation(fields: [holdId], references: [id])
+  lines     OrderLine[]
+  tickets   Ticket[]
+}
+
+model OrderLine {
+  id         String @id @default(cuid())
+  orderId    String
+  seatId     String
+  grossCents Int
+  vatBps     Int
+  vatCents   Int
+  netCents   Int
+
+  order Order @relation(fields: [orderId], references: [id])
+  seat  Seat  @relation(fields: [seatId], references: [id])
+}
+
+// Unique on seatId only here: the naive store writes NaiveTicket instead,
+// which has no such constraint, so a double sale stays possible there.
+model Ticket {
+  id        String   @id @default(cuid())
+  orderId   String
+  seatId    String
+  door      Int
+  payload   String
+  signature String
+  createdAt DateTime @default(now())
+
+  order Order @relation(fields: [orderId], references: [id])
+  seat  Seat  @relation(fields: [seatId], references: [id])
+
+  @@unique([seatId])
+}
+
+model NaiveTicket {
+  id        String   @id @default(cuid())
+  showId    String
+  seatId    String
+  fanId     String
+  chargeId  String?
+  createdAt DateTime @default(now())
+
+  show Show @relation(fields: [showId], references: [id])
+  seat Seat @relation(fields: [seatId], references: [id])
+  fan  Fan  @relation(fields: [fanId], references: [id])
+}
+
+model StripeEvent {
+  id          String    @id
+  source      Provider
+  type        String
+  objectId    String
+  receivedAt  DateTime  @default(now())
+  processedAt DateTime?
+  result      String?
+}
+
+model LedgerEntry {
+  id          String   @id @default(cuid())
+  txnId       String
+  account     String
+  workspaceId String?
+  amountCents Int
+  ref         String
+  isSimulated Boolean
+  createdAt   DateTime @default(now())
+
+  workspace Workspace? @relation(fields: [workspaceId], references: [id])
+
+  @@index([txnId])
+  @@index([account, workspaceId])
+}
+
+model StubIntent {
+  id            String    @id
+  amountCents   Int
+  captureMethod String
+  status        String
+  authorizeAt   DateTime?
+  outcome       String
+  chargeId      String?
+  holdId        String?
+  showId        String?
+}
+
+model User {
+  id           String @id @default(cuid())
+  login        String @unique
+  passwordHash String
+}
