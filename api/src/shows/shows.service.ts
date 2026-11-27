@@ -74,15 +74,22 @@ export class ShowsService {
   }
 
   async seatMap(id: string) {
-    const show = await this.prisma.show.findUnique({
-      where: { id },
-      select: { seatVersion: true },
-    });
+    // A snapshot read: under read committed a hold could commit between the two reads and
+    // the client would get a version that does not match its seats.
+    const [show, seats] = await this.prisma.$transaction(
+      [
+        this.prisma.show.findUnique({
+          where: { id },
+          select: { seatVersion: true },
+        }),
+        this.prisma.seat.findMany({
+          where: { showId: id },
+          orderBy: [{ section: 'asc' }, { row: 'asc' }, { number: 'asc' }],
+        }),
+      ],
+      { isolationLevel: 'RepeatableRead' },
+    );
     if (!show) throw new NotFoundException('show not found');
-    const seats = await this.prisma.seat.findMany({
-      where: { showId: id },
-      orderBy: [{ section: 'asc' }, { row: 'asc' }, { number: 'asc' }],
-    });
     return {
       v: show.seatVersion,
       seats: seats.map((s) => [s.id, s.label, s.status, s.priceCents, s.door]),

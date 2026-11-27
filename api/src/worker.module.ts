@@ -17,6 +17,7 @@ import { PayQueues } from './pay/pay-queues';
 import { PayWorkers } from './pay/pay-workers';
 import { SweepJob, SweepSchedule } from './holds/sweep.job';
 import { WebhookJob } from './pay/webhook.job';
+import { DiffJob, DiffSchedule } from './live/diff.job';
 
 @Module({
   providers: [
@@ -38,6 +39,8 @@ import { WebhookJob } from './pay/webhook.job';
     PayWorkers,
     SweepJob,
     SweepSchedule,
+    DiffJob,
+    DiffSchedule,
     { provide: RNG, useValue: Math.random },
     { provide: REDIS, useClass: AppRedis },
     { provide: CLOCK, useClass: SystemClock },

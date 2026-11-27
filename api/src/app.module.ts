@@ -26,6 +26,7 @@ import { TicketsService } from './tickets/tickets.service';
 import { PayController } from './pay/pay.controller';
 import { PayQueues } from './pay/pay-queues';
 import { WebhookController } from './pay/webhook.controller';
+import { LiveGateway } from './live/live.gateway';
 
 @Module({
   controllers: [
@@ -55,6 +56,7 @@ import { WebhookController } from './pay/webhook.controller';
     StubProvider,
     PaymentProviders,
     PayQueues,
+    LiveGateway,
     JwtService,
     { provide: RNG, useValue: Math.random },
     { provide: REDIS, useClass: AppRedis },

@@ -178,6 +178,7 @@ describe('holds', () => {
     expect(await redis.lrange(`diff:${showId}`, 0, -1)).toEqual(
       seatIds.slice(0, 3),
     );
+    expect(await redis.smembers('diff:shows')).toEqual([showId]);
   });
 
   it('refuses 7 seats with too_many', async () => {

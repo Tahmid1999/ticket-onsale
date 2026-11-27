@@ -1,0 +1,274 @@
+import { createHmac } from 'node:crypto';
+import { INestApplication, INestApplicationContext } from '@nestjs/common';
+import { PrismaClient } from '@prisma/client';
+import Redis from 'ioredis';
+import { io, type Socket } from 'socket.io-client';
+import { FixedClock } from '../src/clock';
+import { DiffJob } from '../src/live/diff.job';
+import {
+  applyDiff,
+  type SeatState,
+  type SeatsMsg,
+} from '../src/live/apply-diff';
+import { AdmissionService } from '../src/queue/admission.service';
+import { QueueService } from '../src/queue/queue.service';
+import { ShowsService } from '../src/shows/shows.service';
+import { bootApi, bootWorker, flushRedis, resetDb } from './helpers';
+
+const PORTS = [4130, 4131];
+
+interface Got {
+  seats: SeatsMsg[];
+  queue: { position: number; etaSec: number }[];
+  admitted: { pass: string }[];
+}
+
+describe('live seat map and queue', () => {
+  let apps: INestApplication[];
+  let worker: INestApplicationContext;
+  let db: PrismaClient;
+  let redis: Redis;
+  let clock: FixedClock;
+  let workspaceId: string;
+  let venueId: string;
+  let showId: string;
+  let seatIds: string[];
+  let sockets: Socket[];
+  let n = 0;
+
+  beforeAll(async () => {
+    await resetDb();
+    db = new PrismaClient();
+    redis = new Redis(process.env.REDIS_URL!);
+    clock = new FixedClock();
+    apps = [
+      await bootApi({ clock, port: PORTS[0] }),
+      await bootApi({ clock, port: PORTS[1] }),
+    ];
+    worker = await bootWorker(clock);
+    workspaceId = (
+      await db.workspace.create({
+        data: { slug: 'w', name: 'W', isSeeded: true },
+      })
+    ).id;
+    venueId = (
+      await db.venue.create({
+        data: { workspaceId, template: 'theatre500', name: 'Hall' },
+      })
+    ).id;
+  });
+
+  beforeEach(async () => {
+    await flushRedis();
+    sockets = [];
+    showId = (
+      await apps[0].get(ShowsService).createShow({
+        workspaceId,
+        venueId,
+        title: 'Evening',
+        startsAt: new Date('2026-12-20T19:00:00Z'),
+        onSaleAt: new Date('2026-12-01T10:00:00Z'),
+        mode: 'real',
+        kind: 'onsale',
+      })
+    ).id;
+    seatIds = (
+      await db.seat.findMany({ where: { showId }, orderBy: { label: 'asc' } })
+    ).map((s) => s.id);
+  });
+
+  afterEach(() => {
+    for (const s of sockets) s.close();
+  });
+
+  afterAll(async () => {
+    await Promise.all(apps.map((a) => a.close()));
+    await worker.close();
+    await db.$disconnect();
+    await redis.quit();
+  });
+
+  async function fan() {
+    const f = await db.fan.create({
+      data: { displayName: `Guest ${1000 + n++}`, ipHash: 'x', isBot: false },
+    });
+    const sig = createHmac('sha256', process.env.COOKIE_SECRET!)
+      .update(f.id)
+      .digest('base64')
+      .replace(/=+$/, '');
+    return {
+      id: f.id,
+      cookie: `to_fan=${encodeURIComponent(`s:${f.id}.${sig}`)}`,
+      pass: apps[0].get(AdmissionService).sign(f.id, showId),
+    };
+  }
+  type Fan = Awaited<ReturnType<typeof fan>>;
+
+  const hold = (f: Fan, ids: string[], replica = 0) =>
+    fetch(`http://127.0.0.1:${PORTS[replica]}/shows/${showId}/holds`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        cookie: f.cookie,
+        'x-admission': f.pass,
+      },
+      body: JSON.stringify({ seatIds: ids }),
+    });
+
+  // Records every message by event so tests can count what arrived, not just the first.
+  async function connect(replica: number, f?: Fan, watch = showId) {
+    const socket = io(`http://127.0.0.1:${PORTS[replica]}/live`, {
+      transports: ['websocket'],
+      extraHeaders: f ? { cookie: f.cookie } : undefined,
+    });
+    sockets.push(socket);
+    const got: Got = { seats: [], queue: [], admitted: [] };
+    socket.on('seats', (m: SeatsMsg) => got.seats.push(m));
+    socket.on('queue', (m: Got['queue'][number]) => got.queue.push(m));
+    socket.on('admitted', (m: Got['admitted'][number]) => got.admitted.push(m));
+    await new Promise<void>((res, rej) => {
+      socket.on('connect', res);
+      socket.on('connect_error', rej);
+    });
+    // The ack says the room join finished, so a hold made right after cannot be missed.
+    await socket.emitWithAck('watch', { showId: watch });
+    return { socket, got };
+  }
+
+  const tick = () => worker.get(DiffJob).tick();
+  const until = async (cond: () => boolean) => {
+    for (let i = 0; i < 150; i++) {
+      if (cond()) return;
+      await new Promise((r) => setTimeout(r, 20));
+    }
+    throw new Error('condition not met');
+  };
+  const quiet = () => new Promise((r) => setTimeout(r, 300));
+
+  it('sends the same diff to watchers on both replicas after a hold', async () => {
+    const a = await connect(0);
+    const b = await connect(1);
+    const f = await fan();
+    expect((await hold(f, seatIds.slice(0, 2))).status).toBe(201);
+    await tick();
+    await until(() => a.got.seats.length > 0 && b.got.seats.length > 0);
+    const want = {
+      from: 0,
+      v: 1,
+      changed: [
+        [seatIds[0], 'held'],
+        [seatIds[1], 'held'],
+      ],
+    };
+    expect(a.got.seats).toEqual([want]);
+    expect(b.got.seats).toEqual([want]);
+    expect(await redis.get(`diffv:${showId}`)).toBe('1');
+    expect(await redis.smembers('diff:shows')).toEqual([]);
+  });
+
+  it('sends nothing to a socket watching another show', async () => {
+    const other = await connect(0, undefined, 'some-other-show');
+    await hold(await fan(), [seatIds[0]]);
+    await tick();
+    await quiet();
+    expect(other.got.seats).toEqual([]);
+  });
+
+  it('batches 100 holds into one message per watcher', async () => {
+    const a = await connect(0);
+    const b = await connect(1);
+    for (let i = 0; i < 100; i++) {
+      expect((await hold(await fan(), [seatIds[i]], i % 2)).status).toBe(201);
+    }
+    await tick();
+    await until(() => a.got.seats.length > 0 && b.got.seats.length > 0);
+    await tick();
+    await quiet();
+    for (const c of [a, b]) {
+      expect(c.got.seats).toHaveLength(1);
+      expect(c.got.seats[0].v).toBe(100);
+      expect(c.got.seats[0].changed).toHaveLength(100);
+      expect(new Set(c.got.seats[0].changed.map(([id]) => id)).size).toBe(100);
+    }
+  });
+
+  it('tells a client that missed a batch to re-fetch the map', async () => {
+    await hold(await fan(), [seatIds[0]]);
+    await tick();
+    // This client joins after batch one and still holds the map from before it.
+    const c = await connect(0);
+    const state: SeatState = { v: 0, seats: new Map() };
+    await hold(await fan(), [seatIds[1]]);
+    await tick();
+    await until(() => c.got.seats.length > 0);
+    expect(c.got.seats[0].from).toBe(1);
+    expect(applyDiff(state, c.got.seats[0])).toBe('refetch');
+
+    const map = await apps[1].get(ShowsService).seatMap(showId);
+    state.v = map.v;
+    state.seats = new Map(
+      map.seats.map((s) => [s[0] as string, s[2] as never]),
+    );
+    await hold(await fan(), [seatIds[2]]);
+    await tick();
+    await until(() => c.got.seats.length > 1);
+    expect(applyDiff(state, c.got.seats[1])).toBe('ok');
+    expect(state.seats.get(seatIds[2])).toBe('held');
+  });
+
+  it('sends admitted to the admitted fan only, and queue to a waiting one', async () => {
+    const lucky = await fan();
+    const waiting = await fan();
+    const viewer = await fan();
+    const a = await connect(0, lucky);
+    const b = await connect(1, waiting);
+    const v = await connect(1, viewer);
+    const q = apps[0].get(QueueService);
+    await q.join(showId, lucky.id);
+    await q.join(showId, waiting.id);
+    await redis.zrem(`q:${showId}`, lucky.id);
+    await redis.sadd(`admitted:${showId}`, lucky.id);
+    await redis.publish('queue:moved', JSON.stringify({ showId }));
+    await until(() => a.got.admitted.length > 0 && b.got.queue.length > 0);
+    await quiet();
+
+    expect(a.got.admitted).toHaveLength(1);
+    expect(
+      apps[0].get(AdmissionService).verify(a.got.admitted[0].pass),
+    ).toMatchObject({ sub: lucky.id, show: showId });
+    expect(a.got.queue).toEqual([]);
+    expect(b.got.admitted).toEqual([]);
+    expect(b.got.queue).toEqual([{ position: 1, etaSec: 0 }]);
+    expect(v.got.admitted).toEqual([]);
+    expect(v.got.queue).toEqual([]);
+  });
+
+  it('does not push to a socket whose cookie signature is wrong', async () => {
+    const f = await fan();
+    await redis.sadd(`admitted:${showId}`, f.id);
+    const forged = { ...f, cookie: f.cookie.replace(/.{4}$/, 'AAAA') };
+    const c = await connect(0, forged);
+    await redis.publish('queue:moved', JSON.stringify({ showId }));
+    await quiet();
+    expect(c.got.admitted).toEqual([]);
+  });
+
+  it('reads the version and the seats from one snapshot', async () => {
+    const shows = apps[1].get(ShowsService);
+    let done = false;
+    const writer = (async () => {
+      for (let i = 0; i < 60; i++) await hold(await fan(), [seatIds[i]]);
+      done = true;
+    })();
+    // Each hold takes one seat and bumps the version once, so a consistent read
+    // always shows as many held seats as its version.
+    const reads: [number, number][] = [];
+    while (!done) {
+      const map = await shows.seatMap(showId);
+      reads.push([map.v, map.seats.filter((s) => s[2] !== 'free').length]);
+    }
+    await writer;
+    expect(reads.filter(([v, held]) => v !== held)).toEqual([]);
+    expect(reads.some(([v]) => v > 0)).toBe(true);
+  });
+});

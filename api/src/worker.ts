@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
 import { SweepSchedule } from './holds/sweep.job';
+import { DiffSchedule } from './live/diff.job';
 import { PayWorkers } from './pay/pay-workers';
 import { StubTickerSchedule } from './pay/stub-ticker.job';
 import { AdmitSchedule } from './queue/admit.job';
@@ -12,6 +13,7 @@ async function main() {
   await app.get(AdmitSchedule).start();
   await app.get(StubTickerSchedule).start();
   await app.get(SweepSchedule).start();
+  await app.get(DiffSchedule).start();
   app.get(PayWorkers).start();
 }
 

@@ -5,6 +5,8 @@ import { PrismaService } from '../prisma.service';
 import { REDIS } from '../redis';
 
 export const diffKey = (showId: string) => `diff:${showId}`;
+// Which shows have ids waiting, so the diff job need not scan for keys.
+export const DIFF_SHOWS = 'diff:shows';
 
 export type Mark = (showId: string, seatIds: string[]) => Promise<void>;
 
@@ -33,6 +35,7 @@ export class SeatEvents {
     });
     for (const [showId, ids] of changed) {
       await this.redis.rpush(diffKey(showId), ...ids);
+      await this.redis.sadd(DIFF_SHOWS, showId);
     }
     return out;
   }
