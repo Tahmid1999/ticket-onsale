@@ -11,6 +11,7 @@ import { FansService } from './fans/fans.service';
 import { AdmissionGuard } from './queue/admission.guard';
 import { AdmissionService } from './queue/admission.service';
 import { QueueController } from './queue/queue.controller';
+import { LedgerService } from './ledger/ledger.service';
 import { QueueService, RNG } from './queue/queue.service';
 
 @Module({
@@ -25,6 +26,7 @@ import { QueueService, RNG } from './queue/queue.service';
     ShowsService,
     FansService,
     QueueService,
+    LedgerService,
     AdmissionService,
     AdmissionGuard,
     JwtService,
