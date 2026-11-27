@@ -9,11 +9,12 @@ import Redis from 'ioredis';
 import { Pool } from 'undici';
 import { makeWorker, QUEUES } from '../queues';
 import { REDIS } from '../redis';
-import { botsKey } from './race.service';
+import { botsKey, RACE_MAX_MS } from './race.service';
 
 export type Store = 'naive' | 'real';
 export type BotsData = { showId: string; store: Store; count: number };
-type Outcome = 'paid' | 'sold_out' | 'gave_up' | 'failed';
+type Outcome =
+  'paid' | 'sold_out' | 'gave_up' | 'turned_away' | 'timed_out' | 'failed';
 
 const ROUTES: Record<
   Store,
@@ -32,21 +33,28 @@ const HOLD_RETRIES = 3;
 const BEST_OF = 30;
 // Sockets per store; the bots share them, so 2,000 loops do not mean 2,000 connections.
 const CONNECTIONS = 64;
+// 2,000 bots a store polling every second would be 4k requests a second on a 2 vCPU box
+// before a single hold. A fan's page waits longer the further back it is, and so do bots.
+const MIN_POLL_MS = 2000;
 
 type Seat = [string, string, string, number, number];
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 class BotFailed extends Error {}
+class TimedOut extends Error {}
 
-// One bot is one browser: its own cookie, the public API, the same calls a fan's page makes.
+// One bot is one browser: its own cookies, the public API, the same calls a fan's page makes.
 class Bot {
-  private cookie = '';
+  // Keyed by name, since behind Caddy an answer can carry the load balancer's `lb` cookie
+  // as well as (or instead of) the fan cookie, and both must go back on every call.
+  private readonly jar = new Map<string, string>();
 
   constructor(
     private readonly pool: Pool,
     private readonly showId: string,
     private readonly store: Store,
+    private readonly deadline: number,
   ) {}
 
   private async call<T>(
@@ -55,19 +63,29 @@ class Bot {
     headers: Record<string, string> = {},
     body?: unknown,
   ) {
-    const res = await this.pool.request({
-      path,
-      method,
-      headers: {
-        'content-type': 'application/json',
-        ...(this.cookie && { cookie: this.cookie }),
-        ...headers,
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
-    const set = res.headers['set-cookie'];
-    const first = Array.isArray(set) ? set[0] : set;
-    if (first) this.cookie = first.split(';')[0];
+    const left = this.deadline - Date.now();
+    if (left <= 0) throw new TimedOut();
+    const cookie = [...this.jar].map(([k, v]) => `${k}=${v}`).join('; ');
+    const res = await this.pool
+      .request({
+        path,
+        method,
+        headers: {
+          'content-type': 'application/json',
+          ...(cookie && { cookie }),
+          ...headers,
+        },
+        body: body === undefined ? undefined : JSON.stringify(body),
+        signal: AbortSignal.timeout(left),
+      })
+      .catch((e: unknown) => {
+        throw Date.now() >= this.deadline ? new TimedOut() : e;
+      });
+    for (const c of [res.headers['set-cookie'] ?? []].flat()) {
+      const pair = c.split(';')[0];
+      const at = pair.indexOf('=');
+      this.jar.set(pair.slice(0, at), pair.slice(at + 1));
+    }
     const text = await res.body.text();
     return {
       status: res.statusCode,
@@ -93,12 +111,22 @@ class Bot {
     await this.ok('POST', `/queue/${show}/join`);
     let pass: string | undefined;
     while (!pass) {
-      const me = await this.ok<{ state: string; pass?: string }>(
-        'GET',
-        `/queue/${show}/me`,
-      );
-      if (me.state === 'admitted') pass = me.pass;
-      else await sleep(800 + Math.random() * 400);
+      const me = await this.call<{
+        state: string;
+        pass?: string;
+        etaSec?: number;
+      }>('GET', `/queue/${show}/me`);
+      // The show ended or the place lapsed; polling on would never be answered.
+      if (me.status === 404) return 'turned_away';
+      if (me.status >= 300) throw new BotFailed(`queue ${me.status}`);
+      if (me.body.state === 'admitted') pass = me.body.pass;
+      else {
+        const wait =
+          Math.max(MIN_POLL_MS, (me.body.etaSec ?? 0) * 500) *
+          (1 + Math.random() * 0.25);
+        if (Date.now() + wait >= this.deadline) throw new TimedOut();
+        await sleep(wait);
+      }
     }
 
     let holdId: string | undefined;
@@ -159,13 +187,19 @@ export class BotsJob {
 
   constructor(@Inject(REDIS) private readonly redis: Redis) {}
 
+  // No bot outlives the race: past RACE_MAX_MS the board reports done regardless.
   run(data: BotsData) {
-    return this.swarm(data, () => this.redis.decr(botsKey(data.showId)));
+    return this.swarm(data, Date.now() + RACE_MAX_MS, () =>
+      this.redis.decr(botsKey(data.showId)),
+    );
   }
 
   // The seed sends bots the same way without a race counter; `home` runs as each bot ends.
+  // Every bot stops at `deadline` wherever it is, so a worker that never admits anyone (or
+  // is down) cannot keep a job slot forever.
   async swarm(
     { showId, store, count }: BotsData,
+    deadline: number,
     home: () => Promise<unknown>,
   ) {
     const pool = new Pool(
@@ -178,16 +212,18 @@ export class BotsJob {
       paid: 0,
       sold_out: 0,
       gave_up: 0,
+      turned_away: 0,
+      timed_out: 0,
       failed: 0,
     };
     try {
       await Promise.all(
         Array.from({ length: count }, async () => {
           try {
-            tally[await new Bot(pool, showId, store).run()]++;
-          } catch {
+            tally[await new Bot(pool, showId, store, deadline).run()]++;
+          } catch (e) {
             // One bot's error ends that bot only; the race goes on without it.
-            tally.failed++;
+            tally[e instanceof TimedOut ? 'timed_out' : 'failed']++;
           } finally {
             await home();
           }
@@ -196,7 +232,8 @@ export class BotsJob {
     } finally {
       await pool.close();
     }
-    if (tally.failed) this.log.warn(`${store} bots: ${JSON.stringify(tally)}`);
+    if (tally.failed || tally.timed_out)
+      this.log.warn(`${store} bots: ${JSON.stringify(tally)}`);
     return tally;
   }
 }
