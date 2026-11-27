@@ -13,7 +13,10 @@ import { useSeatNames } from '@/seat-names';
 import { totalCents, vatCents, type SeatView } from '@/seats';
 import styles from './PayStep.module.css';
 
-const STRIPE_PK = process.env.NEXT_PUBLIC_STRIPE_PK;
+// Test mode for good: a live key counts as no key, so the card form can never take money.
+const STRIPE_PK = process.env.NEXT_PUBLIC_STRIPE_PK?.startsWith('pk_test_')
+  ? process.env.NEXT_PUBLIC_STRIPE_PK
+  : undefined;
 let stripe: Promise<Stripe | null> | undefined;
 
 type Props = {
@@ -137,7 +140,7 @@ export function PayStep(p: Props) {
 function NoCardForm() {
   const tp = useTranslations('pay');
   useEffect(() => {
-    console.warn('NEXT_PUBLIC_STRIPE_PK is empty, so the card form cannot load.');
+    console.warn('NEXT_PUBLIC_STRIPE_PK is empty or not a pk_test_ key, so the card form cannot load.');
   }, []);
   return <p>{tp('noKey')}</p>;
 }

@@ -5,7 +5,7 @@ const hex = (c: string) => c.repeat(64);
 const good = (): NodeJS.ProcessEnv => ({
   NODE_ENV: 'production',
   TRUST_PROXY: '1',
-  DATABASE_URL: `postgresql://to_app:${hex('a')}@postgres:5432/tickets`,
+  DATABASE_URL: `postgresql://to_app:${hex('a')}@postgres:5432/tickets?connection_limit=10`,
   REDIS_URL: 'redis://redis:6379',
   WEB_ORIGIN: 'https://tickets.example.com',
   COOKIE_DOMAIN: 'tickets-api.example.com',
@@ -49,7 +49,8 @@ describe('productionEnvProblems', () => {
   it('refuses the dev defaults even when long enough', () => {
     const env = good();
     env.COOKIE_SECRET = 'cookie_dev_only'.padEnd(40, 'x');
-    env.DATABASE_URL = 'postgresql://to_app:app_dev_only@postgres:5432/tickets';
+    env.DATABASE_URL =
+      'postgresql://to_app:app_dev_only@postgres:5432/tickets?connection_limit=10';
     const problems = productionEnvProblems(env);
     expect(problems).toContain('COOKIE_SECRET is a development default');
     expect(problems).toContain('DATABASE_URL is a development default');
@@ -80,8 +81,24 @@ describe('productionEnvProblems', () => {
     env.ADMIN_PASSWORD_HASH = 'plain-password-not-a-hash-at-all-0000';
     expect(productionEnvProblems(env)).toEqual([
       'ADMIN_PASSWORD_HASH is not a bcrypt hash',
-      'STRIPE_SECRET_KEY must start with sk_',
+      'STRIPE_SECRET_KEY must start with sk_test_',
       'STRIPE_WEBHOOK_SECRET must start with whsec_',
+    ]);
+  });
+
+  it('refuses a live Stripe key: the demo is test mode for good', () => {
+    const env = good();
+    env.STRIPE_SECRET_KEY = 'sk_live_' + 'x'.repeat(24);
+    expect(productionEnvProblems(env)).toEqual([
+      'STRIPE_SECRET_KEY must start with sk_test_',
+    ]);
+  });
+
+  it('wants the Prisma pool size set, so four processes fit under max_connections', () => {
+    const env = good();
+    env.DATABASE_URL = `postgresql://to_app:${hex('a')}@postgres:5432/tickets`;
+    expect(productionEnvProblems(env)).toEqual([
+      'DATABASE_URL must set connection_limit',
     ]);
   });
 });

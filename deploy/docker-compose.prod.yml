@@ -15,7 +15,8 @@ x-api: &api
   environment: &api-env
     NODE_ENV: production
     TRUST_PROXY: "1"
-    DATABASE_URL: postgresql://to_app:${APP_DB_PASSWORD:?set in db.env}@postgres:5432/tickets
+    # 10 per process: api1, api2, worker and a seed run stay at 40 of max_connections 100.
+    DATABASE_URL: postgresql://to_app:${APP_DB_PASSWORD:?set in db.env}@postgres:5432/tickets?connection_limit=10
     REDIS_URL: redis://redis:6379
 
 services:

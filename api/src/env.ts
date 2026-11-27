@@ -42,8 +42,20 @@ export function productionEnvProblems(env: NodeJS.ProcessEnv): string[] {
   ) {
     out.push('ADMIN_PASSWORD_HASH is not a bcrypt hash');
   }
-  if (set('STRIPE_SECRET_KEY') && !env.STRIPE_SECRET_KEY!.startsWith('sk_')) {
-    out.push('STRIPE_SECRET_KEY must start with sk_');
+  // Test mode for good, as the spec says: a live key here would let the demo take money.
+  if (
+    set('STRIPE_SECRET_KEY') &&
+    !env.STRIPE_SECRET_KEY!.startsWith('sk_test_')
+  ) {
+    out.push('STRIPE_SECRET_KEY must start with sk_test_');
+  }
+  // Prisma sizes its pool from the CPU count it sees, so the total across the replicas,
+  // the worker and a seed run would change with the box. Set, it is known: see .env.example.
+  if (
+    set('DATABASE_URL') &&
+    !/[?&]connection_limit=\d+/.test(env.DATABASE_URL!)
+  ) {
+    out.push('DATABASE_URL must set connection_limit');
   }
   if (
     set('STRIPE_WEBHOOK_SECRET') &&
