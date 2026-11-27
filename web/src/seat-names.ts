@@ -1,0 +1,17 @@
+import { useFormatter, useTranslations } from 'next-intl';
+import type { SeatLook, SeatView } from './seats';
+
+export function useSeatNames() {
+  const t = useTranslations('map');
+  const format = useFormatter();
+  const money = (cents: number) =>
+    format.number(cents / 100, { style: 'currency', currency: 'EUR' });
+  const parts = (s: SeatView) => ({ section: s.section, row: s.row, number: s.number });
+  return {
+    money,
+    short: (s: SeatView) => t('short', parts(s)),
+    full: (s: SeatView, look: SeatLook) =>
+      t('seat', { ...parts(s), price: money(s.priceCents), state: t(`state.${look}`) }),
+    list: (seats: SeatView[]) => seats.map((s) => t('short', parts(s))).join('; '),
+  };
+}
