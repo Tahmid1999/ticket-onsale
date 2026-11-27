@@ -279,6 +279,33 @@ describe('holds', () => {
     expect(byFan(bot.id)).toBe('stub');
   });
 
+  it('gives a human the stub on a race show, whatever the deployment configures', async () => {
+    const race = await a.get(ShowsService).createShow({
+      workspaceId,
+      venueId,
+      title: 'this store',
+      startsAt: new Date('2026-12-22T19:00:00Z'),
+      onSaleAt: new Date('2026-12-01T10:00:00Z'),
+      mode: 'real',
+      kind: 'race',
+    });
+    const human = await fan();
+    const seat = await db.seat.findFirstOrThrow({ where: { showId: race.id } });
+    const res = await call(
+      'POST',
+      `/shows/${race.id}/holds`,
+      human,
+      { seatIds: [seat.id] },
+      0,
+      a.get(AdmissionService).sign(human.id, race.id),
+    );
+    expect(res.status).toBe(201);
+    const { holdId } = await json(res);
+    expect(
+      (await db.hold.findUniqueOrThrow({ where: { id: holdId } })).provider,
+    ).toBe('stub');
+  });
+
   describe('release and resume', () => {
     it('frees the seats and bumps the version on DELETE', async () => {
       const f = await fan();

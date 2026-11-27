@@ -38,6 +38,9 @@ export class HoldsService {
     }
     const show = await this.prisma.show.findUnique({ where: { id: showId } });
     if (!show || show.mode === 'naive') throw new NotFoundException();
+    // The race cleanup deletes race shows with their ledger rows; a real Stripe charge
+    // there would leave money taken with no record of it.
+    const pays = show.kind === 'race' ? 'stub' : provider;
     const fan = await this.prisma.fan.findUniqueOrThrow({
       where: { id: fanId },
     });
@@ -51,7 +54,13 @@ export class HoldsService {
     try {
       const out = await this.events.run(async (tx, mark) => {
         const hold = await tx.hold.create({
-          data: { showId, fanId, seatIds, provider, status: 'held' },
+          data: {
+            showId,
+            fanId,
+            seatIds,
+            provider: pays,
+            status: 'held',
+          },
         });
         // CLOCK, not SQL now(): a FixedClock test must control when the hold lapses.
         const heldUntil = new Date(this.clock.now().getTime() + show.holdMs);
@@ -67,7 +76,7 @@ export class HoldsService {
       await this.hood.emit({
         kind: 'hold.taken',
         show: showId,
-        detail: { fan: fan.displayName, seats: seatIds.length, provider },
+        detail: { fan: fan.displayName, seats: seatIds.length, provider: pays },
       });
       return out;
     } catch (e) {
