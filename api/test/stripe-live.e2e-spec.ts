@@ -42,6 +42,7 @@ live('stripe provider (live, test mode)', () => {
     expect((await provider.retrieve(created.id)).status).toBe(
       'requires_capture',
     );
+    expect(await provider.captured(created.id)).toBeNull();
 
     const captured = await provider.capture(
       created.id,
@@ -52,6 +53,7 @@ live('stripe provider (live, test mode)', () => {
     const after = await provider.retrieve(created.id);
     expect(after.status).toBe('succeeded');
     expect(after.chargeId).toBe(captured.chargeId);
+    expect(await provider.captured(created.id)).toEqual(captured);
   });
 
   it('cancels an authorized intent, after which capture is refused', async () => {

@@ -53,6 +53,20 @@ export class StripeProvider implements PaymentProvider {
     return toIntent(pi);
   }
 
+  async captured(id: string) {
+    const pi = await this.stripe.paymentIntents.retrieve(id, {
+      expand: ['latest_charge.balance_transaction'],
+    });
+    if (pi.status !== 'succeeded') return null;
+    const charge = pi.latest_charge as Stripe.Charge;
+    const bt = charge.balance_transaction as Stripe.BalanceTransaction | null;
+    // The balance transaction can trail the charge briefly. Throwing makes the job retry
+    // rather than record a guessed fee or call a paid order uncaptured.
+    if (!bt)
+      throw new Error(`charge ${charge.id} has no balance transaction yet`);
+    return { chargeId: charge.id, feeCents: bt.fee };
+  }
+
   async capture(id: string, idempotencyKey: string) {
     try {
       const pi = await this.stripe.paymentIntents.capture(

@@ -105,6 +105,12 @@ export class StubProvider implements PaymentProvider {
     return toIntent(await this.load(id));
   }
 
+  async captured(id: string) {
+    const row = await this.load(id);
+    if (row.status !== 'succeeded' || !row.chargeId) return null;
+    return { chargeId: row.chargeId, feeCents: stubFeeCents(row.amountCents) };
+  }
+
   // Stands in for the card form: the intent shows `processing` until the drawn delay passes,
   // which is the window the sweeper has to handle.
   async stubAuthorize(id: string, draw?: Draw) {

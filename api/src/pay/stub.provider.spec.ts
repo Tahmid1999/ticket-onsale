@@ -170,6 +170,19 @@ describe('stub provider', () => {
     expect(eventType(received[0].body)).toBe('payment_intent.succeeded');
   });
 
+  it('captured is null until capture, then names the same charge and fee', async () => {
+    const i = await authorized();
+    expect(await stub.captured(i.id)).toBeNull();
+    const c = await stub.capture(i.id, 'capture:order:o1');
+    expect(await stub.captured(i.id)).toEqual(c);
+  });
+
+  it('captured stays null for a canceled intent', async () => {
+    const i = await authorized();
+    await stub.cancel(i.id, 'cancel:hold:h1');
+    expect(await stub.captured(i.id)).toBeNull();
+  });
+
   it('cancel after requires_capture cancels, then capture is refused', async () => {
     const i = await authorized();
     await stub.cancel(i.id, 'cancel:hold:h1');

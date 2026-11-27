@@ -27,6 +27,9 @@ export interface PaymentProvider {
     idempotencyKey: string,
   ): Promise<{ chargeId: string; feeCents: number }>;
   cancel(id: string, idempotencyKey: string): Promise<void>;
+  // The charge and its real fee once the intent has succeeded, else null. Lets the succeeded
+  // webhook and a refused capture record the money without capturing again.
+  captured(id: string): Promise<{ chargeId: string; feeCents: number } | null>;
 }
 
 // The provider says this intent can never be captured (canceled, expired, not authorized).
