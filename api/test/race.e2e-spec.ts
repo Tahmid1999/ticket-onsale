@@ -13,7 +13,7 @@ import { AdmitSchedule } from '../src/queue/admit.job';
 import { BotsWorker } from '../src/race/bots.job';
 import { NaiveService } from '../src/race/naive.service';
 import { RaceCleanupJob } from '../src/race/race-cleanup.job';
-import { RaceService } from '../src/race/race.service';
+import { RaceService, VIEW_KEY } from '../src/race/race.service';
 import { SeatEvents } from '../src/seats/seat-events';
 import { bootApi, bootWorker, flushRedis, resetDb } from './helpers';
 import { type Fan, PayWorld } from './pay-world';
@@ -469,20 +469,24 @@ describe('the race, end to end', () => {
 
   it('oversells or charges for lost seats in the naive store and does neither in the real one', async () => {
     const started = Date.now();
-    const res = await fetch(`${API}/race`, { method: 'POST' });
-    expect(res.status).toBe(201);
+    // Two starts at once: the lock lets one through and refuses the other.
+    const pair = await Promise.all([
+      fetch(`${API}/race`, { method: 'POST' }),
+      fetch(`${API}/race`, { method: 'POST' }),
+    ]);
+    expect(pair.map((r) => r.status).sort()).toEqual([201, 429]);
+    const res = pair.find((r) => r.status === 201)!;
     const body = (await res.json()) as {
       raceId: string;
       shows: { naive: string; real: string };
     };
     expect(body.raceId).toBeTruthy();
 
-    expect((await fetch(`${API}/race`, { method: 'POST' })).status).toBe(429);
-    // Past the start limit, a race whose bots are still out is refused as running.
-    await redis.del('race:start');
+    // While the bots are out, a start is refused as running before the lock is consulted.
     const again = await fetch(`${API}/race`, { method: 'POST' });
     expect(again.status).toBe(409);
     expect(await again.json()).toMatchObject({ error: 'running' });
+    expect(await redis.pttl('race:start')).toBeGreaterThan(0);
 
     const running = await current();
     expect(running.state).toBe('running');
@@ -523,6 +527,23 @@ describe('the race, end to end', () => {
     expect(
       await db.ticket.count({ where: { seat: { showId: body.shows.naive } } }),
     ).toBe(0);
+
+    // The board is cached for a second: a cached read equals a fresh computation, and a
+    // second read inside the second is served from the cache.
+    const svc = api.get(RaceService);
+    await redis.del(VIEW_KEY);
+    const viewed = await svc.current();
+    expect(await redis.pttl(VIEW_KEY)).toBeGreaterThan(0);
+    expect(await svc.compute()).toEqual(viewed);
+    expect(viewed).toEqual(done);
+    await redis.set(
+      VIEW_KEY,
+      JSON.stringify({ state: 'idle', marker: 1 }),
+      'PX',
+      1000,
+    );
+    expect(await current()).toEqual({ state: 'idle', marker: 1 });
+    await redis.del(VIEW_KEY);
 
     // Generous for 200 bots a side at half time; about 33 s on the dev box.
     expect(wallMs).toBeLessThan(150_000);

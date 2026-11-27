@@ -32,11 +32,24 @@ type Current = {
   real: string;
 };
 
+export const VIEW_KEY = 'race:view';
+const VIEW_TTL_MS = 1000;
+
 export type Counters = {
   sold: number;
   oversold: number;
   chargedForLostSeat: number;
 };
+
+type StoreView = { showId: string } & Counters;
+export type RaceView =
+  | { state: 'idle' }
+  | {
+      state: 'running' | 'done';
+      raceId: string;
+      startedAt: string;
+      stores: { naive: StoreView; real: StoreView };
+    };
 
 @Injectable()
 export class RaceService implements OnApplicationShutdown {
@@ -50,8 +63,14 @@ export class RaceService implements OnApplicationShutdown {
   ) {}
 
   async start() {
-    // The public page can start a race, so the lock is the only thing between a refresh
-    // loop and a VPS running thousands of bots back to back.
+    // Checked before the lock and without the counters: a refresh loop during a race lands
+    // here, and the 409 must cost two Redis reads and a few index probes, nothing more.
+    const cur = await this.currentRace();
+    if (cur && (await this.running(cur))) {
+      throw new ConflictException({ error: 'running' });
+    }
+    // The public page can start a race, so the lock is what stands between a refresh loop
+    // and a VPS running thousands of bots back to back.
     const locked = await this.redis.set(
       START_KEY,
       '1',
@@ -64,11 +83,6 @@ export class RaceService implements OnApplicationShutdown {
         { error: 'too_soon' },
         HttpStatus.TOO_MANY_REQUESTS,
       );
-    }
-    if ((await this.current()).state === 'running') {
-      // Not a start, so it should not use up the minute.
-      await this.redis.del(START_KEY);
-      throw new ConflictException({ error: 'running' });
     }
 
     const now = this.clock.now();
@@ -108,13 +122,15 @@ export class RaceService implements OnApplicationShutdown {
     const real = await make('real');
 
     const raceId = randomUUID();
-    const cur: Current = {
+    const next: Current = {
       raceId,
       startedAt: now.toISOString(),
       naive: naive.id,
       real: real.id,
     };
-    await this.redis.set(CURRENT_KEY, JSON.stringify(cur));
+    await this.redis.set(CURRENT_KEY, JSON.stringify(next));
+    // The board must show the new race on the next poll, not a cached view of the last.
+    await this.redis.del(VIEW_KEY);
     const count = Number(process.env.RACE_BOTS || 2000);
     this.queue ??= makeQueue(QUEUES.bots);
     for (const [store, showId] of [
@@ -132,18 +148,29 @@ export class RaceService implements OnApplicationShutdown {
     return { raceId, shows: { naive: naive.id, real: real.id } };
   }
 
-  async current() {
+  private async currentRace() {
     const raw = await this.redis.get(CURRENT_KEY);
-    if (!raw) return { state: 'idle' as const };
-    const cur = JSON.parse(raw) as Current;
+    return raw ? (JSON.parse(raw) as Current) : null;
+  }
+
+  // Every viewer of the race page polls this, so one computation a second is shared.
+  async current(): Promise<RaceView> {
+    const cached = await this.redis.get(VIEW_KEY);
+    if (cached) return JSON.parse(cached) as RaceView;
+    const view = await this.compute();
+    await this.redis.set(VIEW_KEY, JSON.stringify(view), 'PX', VIEW_TTL_MS);
+    return view;
+  }
+
+  async compute(): Promise<RaceView> {
+    const cur = await this.currentRace();
+    if (!cur) return { state: 'idle' };
     const [naive, real] = await Promise.all([
       this.counters(cur.naive),
       this.counters(cur.real),
     ]);
     return {
-      state: (await this.running(cur))
-        ? ('running' as const)
-        : ('done' as const),
+      state: (await this.running(cur)) ? 'running' : 'done',
       raceId: cur.raceId,
       startedAt: cur.startedAt,
       stores: {
@@ -155,27 +182,38 @@ export class RaceService implements OnApplicationShutdown {
 
   // Read from the database, never from the bots' own tallies. Tickets for a show are naive
   // tickets or real ones; a show is only ever one mode, so the sum is that store's count.
+  // Everything is scoped to the show first and joined grouped, so the cost follows this
+  // race's rows, not every ticket kept from a week of races.
   async counters(showId: string): Promise<Counters> {
     const [row] = await this.prisma.$queryRaw<
       { sold: bigint; seats: bigint; charged: bigint }[]
     >`
       WITH t AS (
-        SELECT "seatId" FROM "NaiveTicket" WHERE "showId" = ${showId}
+        SELECT n."seatId", n."chargeId", NULL::text AS "holdId"
+        FROM "NaiveTicket" n WHERE n."showId" = ${showId}
         UNION ALL
-        SELECT t."seatId" FROM "Ticket" t JOIN "Seat" s ON s.id = t."seatId"
-        WHERE s."showId" = ${showId}
+        SELECT k."seatId", NULL::text, o."holdId"
+        FROM "Order" o JOIN "Ticket" k ON k."orderId" = o.id
+        WHERE o."showId" = ${showId}
+      ),
+      by_charge AS (
+        SELECT "chargeId", count(*) AS n FROM t WHERE "chargeId" IS NOT NULL GROUP BY 1
+      ),
+      by_hold AS (
+        SELECT "holdId", count(*) AS n FROM t WHERE "holdId" IS NOT NULL GROUP BY 1
+      ),
+      paid AS (
+        SELECT i."chargeId", h.id AS "holdId", cardinality(h."seatIds") AS seats
+        FROM "StubIntent" i JOIN "Hold" h ON h.id = i."holdId"
+        WHERE i."showId" = ${showId} AND i.status = 'succeeded'
       )
       SELECT
         (SELECT count(*) FROM t) AS sold,
         (SELECT count(DISTINCT "seatId") FROM t) AS seats,
-        (SELECT COALESCE(sum(
-            cardinality(h."seatIds")
-            - (SELECT count(*) FROM "NaiveTicket" n WHERE n."chargeId" = i."chargeId")
-            - (SELECT count(*) FROM "Ticket" k JOIN "Order" o ON o.id = k."orderId"
-               WHERE o."holdId" = h.id)
-          ), 0)
-         FROM "StubIntent" i JOIN "Hold" h ON h.id = i."holdId"
-         WHERE i."showId" = ${showId} AND i.status = 'succeeded') AS charged`;
+        (SELECT COALESCE(sum(p.seats - COALESCE(c.n, 0) - COALESCE(h.n, 0)), 0)
+         FROM paid p
+         LEFT JOIN by_charge c ON c."chargeId" = p."chargeId"
+         LEFT JOIN by_hold h ON h."holdId" = p."holdId") AS charged`;
     return {
       sold: Number(row.sold),
       oversold: Number(row.sold - row.seats),
@@ -199,7 +237,7 @@ export class RaceService implements OnApplicationShutdown {
                 AND status IN ('held', 'paying'))
         OR EXISTS (SELECT 1 FROM "StubIntent" WHERE "showId" = ANY(${ids})
                 AND (status IN ('processing', 'requires_capture') OR "pendingEvent" IS NOT NULL))
-        OR EXISTS (SELECT 1 FROM "StripeEvent" e JOIN "StubIntent" i ON i.id = e."objectId"
+        OR EXISTS (SELECT 1 FROM "StubIntent" i JOIN "StripeEvent" e ON e."objectId" = i.id
                 WHERE i."showId" = ANY(${ids}) AND e."processedAt" IS NULL)
         OR EXISTS (SELECT 1 FROM "Order" WHERE "showId" = ANY(${ids})
                 AND payment = 'authorized') AS busy`;

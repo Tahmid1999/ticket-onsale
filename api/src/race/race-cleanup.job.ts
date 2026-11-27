@@ -7,7 +7,7 @@ import { admittedKey, qhbKey, qKey } from '../queue/keys';
 import { makeQueue, makeWorker, QUEUES } from '../queues';
 import { REDIS } from '../redis';
 import { diffKey } from '../seats/seat-events';
-import { botsKey, CURRENT_KEY } from './race.service';
+import { botsKey, CURRENT_KEY, VIEW_KEY } from './race.service';
 
 const DAY = 86_400_000;
 const KEEP_MS = 7 * DAY;
@@ -96,7 +96,7 @@ export class RaceCleanupJob {
     );
     const cur = await this.redis.get(CURRENT_KEY);
     if (cur && ids.includes((JSON.parse(cur) as { real: string }).real)) {
-      await this.redis.del(CURRENT_KEY);
+      await this.redis.del(CURRENT_KEY, VIEW_KEY);
     }
     return ids.length;
   }
