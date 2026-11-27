@@ -53,4 +53,35 @@ describe('fan guests', () => {
     for (let i = 0; i < 10; i++) await http().post('/fans/me').expect(201);
     await http().post('/fans/me').expect(429);
   });
+
+  it('keys the guest limit on the forwarded client when the proxy is trusted', async () => {
+    await flushRedis();
+    process.env.TRUST_PROXY = '1';
+    const proxied = await bootApi();
+    delete process.env.TRUST_PROXY;
+    try {
+      const ipOf = async (forwarded: string) => {
+        const res = await request(proxied.getHttpServer() as Server)
+          .post('/fans/me')
+          .set('x-forwarded-for', forwarded)
+          .expect(201);
+        const fan = await db.fan.findUniqueOrThrow({
+          where: { id: (res.body as { id: string }).id },
+        });
+        return fan.ipHash;
+      };
+      expect(await ipOf('198.51.100.7')).not.toBe(await ipOf('198.51.100.8'));
+      // Without the setting both would be the loopback address and hash the same.
+      const plain = await http()
+        .post('/fans/me')
+        .set('x-forwarded-for', '198.51.100.7')
+        .expect(201);
+      const plainFan = await db.fan.findUniqueOrThrow({
+        where: { id: (plain.body as { id: string }).id },
+      });
+      expect(plainFan.ipHash).not.toBe(await ipOf('198.51.100.7'));
+    } finally {
+      await proxied.close();
+    }
+  });
 });

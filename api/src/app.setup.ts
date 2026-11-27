@@ -1,4 +1,5 @@
 import { INestApplication } from '@nestjs/common';
+import type { Express } from 'express';
 import cookieParser from 'cookie-parser';
 import { frameAncestors } from './csp';
 import { RedisIoAdapter } from './live/redis-io.adapter';
@@ -11,6 +12,12 @@ export function setupApp(app: INestApplication) {
   const origins = [process.env.WEB_ORIGIN, DEV_WEB_ORIGIN].filter(
     (o): o is string => !!o,
   );
+  // Behind Caddy every request arrives from the proxy; one hop means req.ip is the client
+  // Caddy saw, which the guest and admin-login limits key on. Never set without the proxy,
+  // or anyone could pick their own IP with a header.
+  if (process.env.TRUST_PROXY === '1') {
+    (app.getHttpAdapter().getInstance() as Express).set('trust proxy', 1);
+  }
   app.use(frameAncestors);
   app.use(cookieParser(process.env.COOKIE_SECRET));
   app.enableCors({ origin: origins, credentials: true });

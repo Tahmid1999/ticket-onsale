@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { assertProductionEnv } from './env';
 import { NestFactory } from '@nestjs/core';
 import { SweepSchedule } from './holds/sweep.job';
 import { DiffSchedule } from './live/diff.job';
@@ -11,6 +12,7 @@ import { RolloverSchedule } from './seed/rollover.job';
 import { WorkerModule } from './worker.module';
 
 async function main() {
+  assertProductionEnv();
   const app = await NestFactory.createApplicationContext(WorkerModule);
   app.enableShutdownHooks();
   await app.get(AdmitSchedule).start();
