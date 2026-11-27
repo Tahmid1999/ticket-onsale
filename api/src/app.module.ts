@@ -12,6 +12,9 @@ import { AdmissionGuard } from './queue/admission.guard';
 import { AdmissionService } from './queue/admission.service';
 import { QueueController } from './queue/queue.controller';
 import { LedgerService } from './ledger/ledger.service';
+import { PaymentProviders } from './pay/payment-providers.service';
+import { StubController } from './pay/stub.controller';
+import { StubProvider } from './pay/stub.provider';
 import { QueueService, RNG } from './queue/queue.service';
 
 @Module({
@@ -20,6 +23,7 @@ import { QueueService, RNG } from './queue/queue.service';
     ShowsController,
     FansController,
     QueueController,
+    StubController,
   ],
   providers: [
     PrismaService,
@@ -29,11 +33,20 @@ import { QueueService, RNG } from './queue/queue.service';
     LedgerService,
     AdmissionService,
     AdmissionGuard,
+    StubProvider,
+    PaymentProviders,
     JwtService,
     { provide: RNG, useValue: Math.random },
     { provide: REDIS, useClass: AppRedis },
     { provide: CLOCK, useClass: SystemClock },
   ],
-  exports: [PrismaService, ShowsService, AdmissionGuard, REDIS, CLOCK],
+  exports: [
+    PrismaService,
+    ShowsService,
+    AdmissionGuard,
+    PaymentProviders,
+    REDIS,
+    CLOCK,
+  ],
 })
 export class AppModule {}

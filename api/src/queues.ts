@@ -6,6 +6,7 @@ export const QUEUES = {
   capture: 'capture',
   sweep: 'sweep',
   admit: 'admit',
+  stub: 'stub',
   diff: 'diff',
   bots: 'bots',
   rollover: 'rollover',
