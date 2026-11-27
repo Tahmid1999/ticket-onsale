@@ -1,11 +1,14 @@
 import { createServer, type Server } from 'http';
 import Stripe from 'stripe';
-import { FixedClock } from '../clock';
-import { PrismaService } from '../prisma.service';
-import { CaptureRefused, type PaymentProvider } from './payment-provider';
-import { StubProvider } from './stub.provider';
-import { StubTickerJob } from './stub-ticker.job';
-import { useTestEnv } from '../../test/env';
+import { FixedClock } from '../src/clock';
+import { PrismaService } from '../src/prisma.service';
+import {
+  CaptureRefused,
+  type PaymentProvider,
+} from '../src/pay/payment-provider';
+import { StubProvider } from '../src/pay/stub.provider';
+import { StubTickerJob } from '../src/pay/stub-ticker.job';
+import { useTestEnv } from './env';
 
 useTestEnv();
 
