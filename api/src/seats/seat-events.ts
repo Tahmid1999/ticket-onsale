@@ -1,0 +1,39 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
+import Redis from 'ioredis';
+import { PrismaService } from '../prisma.service';
+import { REDIS } from '../redis';
+
+export const diffKey = (showId: string) => `diff:${showId}`;
+
+export type Mark = (showId: string, seatIds: string[]) => Promise<void>;
+
+@Injectable()
+export class SeatEvents {
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(REDIS) private readonly redis: Redis,
+  ) {}
+
+  // The version bump rides in the caller's transaction, but the diff push waits for the
+  // commit: a rolled-back take must not tell sockets that a seat changed.
+  async run<T>(
+    fn: (tx: Prisma.TransactionClient, mark: Mark) => Promise<T>,
+  ): Promise<T> {
+    const changed = new Map<string, string[]>();
+    const out = await this.prisma.$transaction(async (tx) => {
+      const mark: Mark = async (showId, seatIds) => {
+        await tx.show.update({
+          where: { id: showId },
+          data: { seatVersion: { increment: 1 } },
+        });
+        changed.set(showId, [...(changed.get(showId) ?? []), ...seatIds]);
+      };
+      return fn(tx, mark);
+    });
+    for (const [showId, ids] of changed) {
+      await this.redis.rpush(diffKey(showId), ...ids);
+    }
+    return out;
+  }
+}

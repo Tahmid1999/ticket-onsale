@@ -16,6 +16,11 @@ import { PaymentProviders } from './pay/payment-providers.service';
 import { StubController } from './pay/stub.controller';
 import { StubProvider } from './pay/stub.provider';
 import { QueueService, RNG } from './queue/queue.service';
+import { HoldsController } from './holds/holds.controller';
+import { HoldsService } from './holds/holds.service';
+import { HoodBus } from './seats/hood-bus';
+import { SeatEvents } from './seats/seat-events';
+import { FanGuard } from './fans/fan.guard';
 
 @Module({
   controllers: [
@@ -24,6 +29,7 @@ import { QueueService, RNG } from './queue/queue.service';
     FansController,
     QueueController,
     StubController,
+    HoldsController,
   ],
   providers: [
     PrismaService,
@@ -31,6 +37,10 @@ import { QueueService, RNG } from './queue/queue.service';
     FansService,
     QueueService,
     LedgerService,
+    SeatEvents,
+    HoodBus,
+    HoldsService,
+    FanGuard,
     AdmissionService,
     AdmissionGuard,
     StubProvider,
