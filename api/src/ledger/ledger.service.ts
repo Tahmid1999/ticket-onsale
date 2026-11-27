@@ -26,6 +26,13 @@ export class LedgerUnbalanced extends Error {
   }
 }
 
+export class LedgerConflict extends Error {
+  constructor(ref: string) {
+    super(`ledger ref ${ref} already posted with different lines`);
+    this.name = 'LedgerConflict';
+  }
+}
+
 @Injectable()
 export class LedgerService {
   constructor(private readonly prisma: PrismaService) {}
@@ -54,11 +61,24 @@ export class LedgerService {
       VALUES ${Prisma.join(values)}
       ON CONFLICT ("ref", "account") DO NOTHING`;
 
-    const stored = await tx.ledgerEntry.findFirstOrThrow({
-      where: { ref },
-      select: { txnId: true },
-    });
-    return stored.txnId;
+    // A replay must be the same posting. Otherwise ON CONFLICT would have
+    // dropped lines silently or split the ref across two txnIds.
+    const rows = await tx.ledgerEntry.findMany({ where: { ref } });
+    const key = (a: string, w: string | null, n: number, s: boolean) =>
+      `${a}|${w}|${n}|${s}`;
+    const want = new Set(
+      lines.map((l) =>
+        key(l.account, l.workspaceId, l.amountCents, isSimulated),
+      ),
+    );
+    const same =
+      rows.length === lines.length &&
+      new Set(rows.map((r) => r.txnId)).size === 1 &&
+      rows.every((r) =>
+        want.has(key(r.account, r.workspaceId, r.amountCents, r.isSimulated)),
+      );
+    if (!same) throw new LedgerConflict(ref);
+    return rows[0].txnId;
   }
 
   captureLines(o: {

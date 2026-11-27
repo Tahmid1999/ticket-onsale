@@ -1,5 +1,5 @@
 import { INestApplication } from '@nestjs/common';
-import { LedgerService } from '../src/ledger/ledger.service';
+import { LedgerConflict, LedgerService } from '../src/ledger/ledger.service';
 import { PrismaService } from '../src/prisma.service';
 import { bootApi, resetDb } from './helpers';
 
@@ -79,6 +79,27 @@ describe('ledger', () => {
     });
     expect(rows).toHaveLength(4);
     expect(new Set(rows.map((r) => r.txnId)).size).toBe(1);
+  });
+
+  it('refuses a re-post of a ref with different accounts and rolls back', async () => {
+    const first = await capture('ch_x', ws1, 8400, false);
+    await expect(capture('ch_x', ws1, 8400, true)).rejects.toBeInstanceOf(
+      LedgerConflict,
+    );
+    const rows = await prisma.ledgerEntry.findMany({ where: { ref: 'ch_x' } });
+    expect(rows).toHaveLength(4);
+    expect(new Set(rows.map((r) => r.txnId))).toEqual(new Set([first]));
+  });
+
+  it('refuses a re-post of a ref with different amounts', async () => {
+    const first = await capture('ch_y', ws1, 8400);
+    await expect(capture('ch_y', ws1, 9000)).rejects.toBeInstanceOf(
+      LedgerConflict,
+    );
+    const rows = await prisma.ledgerEntry.findMany({ where: { ref: 'ch_y' } });
+    expect(rows).toHaveLength(4);
+    expect(rows.every((r) => r.txnId === first)).toBe(true);
+    expect(total(await ledger.balances())).toBe(0);
   });
 
   it('stub rows are flagged and never touch stripe_balance', async () => {
