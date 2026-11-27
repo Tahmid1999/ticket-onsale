@@ -1,0 +1,106 @@
+# Run with --env-file /srv/ticket-onsale/.env (deploy.sh does): compose reads the passwords
+# from it for interpolation, and the same file feeds each container through env_file.
+x-api: &api
+  build: ../api
+  image: ticket-onsale-api
+  env_file: /srv/ticket-onsale/.env
+  restart: unless-stopped
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  environment: &api-env
+    NODE_ENV: production
+    TRUST_PROXY: "1"
+    DATABASE_URL: postgresql://to_app:${APP_DB_PASSWORD}@postgres:5432/tickets
+    OWNER_DATABASE_URL: postgresql://to_owner:${OWNER_DB_PASSWORD}@postgres:5432/tickets
+    REDIS_URL: redis://redis:6379
+
+services:
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    mem_limit: 128m
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api1
+      - api2
+
+  api1:
+    <<: *api
+    mem_limit: 384m
+    environment:
+      <<: *api-env
+      NODE_OPTIONS: --max-old-space-size=288
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4130/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+
+  api2:
+    <<: *api
+    mem_limit: 384m
+    environment:
+      <<: *api-env
+      NODE_OPTIONS: --max-old-space-size=288
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4130/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+
+  worker:
+    <<: *api
+    command: ["node", "dist/worker"]
+    mem_limit: 512m
+    environment:
+      <<: *api-env
+      NODE_OPTIONS: --max-old-space-size=384
+      # The stub ticker posts its signed events straight to a replica, not through Caddy.
+      WEBHOOK_URL: http://api1:4130/stripe/webhook
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    mem_limit: 1g
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      OWNER_DB_PASSWORD: ${OWNER_DB_PASSWORD}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./pg-init.prod.sh:/docker-entrypoint-initdb.d/pg-init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # BullMQ needs noeviction: an evicted job key is a lost payment job. maxmemory sits
+  # under the container limit so Redis refuses writes before the kernel kills it.
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    mem_limit: 256m
+    command: ["redis-server", "--maxmemory", "200mb", "--maxmemory-policy", "noeviction", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
+  redisdata:
+  caddy_data:
+  caddy_config:

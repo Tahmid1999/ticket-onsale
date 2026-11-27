@@ -1,0 +1,11 @@
+tickets-api.tahmidalavi.com {
+	reverse_proxy api1:4130 api2:4130 {
+		# Socket.IO long-polling must keep reaching the replica that holds its session.
+		lb_policy cookie
+		health_uri /health
+		health_interval 10s
+		health_timeout 3s
+		# Sends every chunk at once: the hood page streams over SSE.
+		flush_interval -1
+	}
+}
