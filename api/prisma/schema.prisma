@@ -113,6 +113,7 @@ model Seat {
 
   @@unique([showId, label])
   @@index([showId, status])
+  @@index([holdId])
 }
 
 model Fan {
@@ -141,6 +142,8 @@ model Hold {
   show  Show   @relation(fields: [showId], references: [id])
   fan   Fan    @relation(fields: [fanId], references: [id])
   order Order?
+
+  @@index([status, createdAt])
 }
 
 model Order {
@@ -224,6 +227,7 @@ model StripeEvent {
   result      String?
 
   @@index([objectId])
+  @@index([receivedAt])
 }
 
 model LedgerEntry {
@@ -240,6 +244,7 @@ model LedgerEntry {
 
   @@index([txnId])
   @@index([account, workspaceId])
+  @@index([createdAt])
 }
 
 model StubIntent {

@@ -70,6 +70,9 @@ describe('ops view and hood stream', () => {
   beforeEach(async () => {
     const keys = await w.redis.keys('lim:*');
     if (keys.length) await w.redis.del(...keys);
+    // The endpoints cache for a couple of seconds; each test starts from a cold cache.
+    const cached = await w.redis.keys('ops:cache:*');
+    if (cached.length) await w.redis.del(...cached);
   });
 
   it('lists shows with seat counts without a login', async () => {
@@ -131,6 +134,27 @@ describe('ops view and hood stream', () => {
     );
   });
 
+  it('shows webhook ids as short hashes, never the provider event id', async () => {
+    const body = await getJson('/ops/webhooks');
+    const real = await w.db.stripeEvent.findMany();
+    expect(real.some((e) => e.id.startsWith('evt_stub_pi_stub_'))).toBe(true);
+    for (const e of body.events) expect(e.id).toMatch(/^[0-9a-f]{8}$/);
+    expect(body.events).toHaveLength(real.length);
+  });
+
+  it('answers from a short cache, so polling does not reach the database', async () => {
+    await w.redis.set('webhook:duplicates', 7);
+    expect((await getJson('/ops/webhooks')).duplicates).toBe(7);
+    await w.redis.set('webhook:duplicates', 8);
+    expect((await getJson('/ops/webhooks')).duplicates).toBe(7);
+    expect(await w.redis.pttl('ops:cache:webhooks')).toBeLessThanOrEqual(2000);
+    await w.redis.del('ops:cache:webhooks');
+    expect((await getJson('/ops/webhooks')).duplicates).toBe(8);
+    // A 404 is not cached.
+    expect((await get('/ops/shows/nope/sales')).status).toBe(404);
+    expect(await w.redis.exists('ops:cache:sales:nope')).toBe(0);
+  });
+
   it('lists ledger transactions with sim flags and balances', async () => {
     const body = await getJson('/ops/ledger');
     expect(body.transactions).toHaveLength(1);
@@ -164,7 +188,17 @@ describe('ops view and hood stream', () => {
       .map((f) => f.ipHash)
       .filter((h) => h.length === 64);
     expect(hashes).toContain(ipHash('9.9.9.9'));
-    const forbidden = [...fanIds, ...hashes];
+    // A stub intent id gives away its client secret (`<id>_secret_stub`), and the stub
+    // charge id is cut from the intent id, so neither may be derivable from any response.
+    const intents = await w.db.stubIntent.findMany();
+    expect(intents.length).toBeGreaterThan(0);
+    const holds = await w.db.hold.findMany();
+    const forbidden = [
+      ...fanIds,
+      ...hashes,
+      ...intents.flatMap((i) => [i.id, i.id.slice(8), i.chargeId ?? i.id]),
+      ...holds.map((h) => h.paymentIntentId ?? 'none'),
+    ];
     for (const path of [
       '/ops/shows',
       `/ops/shows/${showId}/sales`,
@@ -173,8 +207,8 @@ describe('ops view and hood stream', () => {
       '/ops/ledger',
       '/ops/races',
     ]) {
-      const found = strings(await getJson(path)).filter((s) =>
-        forbidden.some((f) => s.includes(f)),
+      const found = strings(await getJson(path)).filter(
+        (s) => s.includes('_secret_') || forbidden.some((f) => s.includes(f)),
       );
       expect({ path, found }).toEqual({ path, found: [] });
     }

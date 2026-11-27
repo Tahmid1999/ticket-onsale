@@ -14,6 +14,7 @@ import {
   UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
+import { createHash } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import type { Request, Response } from 'express';
 import Redis from 'ioredis';
@@ -35,6 +36,10 @@ const MAX_EVENTS = 200;
 const MAX_TXNS = 50;
 const MAX_RACES = 10;
 
+const CACHE_MS = 2000;
+const shortId = (id: string) =>
+  createHash('sha256').update(id).digest('hex').slice(0, 8);
+
 @Controller('ops')
 export class OpsController {
   constructor(
@@ -43,6 +48,17 @@ export class OpsController {
     private readonly race: RaceService,
     @Inject(REDIS) private readonly redis: Redis,
   ) {}
+
+  // Anyone can poll these without a login, and two replicas share Redis, so one query a
+  // couple of seconds per endpoint and argument is all the database ever sees.
+  private async cached<T>(key: string, load: () => Promise<T>): Promise<T> {
+    const k = `ops:cache:${key}`;
+    const hit = await this.redis.get(k);
+    if (hit) return JSON.parse(hit) as T;
+    const value = await load();
+    await this.redis.set(k, JSON.stringify(value), 'PX', CACHE_MS);
+    return value;
+  }
 
   private async seatCounts(showIds: string[]) {
     const rows = await this.prisma.seat.groupBy({
@@ -62,7 +78,11 @@ export class OpsController {
   }
 
   @Get('shows')
-  async shows() {
+  shows() {
+    return this.cached('shows', () => this.loadShows());
+  }
+
+  private async loadShows() {
     const shows = await this.prisma.show.findMany({
       orderBy: [{ startsAt: 'desc' }, { id: 'asc' }],
       take: MAX_SHOWS,
@@ -82,7 +102,11 @@ export class OpsController {
   }
 
   @Get('shows/:id/sales')
-  async sales(@Param('id') id: string) {
+  sales(@Param('id') id: string) {
+    return this.cached(`sales:${id.slice(0, 40)}`, () => this.loadSales(id));
+  }
+
+  private async loadSales(id: string) {
     const show = await this.prisma.show.findUnique({ where: { id } });
     if (!show) throw new NotFoundException();
     // A capture_failed order had its tickets deleted and its seats freed, so it is not a sale.
@@ -131,7 +155,13 @@ export class OpsController {
   }
 
   @Get('holds')
-  async holds(@Query('show') show?: string) {
+  holds(@Query('show') show?: string) {
+    return this.cached(`holds:${(show ?? '').slice(0, 40)}`, () =>
+      this.loadHolds(show),
+    );
+  }
+
+  private async loadHolds(show?: string) {
     const holds = await this.prisma.hold.findMany({
       where: {
         status: { in: ['held', 'paying'] },
@@ -162,7 +192,11 @@ export class OpsController {
   }
 
   @Get('webhooks')
-  async webhooks() {
+  webhooks() {
+    return this.cached('webhooks', () => this.loadWebhooks());
+  }
+
+  private async loadWebhooks() {
     const [events, duplicates] = await Promise.all([
       this.prisma.stripeEvent.findMany({
         orderBy: { receivedAt: 'desc' },
@@ -178,24 +212,37 @@ export class OpsController {
       }),
       this.redis.get(DUPLICATES_KEY),
     ]);
-    return { events, duplicates: Number(duplicates ?? 0) };
+    return {
+      // Stub event ids embed the intent id, and the intent id gives away its client secret,
+      // so the public view shows a short hash that cannot be turned back.
+      events: events.map((e) => ({ ...e, id: shortId(e.id) })),
+      duplicates: Number(duplicates ?? 0),
+    };
   }
 
   @Get('ledger')
-  async ledgerView() {
-    const ids = await this.prisma.$queryRaw<{ txnId: string }[]>`
-      SELECT "txnId" FROM "LedgerEntry"
-      GROUP BY "txnId" ORDER BY max("createdAt") DESC, "txnId" LIMIT ${MAX_TXNS}`;
+  ledgerView() {
+    return this.cached('ledger', () => this.loadLedger());
+  }
+
+  private async loadLedger() {
+    // The newest entries by the createdAt index, not a GROUP BY over the whole table; a
+    // transaction has four lines, so this many entries always cover MAX_TXNS of them.
+    const recent = await this.prisma.ledgerEntry.findMany({
+      orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+      take: MAX_TXNS * 8,
+      select: { txnId: true },
+    });
+    const ids = [...new Set(recent.map((r) => r.txnId))].slice(0, MAX_TXNS);
     const entries = await this.prisma.ledgerEntry.findMany({
-      where: { txnId: { in: ids.map((i) => i.txnId) } },
+      where: { txnId: { in: ids } },
       orderBy: { createdAt: 'asc' },
       include: { workspace: { select: { slug: true } } },
     });
-    const transactions = ids.map(({ txnId }) => {
+    const transactions = ids.map((txnId) => {
       const lines = entries.filter((e) => e.txnId === txnId);
       return {
         txnId,
-        ref: lines[0].ref,
         createdAt: lines[0].createdAt,
         lines: lines.map((l) => ({
           account: l.account,
@@ -210,7 +257,11 @@ export class OpsController {
 
   // Race shows are created in pairs with the same start time, so that time pairs them.
   @Get('races')
-  async races() {
+  races() {
+    return this.cached('races', () => this.loadRaces());
+  }
+
+  private async loadRaces() {
     const shows = await this.prisma.show.findMany({
       where: { kind: 'race' },
       orderBy: [{ startsAt: 'desc' }, { id: 'asc' }],
