@@ -1,5 +1,6 @@
 import {
   Inject,
+  Logger,
   NotFoundException,
   OnApplicationShutdown,
 } from '@nestjs/common';
@@ -29,11 +30,16 @@ function fanIdFromHandshake(socket: Socket): string | undefined {
   for (const part of header.split(';')) {
     const [name, ...rest] = part.trim().split('=');
     if (name !== FAN_COOKIE) continue;
-    const v = signedCookie(
-      decodeURIComponent(rest.join('=')),
-      process.env.COOKIE_SECRET!,
-    );
-    return typeof v === 'string' ? v : undefined;
+    // A bad escape throws; a handshake with a garbled cookie is just an anonymous socket.
+    try {
+      const v = signedCookie(
+        decodeURIComponent(rest.join('=')),
+        process.env.COOKIE_SECRET!,
+      );
+      return typeof v === 'string' ? v : undefined;
+    } catch {
+      return undefined;
+    }
   }
 }
 
@@ -42,6 +48,7 @@ export class LiveGateway
   implements OnGatewayInit, OnGatewayConnection, OnApplicationShutdown
 {
   @WebSocketServer() private server!: Namespace;
+  private readonly log = new Logger(LiveGateway.name);
   private readonly sub: Redis;
 
   constructor(
@@ -52,10 +59,21 @@ export class LiveGateway
   }
 
   async afterInit() {
-    await this.sub.subscribe(MOVED_CHANNEL);
     this.sub.on('message', (_channel, raw) => {
-      const { showId } = JSON.parse(raw) as { showId: string };
-      void this.pushQueue(showId);
+      let showId: string;
+      try {
+        ({ showId } = JSON.parse(raw) as { showId: string });
+      } catch {
+        this.log.warn(`ignoring malformed ${MOVED_CHANNEL} message`);
+        return;
+      }
+      // An unhandled rejection would take the whole replica down.
+      this.pushQueue(showId).catch((err) =>
+        this.log.error(`queue push for ${showId} failed`, err),
+      );
+    });
+    await this.sub.subscribe(MOVED_CHANNEL).catch((err) => {
+      this.log.error(`subscribe to ${MOVED_CHANNEL} failed`, err);
     });
   }
 
@@ -89,8 +107,11 @@ export class LiveGateway
         if (me.state === 'admitted') socket.emit('admitted', { pass: me.pass });
         else socket.emit('queue', { position: me.position, etaSec: me.etaSec });
       } catch (err) {
-        // Watching the map without a queue place is normal.
-        if (!(err instanceof NotFoundException)) throw err;
+        // Watching the map without a queue place is normal. Anything else is one fan's
+        // problem and must not stop the pushes to the rest.
+        if (!(err instanceof NotFoundException)) {
+          this.log.error(`queue push to fan ${fanId} failed`, err);
+        }
       }
     }
   }

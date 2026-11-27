@@ -1,5 +1,9 @@
 import { createHmac } from 'node:crypto';
-import { INestApplication, INestApplicationContext } from '@nestjs/common';
+import {
+  INestApplication,
+  INestApplicationContext,
+  Logger,
+} from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
 import Redis from 'ioredis';
 import { io, type Socket } from 'socket.io-client';
@@ -251,6 +255,81 @@ describe('live seat map and queue', () => {
     await redis.publish('queue:moved', JSON.stringify({ showId }));
     await quiet();
     expect(c.got.admitted).toEqual([]);
+  });
+
+  it('keeps the chain valid when a commit reaches Redis after a tick saw its version', async () => {
+    const c = await connect(0);
+    const map = await apps[0].get(ShowsService).seatMap(showId);
+    const state: SeatState = {
+      v: map.v,
+      seats: new Map(map.seats.map((s) => [s[0] as string, s[2] as never])),
+    };
+    await hold(await fan(), [seatIds[0]]);
+    // Commit Y is visible (seat and version) but its ids are not on the list yet.
+    await db.seat.update({
+      where: { id: seatIds[1] },
+      data: { status: 'held' },
+    });
+    await db.show.update({
+      where: { id: showId },
+      data: { seatVersion: { increment: 1 } },
+    });
+    await tick();
+    await until(() => c.got.seats.length > 0);
+    await redis.rpush(`diff:${showId}`, seatIds[1]);
+    await redis.sadd('diff:shows', showId);
+    await tick();
+    await until(() => c.got.seats.length > 1);
+
+    expect(c.got.seats.map((m) => [m.from, m.v])).toEqual([
+      [0, 2],
+      [2, 2],
+    ]);
+    for (const m of c.got.seats) expect(applyDiff(state, m)).toBe('ok');
+    expect(state.seats.get(seatIds[0])).toBe('held');
+    expect(state.seats.get(seatIds[1])).toBe('held');
+  });
+
+  it('treats a malformed cookie as anonymous and keeps serving', async () => {
+    const f = await fan();
+    const c = await connect(0, { ...f, cookie: 'to_fan=%E0%A4%A' });
+    await hold(await fan(), [seatIds[0]]);
+    await tick();
+    await until(() => c.got.seats.length > 0);
+    expect(c.got.seats[0].changed).toEqual([[seatIds[0], 'held']]);
+  });
+
+  it('keeps pushing to other fans when the queue read fails for one', async () => {
+    const bad = await fan();
+    const good = await fan();
+    const a = await connect(0, bad);
+    const b = await connect(0, good);
+    for (const f of [bad, good]) {
+      await redis.sadd(`admitted:${showId}`, f.id);
+    }
+    const q = apps[0].get(QueueService);
+    const real = q.me.bind(q);
+    const me = jest
+      .spyOn(q, 'me')
+      .mockImplementation((id, fanId) =>
+        fanId === bad.id ? Promise.reject(new Error('boom')) : real(id, fanId),
+      );
+    const logged = jest
+      .spyOn(Logger.prototype, 'error')
+      .mockImplementation(() => undefined);
+    try {
+      await redis.publish('queue:moved', JSON.stringify({ showId }));
+      await until(() => b.got.admitted.length > 0);
+      expect(a.got.admitted).toEqual([]);
+      expect(logged).toHaveBeenCalled();
+      // The replica is still alive and answers the next move.
+      await redis.publish('queue:moved', 'not json');
+      await redis.publish('queue:moved', JSON.stringify({ showId }));
+      await until(() => b.got.admitted.length > 1);
+    } finally {
+      me.mockRestore();
+      logged.mockRestore();
+    }
   });
 
   it('reads the version and the seats from one snapshot', async () => {

@@ -31,6 +31,15 @@ describe('applyDiff', () => {
     expect(s.seats.get('a')).toBe('free');
   });
 
+  it('applies a late batch that carries the version already reached', () => {
+    const s = state(2);
+    expect(applyDiff(s, { from: 2, v: 2, changed: [['b', 'held']] })).toBe(
+      'ok',
+    );
+    expect(s.v).toBe(2);
+    expect(s.seats.get('b')).toBe('held');
+  });
+
   it('asks for a re-fetch when a batch was missed, and changes nothing', () => {
     const s = state(0);
     expect(applyDiff(s, { from: 4, v: 6, changed: [['a', 'held']] })).toBe(
