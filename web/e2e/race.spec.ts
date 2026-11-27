@@ -1,0 +1,159 @@
+import type { Page } from '@playwright/test';
+import { expect, scan, test, testRedis } from './flow';
+
+const API = 'http://localhost:4130';
+
+type Store = { sold: number; oversold: number; chargedForLostSeat: number };
+type View = { state: 'idle' } | { state: 'running' | 'done'; stores: { naive: Store; real: Store } };
+
+// The tests run in order against one API: idle, then one race, then a refused second start.
+test.describe.configure({ mode: 'serial' });
+
+// A reused API may still carry the last run's race, whose shows global-setup has deleted.
+test.beforeAll(async () => {
+  const redis = testRedis();
+  const keys = await redis.keys('race:*');
+  if (keys.length) await redis.del(...keys);
+  await redis.quit();
+});
+
+const counter = (page: Page, name: string) =>
+  page
+    .getByRole('table', { name: /^Counters/ })
+    .getByRole('row')
+    .filter({ has: page.getByRole('rowheader', { name, exact: true }) })
+    .getByRole('cell');
+
+async function counters(page: Page, name: string) {
+  const cells = await counter(page, name).allInnerTexts();
+  return cells.map((c) => Number(c.replace(/[^\d]/g, '')));
+}
+
+test('idle: both stores and their counters, no race yet', async ({ page }) => {
+  await page.goto('/en');
+  await expect(page.getByRole('heading', { level: 1, name: 'The race' })).toBeVisible();
+  const table = page.getByRole('table', { name: /^Counters/ });
+  await expect(table.getByRole('columnheader', { name: 'naive store' })).toBeVisible();
+  await expect(table.getByRole('columnheader', { name: 'this store' })).toBeVisible();
+  for (const name of ['sold', 'oversold', 'charged for a lost seat']) {
+    await expect(counter(page, name)).toHaveCount(2);
+  }
+  await expect(page.getByText(/times compressed for the race/i)).toBeVisible();
+  await expect(page.getByText('No race has run yet.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start race · 2,000 bots' })).toBeEnabled();
+  // Slice 2 builds the organizer flow, so this is text, not a link to nowhere.
+  await expect(page.getByRole('link', { name: /Run your own show/ })).toHaveCount(0);
+  await expect(page.getByText('Run your own show')).toBeVisible();
+  await expect(page.getByText('slice 2')).toBeVisible();
+  await scan(page);
+
+  await page.goto('/de');
+  await expect(page.getByRole('button', { name: 'Rennen starten · 2.000 Bots' })).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: 'naiver Shop' })).toBeVisible();
+});
+
+test('a 200-bot race: this store sells no seat twice, the naive store does', async ({
+  page,
+  request,
+}) => {
+  test.setTimeout(300_000);
+  await page.goto('/en');
+  const start = page.getByRole('button', { name: 'Start race · 2,000 bots' });
+  const began = Date.now();
+  await start.click();
+  const status = page.getByRole('status');
+  await expect(status).toHaveText(/^Race started\./);
+
+  const naive = page.getByRole('region', { name: 'naive store' });
+  const real = page.getByRole('region', { name: 'this store' });
+  await expect(naive.getByRole('grid', { name: 'Seats' })).toBeVisible();
+  await expect(real.getByRole('grid', { name: 'Seats' })).toBeVisible();
+  await expect(page.getByText(/^running · \d+:\d\d$/)).toBeVisible();
+
+  // Mid-race: seats change on both maps over the socket, not only on reload.
+  await expect(naive.getByRole('gridcell', { name: /, sold$/ }).first()).toBeVisible({
+    timeout: 60_000,
+  });
+  await expect(real.getByRole('gridcell', { name: /, sold$/ }).first()).toBeVisible();
+
+  // Starting again while it runs is refused, and says the race on screen is the one.
+  await start.click();
+  await expect(status).toHaveText(/^A race is already running/);
+  await page.screenshot({ path: 'e2e/__shots__/race-running.png', fullPage: true });
+  await scan(page);
+
+  // Done means settled: bots home and every late bank screen turned into money or not.
+  let view = { state: 'idle' } as View;
+  await expect
+    .poll(
+      async () => {
+        view = await (await request.get(`${API}/race/current`)).json();
+        return view.state;
+      },
+      { timeout: 240_000, intervals: [2_000] },
+    )
+    .toBe('done');
+  const wall = (Date.now() - began) / 1000;
+  await expect(page.getByText(/^done · started /)).toBeVisible();
+  await expect(status).toHaveText(/^Race done\./);
+
+  const [naiveSold, realSold] = await counters(page, 'sold');
+  const [naiveOver, realOver] = await counters(page, 'oversold');
+  const [naiveCharged, realCharged] = await counters(page, 'charged for a lost seat');
+  if (view.state !== 'done') throw new Error('unreachable');
+  // The page shows what the database says, not a tally of its own.
+  expect([naiveSold, naiveOver, naiveCharged]).toEqual([
+    view.stores.naive.sold,
+    view.stores.naive.oversold,
+    view.stores.naive.chargedForLostSeat,
+  ]);
+  expect([realSold, realOver, realCharged]).toEqual([view.stores.real.sold, 0, 0]);
+  expect(realSold).toBeGreaterThan(0);
+  expect(naiveOver + naiveCharged).toBeGreaterThan(0);
+
+  // Above zero is a failure, so it carries the failure red; zero stays plain.
+  const red = 'rgb(179, 38, 30)';
+  const [naiveOverCell, realOverCell] = await counter(page, 'oversold').all();
+  if (naiveOver > 0) await expect(naiveOverCell).toHaveCSS('color', red);
+  await expect(realOverCell).not.toHaveCSS('color', red);
+  await expect(counter(page, 'oversold').first()).toHaveText(naiveOver > 0 ? `+${naiveOver}` : '0');
+
+  await page.screenshot({ path: 'e2e/__shots__/race-done.png', fullPage: true });
+  await scan(page);
+
+  // Side by side on a laptop, stacked on a phone, and the whole hall fits either way.
+  const box = async () => [(await naive.boundingBox())!, (await real.boundingBox())!];
+  let [a, b] = await box();
+  expect(b.y).toBe(a.y);
+  expect(b.x).toBeGreaterThan(a.x + a.width);
+  await page.setViewportSize({ width: 375, height: 812 });
+  [a, b] = await box();
+  expect(b.y).toBeGreaterThanOrEqual(a.y + a.height);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  for (const map of [naive, real]) {
+    const scroller = map.locator('div:has(> [role=grid])');
+    expect(await scroller.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+  }
+  await page.screenshot({ path: 'e2e/__shots__/race-phone.png', fullPage: true });
+  console.log(
+    `race: ${wall.toFixed(1)} s; naive sold ${naiveSold}, oversold ${naiveOver}, charged ${naiveCharged}; ` +
+      `real sold ${realSold}, oversold ${realOver}, charged ${realCharged}`,
+  );
+});
+
+test('a second start within a minute says so in plain words', async ({ page }) => {
+  // The last race may have taken longer than a minute, so the minute is made sure of
+  // with the API's own start lock rather than left to timing.
+  const redis = testRedis();
+  await redis.set('race:start', '1', 'PX', 60_000);
+  try {
+    await page.goto('/en');
+    await page.getByRole('button', { name: 'Start race · 2,000 bots' }).click();
+    await expect(page.getByRole('status')).toHaveText(
+      'One race per minute, and the last one started less than a minute ago. Try again shortly.',
+    );
+  } finally {
+    await redis.del('race:start');
+    await redis.quit();
+  }
+});
