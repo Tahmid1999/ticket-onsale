@@ -87,6 +87,7 @@ export class ShowsService {
       onSaleAt: show.onSaleAt,
       venue: { id: show.venue.id, name: show.venue.name },
       prices: PRICE_TIERS,
+      kind: show.kind,
       seatVersion: show.seatVersion,
     };
   }

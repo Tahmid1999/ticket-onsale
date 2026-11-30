@@ -68,9 +68,15 @@ describe('seat map read', () => {
 
   it('describes the show with its price tiers', async () => {
     const res = await http().get(`/shows/${showId}`).expect(200);
-    const body = res.body as { prices: { cents: number }[]; venue: unknown };
+    const body = res.body as {
+      prices: { cents: number }[];
+      venue: unknown;
+      kind: string;
+    };
     expect(body.prices.map((p) => p.cents).sort()).toEqual([2900, 4200, 5800]);
     expect(body.venue).toMatchObject({ name: 'Hall' });
+    // The web page decides on this whether to offer a buy flow at all.
+    expect(body).toMatchObject({ kind: 'onsale' });
   });
 
   it('404s on an unknown show', async () => {
