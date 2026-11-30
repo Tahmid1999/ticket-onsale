@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 import Redis from 'ioredis';
 import { PrismaService } from '../prisma.service';
 import { REDIS } from '../redis';
+import { TX_OPTIONS } from '../tx-options';
 
 export const diffKey = (showId: string) => `diff:${showId}`;
 // Which shows have ids waiting, so the diff job need not scan for keys.
@@ -32,7 +33,7 @@ export class SeatEvents {
         changed.set(showId, [...(changed.get(showId) ?? []), ...seatIds]);
       };
       return fn(tx, mark);
-    });
+    }, TX_OPTIONS);
     for (const [showId, ids] of changed) {
       // A naive-store write can take a hold's seats between the sweeper's pick and its
       // release, which then marks nothing; RPUSH with no values is a Redis error.

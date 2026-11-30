@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Show, ShowKind, ShowMode } from '@prisma/client';
 import { PrismaService } from '../prisma.service';
+import { TX_OPTIONS } from '../tx-options';
 import { PRICE_TIERS, theatre500 } from './venue-templates';
 
 interface Timings {
@@ -95,18 +96,20 @@ export class ShowsService {
   async seatMap(id: string) {
     // A snapshot read: under read committed a hold could commit between the two reads and
     // the client would get a version that does not match its seats.
+    // Interactive, not the array form: only an interactive transaction takes a maxWait, and
+    // the seat map is read by every waiting fan while a race holds the pool.
     const [show, seats] = await this.prisma.$transaction(
-      [
-        this.prisma.show.findUnique({
+      async (tx) => [
+        await tx.show.findUnique({
           where: { id },
           select: { seatVersion: true },
         }),
-        this.prisma.seat.findMany({
+        await tx.seat.findMany({
           where: { showId: id },
           orderBy: [{ section: 'asc' }, { row: 'asc' }, { number: 'asc' }],
         }),
       ],
-      { isolationLevel: 'RepeatableRead' },
+      { isolationLevel: 'RepeatableRead', ...TX_OPTIONS },
     );
     if (!show) throw new NotFoundException('show not found');
     return {

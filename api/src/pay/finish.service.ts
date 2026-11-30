@@ -5,6 +5,7 @@ import { splitVat } from '../money/vat';
 import { PrismaService } from '../prisma.service';
 import { HoodBus } from '../seats/hood-bus';
 import { SeatEvents } from '../seats/seat-events';
+import { TX_OPTIONS } from '../tx-options';
 import { TicketsService } from '../tickets/tickets.service';
 import { PaymentProviders } from './payment-providers.service';
 import { PayQueues } from './pay-queues';
@@ -209,7 +210,7 @@ export class FinishService {
         }),
       });
       return o;
-    });
+    }, TX_OPTIONS);
     if (!order) return false;
     await this.hood.emit({
       kind: 'capture.ok',
