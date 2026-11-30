@@ -231,3 +231,13 @@ test('a race show has no buy flow, only a way back to the race', async ({ page }
     page.getByText('Diese Show gehört zum Rennen und ist nicht im Verkauf.'),
   ).toBeVisible();
 });
+
+test('the queue of an ended show says so instead of "you lost your place"', async ({ page }) => {
+  await page.goto(showPath('en', process.env.ENDED_SHOW_ID));
+  await expect(page.getByText('This show has ended.')).toBeVisible();
+  await expect(page.getByText(/lost your place/)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Join again' })).toHaveCount(0);
+
+  await page.goto(showPath('de', process.env.ENDED_SHOW_ID));
+  await expect(page.getByText('Diese Show ist vorbei.')).toBeVisible();
+});

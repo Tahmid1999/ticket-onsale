@@ -50,6 +50,16 @@ async function main() {
     title: 'Next month',
     onSaleAt: new Date(Date.now() + DAY),
   });
+  // The sale is open but the show is over: its queue answers 404 with show_ended.
+  const ended = await shows.createShow({
+    ...base,
+    title: 'Last week',
+    onSaleAt: new Date(Date.now() - 2 * DAY),
+  });
+  await db.show.update({
+    where: { id: ended.id },
+    data: { endedAt: new Date(Date.now() - 1000) },
+  });
   // A race show is the bots' store; a human who opens its link must not get a buy flow.
   const race = await shows.createShow({
     ...base,
@@ -63,6 +73,7 @@ async function main() {
       onsale: onsale.id,
       upcoming: upcoming.id,
       race: race.id,
+      ended: ended.id,
       redis: process.env.REDIS_URL,
     }),
   );

@@ -51,6 +51,7 @@
     "front": "You're at the front. Getting your admission pass…",
     "presale": "The sale opens {time}. Until then places are drawn at random, so coming early doesn't help.",
     "keepOpen": "Keep this tab open. At the front you get an admission pass that's good for 10 minutes.",
+    "ended": "This show has ended.",
     "dropped": "You lost your place: this tab stopped checking in for two minutes.",
     "rejoin": "Join again",
     "passExpired": "Your admission pass ran out, so you're back in line.",

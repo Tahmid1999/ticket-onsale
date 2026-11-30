@@ -51,6 +51,7 @@
     "front": "Du bist vorne. Dein Einlasspass wird geholt…",
     "presale": "Der Verkauf beginnt {time}. Bis dahin werden die Plätze in der Schlange ausgelost, früh kommen bringt also nichts.",
     "keepOpen": "Lass diesen Tab offen. Vorne bekommst du einen Einlasspass, der 10 Minuten gilt.",
+    "ended": "Diese Show ist vorbei.",
     "dropped": "Du hast deinen Platz verloren: Dieser Tab hat sich zwei Minuten lang nicht gemeldet.",
     "rejoin": "Neu anstellen",
     "passExpired": "Dein Einlasspass ist abgelaufen, du stehst wieder in der Schlange.",

@@ -21,7 +21,8 @@ export function QueueView({ showId, onSaleAt, focusHeading, onAdmitted }: Props)
   const t = useTranslations('queue');
   const format = useFormatter();
   const [wait, setWait] = useState<{ ahead: number; etaSec: number } | null>(null);
-  const [dropped, setDropped] = useState(false);
+  // 404 means two things: the place lapsed (rejoin helps) or the show ended (nothing does).
+  const [gone, setGone] = useState<'dropped' | 'ended' | null>(null);
   const [attempt, setAttempt] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const admitted = useRef(onAdmitted);
@@ -53,7 +54,9 @@ export function QueueView({ showId, onSaleAt, focusHeading, onAdmitted }: Props)
         if (me.state === 'admitted') return admit(me.pass);
         setWait({ ahead: me.aheadOf, etaSec: me.etaSec });
       } catch (e) {
-        if (e instanceof ApiError && e.status === 404) return alive && setDropped(true);
+        if (e instanceof ApiError && e.status === 404) {
+          return alive && setGone(e.body.error === 'show_ended' ? 'ended' : 'dropped');
+        }
       }
       if (alive) timer = setTimeout(poll, POLL_MS);
     };
@@ -81,14 +84,16 @@ export function QueueView({ showId, onSaleAt, focusHeading, onAdmitted }: Props)
       <h2 id="queue-heading" ref={heading} tabIndex={-1}>
         {t('heading')}
       </h2>
-      {dropped ? (
+      {gone === 'ended' ? (
+        <p>{t('ended')}</p>
+      ) : gone === 'dropped' ? (
         <>
           <p>{t('dropped')}</p>
           <button
             type="button"
             className="primary"
             onClick={() => {
-              setDropped(false);
+              setGone(null);
               setWait(null);
               setAttempt((n) => n + 1);
             }}

@@ -12,10 +12,12 @@ export default function setup() {
     onsale: string;
     upcoming: string;
     race: string;
+    ended: string;
     redis: string;
   };
   process.env.SHOW_ID = run.onsale;
   process.env.UPCOMING_SHOW_ID = run.upcoming;
   process.env.RACE_SHOW_ID = run.race;
+  process.env.ENDED_SHOW_ID = run.ended;
   process.env.E2E_REDIS_URL = run.redis;
 }
