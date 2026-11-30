@@ -40,8 +40,9 @@ export class DemoSales {
         Date.now() + SWARM_MS,
         () => Promise.resolve(0),
       );
-      // Another round would end the same way, forty times over.
-      if (!tally.paid) {
+      // sold_out and gave_up mean the bot reached a seat map, so the API and the worker are
+      // up; only a round where none did would end the same way forty times over.
+      if (!tally.paid && !tally.sold_out && !tally.gave_up) {
         throw new Error(
           `no bot bought a seat on show ${showId} (${JSON.stringify(tally)}); ` +
             'are the API and the worker both up?',
