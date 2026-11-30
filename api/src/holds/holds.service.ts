@@ -38,12 +38,15 @@ export class HoldsService {
     }
     const show = await this.prisma.show.findUnique({ where: { id: showId } });
     if (!show || show.mode === 'naive') throw new NotFoundException();
-    // The race cleanup deletes race shows with their ledger rows; a real Stripe charge
-    // there would leave money taken with no record of it.
-    const pays = show.kind === 'race' ? 'stub' : provider;
     const fan = await this.prisma.fan.findUniqueOrThrow({
       where: { id: fanId },
     });
+    // The race cleanup deletes race shows with their ledger rows, so a real charge there
+    // would leave money taken with no record. The stub's authorize route refuses humans in
+    // production, so a human hold here would only dead-end at a 403.
+    if (show.kind === 'race' && !fan.isBot) {
+      throw new ConflictException({ error: 'race_show' });
+    }
     const owned = await this.prisma.seat.count({
       where: { showId, id: { in: seatIds } },
     });
@@ -58,7 +61,7 @@ export class HoldsService {
             showId,
             fanId,
             seatIds,
-            provider: pays,
+            provider,
             status: 'held',
           },
         });
@@ -76,7 +79,7 @@ export class HoldsService {
       await this.hood.emit({
         kind: 'hold.taken',
         show: showId,
-        detail: { fan: fan.displayName, seats: seatIds.length, provider: pays },
+        detail: { fan: fan.displayName, seats: seatIds.length, provider },
       });
       return out;
     } catch (e) {

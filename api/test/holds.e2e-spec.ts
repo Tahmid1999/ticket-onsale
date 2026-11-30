@@ -279,7 +279,7 @@ describe('holds', () => {
     expect(byFan(bot.id)).toBe('stub');
   });
 
-  it('gives a human the stub on a race show, whatever the deployment configures', async () => {
+  it('refuses a human hold on a race show and lets a bot through', async () => {
     const race = await a.get(ShowsService).createShow({
       workspaceId,
       venueId,
@@ -289,16 +289,27 @@ describe('holds', () => {
       mode: 'real',
       kind: 'race',
     });
+    const seats = await db.seat.findMany({
+      where: { showId: race.id },
+      take: 2,
+    });
+    const hold = (f: Fan, seatId: string) =>
+      call(
+        'POST',
+        `/shows/${race.id}/holds`,
+        f,
+        { seatIds: [seatId] },
+        0,
+        a.get(AdmissionService).sign(f.id, race.id),
+      );
     const human = await fan();
-    const seat = await db.seat.findFirstOrThrow({ where: { showId: race.id } });
-    const res = await call(
-      'POST',
-      `/shows/${race.id}/holds`,
-      human,
-      { seatIds: [seat.id] },
-      0,
-      a.get(AdmissionService).sign(human.id, race.id),
-    );
+    const refused = await hold(human, seats[0].id);
+    expect(refused.status).toBe(409);
+    expect(await refused.json()).toEqual({ error: 'race_show' });
+    expect(await db.hold.count({ where: { showId: race.id } })).toBe(0);
+
+    const bot = await fan(true);
+    const res = await hold(bot, seats[1].id);
     expect(res.status).toBe(201);
     const { holdId } = await json(res);
     expect(
