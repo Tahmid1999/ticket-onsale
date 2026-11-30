@@ -10,7 +10,6 @@ import { Pool } from 'undici';
 import { makeWorker, QUEUES } from '../queues';
 import { REDIS } from '../redis';
 import { botsKey, RACE_MAX_MS } from './race.service';
-import { Semaphore } from './semaphore';
 
 export type Store = 'naive' | 'real';
 export type BotsData = { showId: string; store: Store; count: number };
@@ -34,12 +33,6 @@ const HOLD_RETRIES = 3;
 const BEST_OF = 30;
 // Sockets per store; the bots share them, so 2,000 loops do not mean 2,000 connections.
 const CONNECTIONS = 64;
-// Hold and pay requests in flight per store. Every hold on a show serialises on that show's
-// seatVersion row lock while holding a database connection, so 64 at once only queued past
-// Prisma's wait for a connection (P2028) and starved fans' own requests. Eight per store is
-// 16 writers on a pool of 15 per replica, which leaves room for reads. The same number for
-// both stores, so the race is not tilted. Polling and seat-map reads are not counted.
-const WRITES_IN_FLIGHT = 8;
 // 2,000 bots a store polling every second would be 4k requests a second on a 2 vCPU box
 // before a single hold. A fan's page waits longer the further back it is, and so do bots.
 const MIN_POLL_MS = 2000;
@@ -62,26 +55,12 @@ class Bot {
     private readonly showId: string,
     private readonly store: Store,
     private readonly deadline: number,
-    private readonly writes: Semaphore,
   ) {}
 
-  // A write waits for a permit before its deadline is read, so time spent queued counts.
-  private call<T>(
+  private async call<T>(
     method: 'GET' | 'POST',
     path: string,
     headers: Record<string, string> = {},
-    body?: unknown,
-    write = false,
-  ) {
-    return write
-      ? this.writes.run(() => this.send<T>(method, path, headers, body))
-      : this.send<T>(method, path, headers, body);
-  }
-
-  private async send<T>(
-    method: 'GET' | 'POST',
-    path: string,
-    headers: Record<string, string>,
     body?: unknown,
   ) {
     const left = this.deadline - Date.now();
@@ -119,9 +98,8 @@ class Bot {
     path: string,
     headers?: Record<string, string>,
     body?: unknown,
-    write = false,
   ) {
-    const res = await this.call<T>(method, path, headers, body, write);
+    const res = await this.call<T>(method, path, headers, body);
     if (res.status >= 300) throw new BotFailed(`${path} ${res.status}`);
     return res.body;
   }
@@ -164,7 +142,6 @@ class Bot {
         ROUTES[this.store].hold(show),
         { 'x-admission': pass },
         { seatIds: pick(free) },
-        true,
       );
       if (res.status === 201) holdId = res.body.holdId;
       else if (res.status !== 409 || res.body.error !== 'taken') {
@@ -176,19 +153,10 @@ class Bot {
     const { clientSecret } = await this.ok<{ clientSecret: string }>(
       'POST',
       ROUTES[this.store].pay(holdId),
-      undefined,
-      undefined,
-      true,
     );
     // A stub client secret is `<intent id>_secret_stub`, the same shape as Stripe's.
     const intent = clientSecret.split('_secret_')[0];
-    await this.ok(
-      'POST',
-      `/stub/intents/${intent}/authorize`,
-      bot,
-      undefined,
-      true,
-    );
+    await this.ok('POST', `/stub/intents/${intent}/authorize`, bot);
     return 'paid';
   }
 }
@@ -249,12 +217,11 @@ export class BotsJob {
       timed_out: 0,
       failed: 0,
     };
-    const writes = new Semaphore(WRITES_IN_FLIGHT);
     try {
       await Promise.all(
         Array.from({ length: count }, async () => {
           try {
-            tally[await new Bot(pool, showId, store, deadline, writes).run()]++;
+            tally[await new Bot(pool, showId, store, deadline).run()]++;
           } catch (e) {
             // One bot's error ends that bot only; the race goes on without it.
             tally[e instanceof TimedOut ? 'timed_out' : 'failed']++;
