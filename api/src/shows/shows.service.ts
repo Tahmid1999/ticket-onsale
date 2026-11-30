@@ -25,7 +25,11 @@ export const DEFAULT_TIMINGS: Record<ShowKind, Timings> = {
     holdMs: 20_000,
     payingMs: 10_000,
     extendMs: 10_000,
-    admitPerSecond: 50,
+    // The queue is what keeps 2,000 bots within what the box can serve. At 30 a second one
+    // API on a laptop fell behind, calls waited 5-15 s, and the 20 s holds and 10 s pay
+    // windows ran out in that wait; at 20 the real store sold out with no failed bot.
+    // 15 leaves room for the smaller VPS.
+    admitPerSecond: 15,
   },
 };
 

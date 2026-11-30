@@ -514,6 +514,8 @@ describe('the race, end to end', () => {
     });
     expect(shows.every((s) => s.kind === 'race')).toBe(true);
     expect(shows.find((s) => s.mode === 'naive')!.holdMs).toBe(10_000);
+    // The race's admit rate is what keeps a full race within the box; both stores share it.
+    expect(shows.map((s) => s.admitPerSecond)).toEqual([15, 15]);
 
     const { naive, real } = done.stores;
     expect(real.sold).toBeGreaterThan(0);
