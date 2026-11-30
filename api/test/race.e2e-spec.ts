@@ -156,7 +156,7 @@ describe('the two race stores, forced interleavings', () => {
     it('real store, same script: the late fan is refused, so 0 oversold and 0 charged', async () => {
       const { show, byLabel } = await w.show('real', { kind: 'race' });
       const seat = byLabel('C-1-01').id;
-      const [a, b] = [await w.fan(), await w.fan()];
+      const [a, b] = [await w.fan(true), await w.fan(true)];
       // B sees the seat free on its map before A buys it. The real hold has no separate
       // read to park between: the check and the write are one UPDATE.
       const map = (await (
@@ -254,7 +254,7 @@ describe('the two race stores, forced interleavings', () => {
     it('real store, same script: the seat stays paying through the slow bank screen, so 0 oversold and 0 charged', async () => {
       const { show, byLabel } = await w.show('real', { kind: 'race' });
       const seat = byLabel('C-1-02').id;
-      const [a, b] = [await w.fan(), await w.fan()];
+      const [a, b] = [await w.fan(true), await w.fan(true)];
       const t0 = w.clock.now().getTime();
 
       const aHold = await hold('real', a, show.id, [seat]);
@@ -303,7 +303,7 @@ describe('the two race stores, forced interleavings', () => {
   it('keeps each store on its own routes', async () => {
     const naiveShow = (await w.show('naive', { kind: 'race' })).show;
     const realShow = await w.show('real', { kind: 'race' });
-    const f = await w.fan();
+    const f = await w.fan(true);
     const seat = realShow.seats[0].id;
     expect((await hold('naive', f, realShow.show.id, [seat])).status).toBe(404);
     const naiveSeat = (
@@ -347,8 +347,8 @@ describe('the two race stores, forced interleavings', () => {
     const oldReal = await w.show('real', { kind: 'race', startsAt: old });
     const newReal = await w.show('real', { kind: 'race', startsAt: recent });
     const onsale = await w.show('real', { startsAt: old });
-    const bot = await w.fan();
-    await w.db.fan.update({ where: { id: bot.id }, data: { isBot: true } });
+    const bot = await w.fan(true);
+    const liveBot = await w.fan(true);
     const human = await w.fan();
 
     const oldPis = [
@@ -356,7 +356,7 @@ describe('the two race stores, forced interleavings', () => {
       await buy('real', bot, oldReal.show.id, oldReal.seats[0].id),
     ];
     const keptPis = [
-      await buy('real', human, newReal.show.id, newReal.seats[0].id),
+      await buy('real', liveBot, newReal.show.id, newReal.seats[0].id),
       await buy('real', human, onsale.show.id, onsale.seats[0].id),
     ];
     const oldIds = [oldNaive.show.id, oldReal.show.id];

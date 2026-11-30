@@ -136,12 +136,13 @@ export class PayWorld {
     };
   }
 
-  async fan(): Promise<Fan> {
+  // Race shows refuse humans, so tests that hold there pass isBot.
+  async fan(isBot = false): Promise<Fan> {
     const f = await this.db.fan.create({
       data: {
         displayName: `Guest ${3000 + this.n++}`,
         ipHash: 'x',
-        isBot: false,
+        isBot,
       },
     });
     const sig = createHmac('sha256', process.env.COOKIE_SECRET!)
