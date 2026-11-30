@@ -11,9 +11,11 @@ export default function setup() {
   const run = JSON.parse(out.trim().split('\n').pop()!) as {
     onsale: string;
     upcoming: string;
+    race: string;
     redis: string;
   };
   process.env.SHOW_ID = run.onsale;
   process.env.UPCOMING_SHOW_ID = run.upcoming;
+  process.env.RACE_SHOW_ID = run.race;
   process.env.E2E_REDIS_URL = run.redis;
 }

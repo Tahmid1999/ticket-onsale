@@ -8,6 +8,7 @@ export type Show = {
   title: string;
   startsAt: string;
   onSaleAt: string;
+  kind: 'onsale' | 'race';
   venue: { id: string; name: string };
   prices: { label: string; cents: number }[];
 };

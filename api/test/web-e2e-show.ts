@@ -50,11 +50,19 @@ async function main() {
     title: 'Next month',
     onSaleAt: new Date(Date.now() + DAY),
   });
+  // A race show is the bots' store; a human who opens its link must not get a buy flow.
+  const race = await shows.createShow({
+    ...base,
+    title: 'Race store',
+    onSaleAt: new Date(Date.now() - DAY),
+    kind: 'race',
+  });
   await db.$disconnect();
   console.log(
     JSON.stringify({
       onsale: onsale.id,
       upcoming: upcoming.id,
+      race: race.id,
       redis: process.env.REDIS_URL,
     }),
   );

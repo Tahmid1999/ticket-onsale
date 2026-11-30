@@ -217,3 +217,17 @@ test('no fan-facing string names an environment variable', () => {
     expect(copy.match(/\b[A-Z][A-Z0-9]*_[A-Z0-9_]+\b/g)).toBeNull();
   }
 });
+
+test('a race show has no buy flow, only a way back to the race', async ({ page }) => {
+  await page.goto(showPath('en', process.env.RACE_SHOW_ID));
+  await expect(page.getByText("This show is part of the race and isn't for sale.")).toBeVisible();
+  await expect(page.getByRole('grid')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Queue' })).toHaveCount(0);
+  await page.getByRole('link', { name: 'Back to the race' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'The race' })).toBeVisible();
+
+  await page.goto(showPath('de', process.env.RACE_SHOW_ID));
+  await expect(
+    page.getByText('Diese Show gehört zum Rennen und ist nicht im Verkauf.'),
+  ).toBeVisible();
+});

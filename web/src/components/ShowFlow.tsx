@@ -17,6 +17,7 @@ import {
   type Payment,
   type Show,
 } from '@/api';
+import { Link } from '@/i18n';
 import { useLiveSeats } from '@/live';
 import { useSeatNames } from '@/seat-names';
 import { seatViews, type SeatLook, type SeatView } from '@/seats';
@@ -30,7 +31,7 @@ import styles from './ShowFlow.module.css';
 const MAX_SEATS = 6;
 const LAPSE_POLL_MS = 3000;
 
-type Phase = 'loading' | 'down' | 'missing' | 'queue' | 'seats' | 'tickets';
+type Phase = 'loading' | 'down' | 'missing' | 'race' | 'queue' | 'seats' | 'tickets';
 type Note = { text: string; error?: boolean };
 
 const passKey = (showId: string) => `pass:${showId}`;
@@ -121,6 +122,8 @@ export function ShowFlow({ showId }: { showId: string }) {
         ]);
         if (!alive) return;
         setShow(s);
+        // Race shows are the bots' store: the stub's pay route refuses humans in production.
+        if (s.kind === 'race') return setPhase('race');
         if (tickets.length) return setPhase('tickets');
         if (h) {
           setHold(h);
@@ -362,6 +365,11 @@ export function ShowFlow({ showId }: { showId: string }) {
 
       {phase === 'loading' && <p className={styles.muted}>{t('show.loading')}</p>}
       {phase === 'missing' && <p>{t('show.notFound')}</p>}
+      {phase === 'race' && (
+        <p>
+          {t('show.race')} <Link href="/">{t('show.backToRace')}</Link>
+        </p>
+      )}
       {phase === 'down' && (
         <div className={styles.down}>
           <p>{bootError ? t('errors.guests') : t('show.down')}</p>

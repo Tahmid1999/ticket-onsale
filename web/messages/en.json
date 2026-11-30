@@ -37,7 +37,9 @@
     "loading": "Loading the show…",
     "down": "The ticket server can't be reached.",
     "retry": "Try again",
-    "notFound": "There's no show at this link."
+    "notFound": "There's no show at this link.",
+    "race": "This show is part of the race and isn't for sale.",
+    "backToRace": "Back to the race"
   },
   "queue": {
     "heading": "Queue",

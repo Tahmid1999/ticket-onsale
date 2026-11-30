@@ -37,7 +37,9 @@
     "loading": "Show wird geladen…",
     "down": "Der Ticket-Server ist nicht erreichbar.",
     "retry": "Noch einmal",
-    "notFound": "Zu diesem Link gibt es keine Show."
+    "notFound": "Zu diesem Link gibt es keine Show.",
+    "race": "Diese Show gehört zum Rennen und ist nicht im Verkauf.",
+    "backToRace": "Zurück zum Rennen"
   },
   "queue": {
     "heading": "Warteschlange",
