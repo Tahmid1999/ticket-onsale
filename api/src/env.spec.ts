@@ -5,7 +5,7 @@ const hex = (c: string) => c.repeat(64);
 const good = (): NodeJS.ProcessEnv => ({
   NODE_ENV: 'production',
   TRUST_PROXY: '1',
-  DATABASE_URL: `postgresql://to_app:${hex('a')}@postgres:5432/tickets?connection_limit=10`,
+  DATABASE_URL: `postgresql://to_app:${hex('a')}@postgres:5432/tickets?connection_limit=15`,
   REDIS_URL: 'redis://redis:6379',
   WEB_ORIGIN: 'https://tickets.example.com',
   COOKIE_DOMAIN: 'tickets-api.example.com',
@@ -50,7 +50,7 @@ describe('productionEnvProblems', () => {
     const env = good();
     env.COOKIE_SECRET = 'cookie_dev_only'.padEnd(40, 'x');
     env.DATABASE_URL =
-      'postgresql://to_app:app_dev_only@postgres:5432/tickets?connection_limit=10';
+      'postgresql://to_app:app_dev_only@postgres:5432/tickets?connection_limit=15';
     const problems = productionEnvProblems(env);
     expect(problems).toContain('COOKIE_SECRET is a development default');
     expect(problems).toContain('DATABASE_URL is a development default');
@@ -99,6 +99,14 @@ describe('productionEnvProblems', () => {
     env.DATABASE_URL = `postgresql://to_app:${hex('a')}@postgres:5432/tickets`;
     expect(productionEnvProblems(env)).toEqual([
       'DATABASE_URL must set connection_limit',
+    ]);
+  });
+
+  it('refuses a pool bigger than the connection budget allows', () => {
+    const env = good();
+    env.DATABASE_URL = `postgresql://to_app:${hex('a')}@postgres:5432/tickets?connection_limit=16`;
+    expect(productionEnvProblems(env)).toEqual([
+      'DATABASE_URL connection_limit must be at most 15',
     ]);
   });
 });

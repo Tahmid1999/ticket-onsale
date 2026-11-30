@@ -21,6 +21,9 @@ const SECRET_MIN = 32;
 const DEV_DEFAULT = /_dev_only/;
 
 // Returns what is wrong, never the values: the list ends up in a log.
+// Prisma's pool per process; see the budget in .env.example.
+const MAX_POOL = 15;
+
 export function productionEnvProblems(env: NodeJS.ProcessEnv): string[] {
   const out: string[] = [];
   const set = (k: string) => !!env[k];
@@ -56,6 +59,13 @@ export function productionEnvProblems(env: NodeJS.ProcessEnv): string[] {
     !/[?&]connection_limit=\d+/.test(env.DATABASE_URL!)
   ) {
     out.push('DATABASE_URL must set connection_limit');
+  }
+  // 15 a process: api1, api2, worker and a seed run are 60 of Postgres's 100 connections.
+  const pool = Number(
+    env.DATABASE_URL?.match(/[?&]connection_limit=(\d+)/)?.[1],
+  );
+  if (pool > MAX_POOL) {
+    out.push(`DATABASE_URL connection_limit must be at most ${MAX_POOL}`);
   }
   if (
     set('STRIPE_WEBHOOK_SECRET') &&
