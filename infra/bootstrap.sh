@@ -30,4 +30,6 @@ PasswordAuthentication no
 KbdInteractiveAuthentication no
 CONF
 sshd -t
-systemctl reload ssh
+# try-reload-or-restart: on a fresh socket-activated Ubuntu 24.04 ssh.service isn't running
+# yet, and a plain reload would exit non-zero and stop the script under set -e.
+systemctl try-reload-or-restart ssh
