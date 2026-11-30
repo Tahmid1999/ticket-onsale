@@ -199,8 +199,13 @@ describe('queue and admission', () => {
     await db.show.update({ where: { id }, data: { endedAt: clock.now() } });
     // The show row is cached for a second of wall time.
     await new Promise((r) => setTimeout(r, 1100));
-    await expect(queue().me(id, a)).rejects.toThrow(NotFoundException);
-    await expect(queue().join(id, a)).rejects.toThrow(NotFoundException);
+    // The web tells this 404 from "you lost your place" by the code in the body.
+    for (const call of [queue().me(id, a), queue().join(id, a)]) {
+      await expect(call).rejects.toThrow(NotFoundException);
+      await expect(call).rejects.toMatchObject({
+        response: { error: 'show_ended' },
+      });
+    }
   });
 
   it('reads the show from Postgres at most once a second while fans poll', async () => {

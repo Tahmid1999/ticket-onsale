@@ -48,7 +48,7 @@ export class QueueService {
     }
     // Nothing admits from an ended show, so a waiting fan there would wait forever.
     if (show.endedAt && show.endedAt <= this.clock.now()) {
-      throw new NotFoundException('show has ended');
+      throw new NotFoundException({ error: 'show_ended' });
     }
     return show;
   }
