@@ -161,6 +161,15 @@ class Bot {
   }
 }
 
+// A BotFailed message is `<path> <status>`; the hold, intent and show ids vary per bot.
+function reason(e: unknown) {
+  if (e instanceof TimedOut) return 'timed out';
+  if (e instanceof BotFailed)
+    return e.message.replace(/\/[a-z0-9_]{12,}/g, '/:id');
+  const code = (e as { code?: string }).code;
+  return `${(e as Error)?.name ?? 'error'}${code ? ` ${code}` : ''}`;
+}
+
 // Seat rows come ordered by section, row and number; best means dearest, then nearest the
 // stage, then nearest the middle of the row.
 function pick(free: Seat[]) {
@@ -217,6 +226,8 @@ export class BotsJob {
       timed_out: 0,
       failed: 0,
     };
+    // Why bots ended, counted by reason: ids are masked so it stays a handful of lines.
+    const reasons: Record<string, number> = {};
     try {
       await Promise.all(
         Array.from({ length: count }, async () => {
@@ -225,6 +236,8 @@ export class BotsJob {
           } catch (e) {
             // One bot's error ends that bot only; the race goes on without it.
             tally[e instanceof TimedOut ? 'timed_out' : 'failed']++;
+            const why = reason(e);
+            reasons[why] = (reasons[why] ?? 0) + 1;
           } finally {
             await home();
           }
@@ -234,7 +247,9 @@ export class BotsJob {
       await pool.close();
     }
     if (tally.failed || tally.timed_out)
-      this.log.warn(`${store} bots: ${JSON.stringify(tally)}`);
+      this.log.warn(
+        `${store} bots: ${JSON.stringify(tally)} reasons: ${JSON.stringify(reasons)}`,
+      );
     return tally;
   }
 }
