@@ -128,8 +128,11 @@ export function RaceBoard() {
     [t('real'), race?.stores.real],
   ];
   // `+` on oversold reads as seats beyond the hall, the way the spec's sketch has it.
+  // Seats and tickets both show, so the naive store's tickets are not read as more seats
+  // sold: tickets = seats + oversold.
   const lines: { label: string; pick: (s: RaceStore) => number; failure?: true; plus?: true }[] = [
-    { label: t('sold'), pick: (s) => s.sold },
+    { label: t('seats'), pick: (s) => s.seats },
+    { label: t('tickets'), pick: (s) => s.sold },
     { label: t('oversold'), pick: (s) => s.oversold, failure: true, plus: true },
     { label: t('charged'), pick: (s) => s.chargedForLostSeat, failure: true },
   ];

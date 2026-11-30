@@ -124,6 +124,7 @@ export const myTickets = (showId: string) => call<Ticket[]>('GET', `/tickets/min
 export type RaceStore = {
   showId: string;
   sold: number;
+  seats: number;
   oversold: number;
   chargedForLostSeat: number;
 };

@@ -36,7 +36,10 @@ export const VIEW_KEY = 'race:view';
 const VIEW_TTL_MS = 1000;
 
 export type Counters = {
+  // Tickets issued; in the naive store a seat can carry more than one.
   sold: number;
+  // Distinct seats with a ticket, so the two stores compare seat for seat.
+  seats: number;
   oversold: number;
   chargedForLostSeat: number;
 };
@@ -216,6 +219,7 @@ export class RaceService implements OnApplicationShutdown {
          LEFT JOIN by_hold h ON h."holdId" = p."holdId") AS charged`;
     return {
       sold: Number(row.sold),
+      seats: Number(row.seats),
       oversold: Number(row.sold - row.seats),
       chargedForLostSeat: Number(row.charged),
     };

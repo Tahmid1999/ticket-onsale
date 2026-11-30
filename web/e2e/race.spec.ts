@@ -3,7 +3,7 @@ import { expect, scan, test, testRedis } from './flow';
 
 const API = 'http://localhost:4130';
 
-type Store = { sold: number; oversold: number; chargedForLostSeat: number };
+type Store = { sold: number; seats: number; oversold: number; chargedForLostSeat: number };
 type View = { state: 'idle' } | { state: 'running' | 'done'; stores: { naive: Store; real: Store } };
 
 // The tests run in order against one API: idle, then one race, then a refused second start.
@@ -35,7 +35,7 @@ test('idle: both stores and their counters, no race yet', async ({ page }) => {
   const table = page.getByRole('table', { name: /^Counters/ });
   await expect(table.getByRole('columnheader', { name: 'naive store' })).toBeVisible();
   await expect(table.getByRole('columnheader', { name: 'this store' })).toBeVisible();
-  for (const name of ['sold', 'oversold', 'charged for a lost seat']) {
+  for (const name of ['seats sold', 'tickets issued', 'oversold', 'charged for a lost seat']) {
     await expect(counter(page, name)).toHaveCount(2);
   }
   await expect(page.getByText(/times compressed for the race/i)).toBeVisible();
@@ -57,6 +57,8 @@ test('idle: both stores and their counters, no race yet', async ({ page }) => {
   await page.goto('/de');
   await expect(page.getByRole('button', { name: 'Rennen starten · 2.000 Bots' })).toBeVisible();
   await expect(page.getByRole('columnheader', { name: 'naiver Shop' })).toBeVisible();
+  await expect(page.getByRole('rowheader', { name: 'Plätze verkauft' })).toBeVisible();
+  await expect(page.getByRole('rowheader', { name: 'Tickets ausgestellt' })).toBeVisible();
 });
 
 test('a 200-bot race: this store sells no seat twice, the naive store does', async ({
@@ -144,18 +146,27 @@ test('a 200-bot race: this store sells no seat twice, the naive store does', asy
   await expect(page.getByText(/^done · started /)).toBeVisible();
   await expect(status).toHaveText(/^Race done\./);
 
-  const [naiveSold, realSold] = await counters(page, 'sold');
+  const [naiveSeats, realSeats] = await counters(page, 'seats sold');
+  const [naiveSold, realSold] = await counters(page, 'tickets issued');
   const [naiveOver, realOver] = await counters(page, 'oversold');
   const [naiveCharged, realCharged] = await counters(page, 'charged for a lost seat');
   if (view.state !== 'done') throw new Error('unreachable');
   // The page shows what the database says, not a tally of its own.
-  expect([naiveSold, naiveOver, naiveCharged]).toEqual([
+  expect([naiveSeats, naiveSold, naiveOver, naiveCharged]).toEqual([
+    view.stores.naive.seats,
     view.stores.naive.sold,
     view.stores.naive.oversold,
     view.stores.naive.chargedForLostSeat,
   ]);
-  expect([realSold, realOver, realCharged]).toEqual([view.stores.real.sold, 0, 0]);
-  expect(realSold).toBeGreaterThan(0);
+  // Tickets are seats plus the seats sold again, so the naive count is not read as more seats.
+  expect(naiveSold).toBe(naiveSeats + naiveOver);
+  expect([realSeats, realSold, realOver, realCharged]).toEqual([
+    view.stores.real.seats,
+    view.stores.real.seats,
+    0,
+    0,
+  ]);
+  expect(realSeats).toBeGreaterThan(0);
   expect(naiveOver + naiveCharged).toBeGreaterThan(0);
 
   // Above zero is a failure, so it carries the failure red; zero stays plain.

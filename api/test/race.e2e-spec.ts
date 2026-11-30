@@ -146,6 +146,7 @@ describe('the two race stores, forced interleavings', () => {
       expect(await w.db.ticket.count()).toBe(0);
       expect(await counters(show.id)).toEqual({
         sold: 2,
+        seats: 1,
         oversold: 1,
         chargedForLostSeat: 0,
       });
@@ -173,6 +174,7 @@ describe('the two race stores, forced interleavings', () => {
       expect(await w.db.ticket.count({ where: { seatId: seat } })).toBe(1);
       expect(await counters(show.id)).toEqual({
         sold: 1,
+        seats: 1,
         oversold: 0,
         chargedForLostSeat: 0,
       });
@@ -203,6 +205,7 @@ describe('the two race stores, forced interleavings', () => {
       expect(await w.db.naiveTicket.count({ where: { seatId: seat } })).toBe(1);
       expect(await counters(show.id)).toEqual({
         sold: 1,
+        seats: 1,
         oversold: 0,
         chargedForLostSeat: 0,
       });
@@ -240,6 +243,7 @@ describe('the two race stores, forced interleavings', () => {
       expect(tickets.map((t) => t.fanId)).toEqual([b.id]);
       expect(await counters(show.id)).toEqual({
         sold: 1,
+        seats: 1,
         oversold: 0,
         chargedForLostSeat: 1,
       });
@@ -284,6 +288,7 @@ describe('the two race stores, forced interleavings', () => {
       });
       expect(await counters(show.id)).toEqual({
         sold: 1,
+        seats: 1,
         oversold: 0,
         chargedForLostSeat: 0,
       });
@@ -424,6 +429,7 @@ describe('the race, end to end', () => {
   type Counters = {
     showId: string;
     sold: number;
+    seats: number;
     oversold: number;
     chargedForLostSeat: number;
   };
@@ -513,6 +519,10 @@ describe('the race, end to end', () => {
     expect(real.sold).toBeGreaterThan(0);
     expect(real.sold).toBeLessThanOrEqual(500);
     expect(real.oversold).toBe(0);
+    expect(real.seats).toBe(real.sold);
+    // Tickets are seats sold plus seats sold again: the board shows both so the naive
+    // store's count is not read as more seats.
+    expect(naive.seats).toBe(naive.sold - naive.oversold);
     expect(real.chargedForLostSeat).toBe(0);
     expect(naive.oversold + naive.chargedForLostSeat).toBeGreaterThan(0);
 
