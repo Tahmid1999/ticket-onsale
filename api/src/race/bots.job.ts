@@ -203,7 +203,8 @@ export class BotsJob {
     home: () => Promise<unknown>,
   ) {
     const pool = new Pool(
-      process.env.PUBLIC_API_URL || 'http://localhost:4130',
+      // 127.0.0.1, not localhost: Node 22 on Windows can try ::1 first while Nest listens on IPv4.
+      process.env.PUBLIC_API_URL || 'http://127.0.0.1:4130',
       {
         connections: CONNECTIONS,
       },
