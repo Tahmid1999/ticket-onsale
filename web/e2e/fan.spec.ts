@@ -154,6 +154,29 @@ test('a second tab that runs into the paying hold can still pay for it', async (
   await ctx.close();
 });
 
+test('a second tab whose resume fails tells the fan instead of throwing', async ({ browser }) => {
+  const ctx = await browser.newContext();
+  const a = await ctx.newPage();
+  await a.goto(showPath('en'));
+  await a.getByRole('gridcell', { name: 'R, row H, seat 1, €29.00, free' }).click();
+  const b = await ctx.newPage();
+  await b.goto(showPath('en'));
+  await expect(b.getByRole('gridcell', { name: 'R, row H, seat 3, €29.00, free' })).toBeVisible();
+
+  await a.getByRole('button', { name: 'Hold 1 seat · €29.00' }).click();
+  await a.getByRole('button', { name: 'Pay €29.00 incl. VAT' }).click();
+  await expect(a.getByText(/^paying · /)).toBeVisible();
+
+  const unhandled: string[] = [];
+  b.on('pageerror', (e) => unhandled.push(e.message));
+  await b.route('**/holds/*/pay', (r) => r.abort());
+  await b.getByRole('gridcell', { name: 'R, row H, seat 3, €29.00, free' }).click();
+  await b.getByRole('button', { name: 'Hold 1 seat · €29.00' }).click();
+  await expect(b.getByRole('status').filter({ hasText: /didn't answer/ })).toBeVisible();
+  expect(unhandled).toEqual([]);
+  await ctx.close();
+});
+
 test('a reload after the payment went through waits for the ticket, with no second payment', async ({
   page,
 }) => {

@@ -249,7 +249,7 @@ export function ShowFlow({ showId }: { showId: string }) {
         return say(t('errors.taken', { count: lost.length, seats: names.list(lost) }), true);
       }
       if (code === 'active_hold') {
-        if (await resume(await myHold(showId))) return;
+        if (await resumeMine()) return;
         return say(t('errors.active_hold'), true);
       }
       say(t(code === 'too_many' ? 'errors.too_many' : 'errors.network'), true);
@@ -286,7 +286,7 @@ export function ShowFlow({ showId }: { showId: string }) {
       clearHold();
       say(t('hold.released'));
     } catch (e) {
-      if (e instanceof ApiError && e.status === 409) await resume(await myHold(showId));
+      if (e instanceof ApiError && e.status === 409) await resumeMine();
       else say(t('errors.network'), true);
     } finally {
       setBusy(false);
@@ -313,6 +313,18 @@ export function ShowFlow({ showId }: { showId: string }) {
     }
     setPayment(p);
     return false;
+  };
+
+  // Called from catch blocks, where a throw would be an unhandled rejection and the fan
+  // would see nothing. True when there is nothing more to say: it went to the tickets, or
+  // the failure has been said.
+  const resumeMine = async () => {
+    try {
+      return await resume(await myHold(showId));
+    } catch {
+      say(t('errors.network'), true);
+      return true;
+    }
   };
 
   const stubPay = async () => {
