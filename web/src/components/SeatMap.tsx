@@ -37,6 +37,12 @@ const LEGEND: SeatLook[] = ['free', 'picked', 'held', 'yours', 'paying', 'sold']
 // Nothing on a read-only map is the viewer's, so picked and yours never show.
 const WATCH_LEGEND: SeatLook[] = ['free', 'held', 'paying', 'sold'];
 const VIEW_KEY = 'hall:view';
+const PULSE_MS = 1200;
+const RECENT_MS = 60_000;
+// A seat someone else took: it was open to this fan and now it is not, without this fan
+// doing it (this fan's own hold shows as yours, never as held).
+const OPEN: SeatLook[] = ['free', 'picked'];
+const TAKEN: SeatLook[] = ['held', 'paying', 'sold'];
 
 function storedView(): View {
   try {
@@ -71,6 +77,38 @@ export function SeatMap({
   const box = useRef<HTMLDivElement>(null);
   // A tapped seat keeps its card until the next tap; a hovered one only while hovered.
   const pointer = useRef('mouse');
+  const lastLook = useRef(new Map<string, SeatLook>());
+  const [pulsing, setPulsing] = useState<ReadonlySet<string>>(new Set());
+  const [taken, setTaken] = useState<number[]>([]);
+  const [now, setNow] = useState(0);
+
+  // Compared on every render: picks change the looks without new seat data.
+  useEffect(() => {
+    const fresh: string[] = [];
+    for (const s of seats) {
+      const look = lookOf(s);
+      const was = lastLook.current.get(s.id);
+      if (was && OPEN.includes(was) && TAKEN.includes(look)) fresh.push(s.id);
+      lastLook.current.set(s.id, look);
+    }
+    if (!fresh.length) return;
+    const at = Date.now();
+    setPulsing((p) => new Set([...p, ...fresh]));
+    setTaken((t) => [...t.filter((x) => x > at - RECENT_MS), ...fresh.map(() => at)]);
+    setNow(at);
+    setTimeout(
+      () => setPulsing((p) => new Set([...p].filter((id) => !fresh.includes(id)))),
+      PULSE_MS,
+    );
+  });
+
+  // The count is for the last minute, so it has to run down on its own.
+  useEffect(() => {
+    if (!taken.length) return;
+    const id = setInterval(() => setNow(Date.now()), 5000);
+    return () => clearInterval(id);
+  }, [taken.length]);
+  const recent = taken.filter((x) => x > now - RECENT_MS).length;
 
   useEffect(() => {
     if (focusHeading) heading.current?.focus();
@@ -208,6 +246,7 @@ export function SeatMap({
                         aria-selected={onToggle && open ? look === 'picked' : undefined}
                         aria-disabled={onToggle && !open ? true : undefined}
                         data-tier={tierOf(seat.priceCents)}
+                        data-pulse={pulsing.has(seat.id) ? '' : undefined}
                         className={`${styles.seat} ${styles[look]}`}
                         style={{ left: p.x, top: p.y, transform: `rotateZ(${p.angle.toFixed(2)}deg)` }}
                         onPointerDown={(e) => (pointer.current = e.pointerType)}
@@ -259,6 +298,11 @@ export function SeatMap({
             </li>
           ))}
         </ul>
+        {recent > 0 && (
+          <p className={styles.taken} data-testid="taken-recently" aria-live="polite">
+            {t('takenRecently', { count: recent })}
+          </p>
+        )}
         {size === 'full' && (
           <div className={styles.views} role="group" aria-label={t('view')}>
             {(['3d', 'flat'] as const).map((v) => (

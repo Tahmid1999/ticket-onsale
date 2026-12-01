@@ -84,6 +84,7 @@
     },
     "legend": "Key",
     "view": "Hall view",
+    "takenRecently": "{count, plural, one {# seat} other {# seats}} taken in the last minute",
     "view3d": "3D hall",
     "viewFlat": "Flat",
     "prices": "Prices incl. VAT"

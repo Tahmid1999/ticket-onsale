@@ -84,6 +84,7 @@
     },
     "legend": "Legende",
     "view": "Saalansicht",
+    "takenRecently": "{count, plural, one {# Platz} other {# Plätze}} in der letzten Minute vergeben",
     "view3d": "3D-Saal",
     "viewFlat": "Flach",
     "prices": "Preise inkl. MwSt."

@@ -329,3 +329,34 @@ test('a seat card shows where the seat is and its view of the stage', async ({ p
   await page.keyboard.press('ArrowRight');
   await expect(card).toContainText('C · Row E · Seat 5');
 });
+
+test('a seat another fan takes pulses, and its open card says so', async ({ browser }) => {
+  const [a, b] = await Promise.all([browser.newPage(), browser.newPage()]);
+  await Promise.all([a.goto(showPath('en')), b.goto(showPath('en'))]);
+  const seat = (p: typeof a, state: string) =>
+    p.getByRole('gridcell', { name: `R, row D, seat 9, €42.00, ${state}` });
+
+  await seat(a, 'free').focus();
+  const card = a.getByTestId('seat-card');
+  await expect(card).toContainText('R · Row D · Seat 9');
+  await expect(a.getByTestId('taken-recently')).toBeHidden();
+
+  await seat(b, 'free').click();
+  await b.getByRole('button', { name: 'Hold 1 seat · €42.00' }).click();
+
+  const held = seat(a, 'held by someone');
+  await expect(held).toBeVisible();
+  await expect(held).toHaveAttribute('data-pulse', '');
+  await expect(card).toContainText('held by someone');
+  await expect(a.getByTestId('taken-recently')).toHaveText('1 seat taken in the last minute');
+  // Disabled to assistive tech, so Playwright would wait for it; a fan can still click.
+  await held.click({ force: true });
+  await expect(held).toBeVisible();
+
+  // The fan's own pick is not someone else taking a seat.
+  const mine = a.getByRole('gridcell', { name: 'R, row D, seat 11, €42.00, free' });
+  await mine.click();
+  const picked = a.getByRole('gridcell', { name: 'R, row D, seat 11, €42.00, picked' });
+  await expect(picked).toBeVisible();
+  await expect(picked).not.toHaveAttribute('data-pulse');
+});
