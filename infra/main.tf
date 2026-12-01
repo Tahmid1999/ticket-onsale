@@ -2,10 +2,6 @@ terraform {
   required_version = ">= 1.9"
 
   required_providers {
-    hostinger = {
-      source  = "hostinger/hostinger"
-      version = "0.1.23"
-    }
     cloudflare = {
       source  = "cloudflare/cloudflare"
       version = "5.29.0"
@@ -13,23 +9,11 @@ terraform {
   }
 }
 
-# Tokens come from the environment only: HOSTINGER_API_TOKEN and CLOUDFLARE_API_TOKEN.
-provider "hostinger" {}
+# The token comes from the environment only: CLOUDFLARE_API_TOKEN.
 provider "cloudflare" {}
 
-# The Hostinger provider has no way to read an existing VPS, and its hostinger_vps
-# resource orders and bills a new one (destroy cancels the subscription). So the VPS
-# is ordered by hand and only its address comes in here, as a variable. What is
-# managed on the Hostinger side costs nothing: a script and a key stored in the account.
-resource "hostinger_vps_post_install_script" "bootstrap" {
-  name    = "ticket-onsale bootstrap"
-  content = file("${path.module}/bootstrap.sh")
-}
-
-resource "hostinger_vps_ssh_key" "deploy" {
-  name = "ticket-onsale deploy"
-  key  = var.deploy_public_key
-}
+# The API runs on a box that already serves other things and is not managed here; only
+# its address comes in, as a variable. Nothing in this folder can order or pay for anything.
 
 data "cloudflare_zone" "main" {
   filter = {
@@ -38,7 +22,7 @@ data "cloudflare_zone" "main" {
 }
 
 # Only these two records are managed. Everything else in the zone is left alone and
-# never imported. Both are DNS-only: Caddy gets its own certificate for the API host,
+# never imported. Both are DNS-only: the box's nginx holds the API host's certificate,
 # and Vercel serves the web host.
 resource "cloudflare_dns_record" "api" {
   zone_id = data.cloudflare_zone.main.zone_id
@@ -47,7 +31,7 @@ resource "cloudflare_dns_record" "api" {
   content = var.vps_ip
   ttl     = 300
   proxied = false
-  comment = "ticket-onsale API (Caddy on the VPS)"
+  comment = "ticket-onsale API (nginx, then Caddy, on the box)"
 }
 
 resource "cloudflare_dns_record" "web" {

@@ -130,7 +130,7 @@ jobs:
       - run: terraform init -backend=false -input=false
       - run: terraform validate
 
-  # A job-level `if` cannot read secrets, so a tiny job reports whether both exist.
+  # A job-level `if` cannot read secrets, so a tiny job reports whether the token exists.
   tokens:
     runs-on: ubuntu-24.04
     outputs:
@@ -138,27 +138,24 @@ jobs:
     steps:
       - id: check
         env:
-          HOSTINGER: ${{ secrets.HOSTINGER_API_TOKEN }}
           CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
-          if [ -n "$HOSTINGER" ] && [ -n "$CLOUDFLARE" ]; then
+          if [ -n "$CLOUDFLARE" ]; then
             echo "present=true" >> "$GITHUB_OUTPUT"
           else
             echo "present=false" >> "$GITHUB_OUTPUT"
           fi
 
   # State is local, so this has none: the plan shows every resource as new. It proves the
-  # tokens work and the zone lookup finds tahmidalavi.com; the real diff is read on his PC.
+  # token works and the zone lookup finds tahmidalavi.com; the real diff is read on his PC.
   plan:
     needs: [terraform, tokens]
     if: needs.tokens.outputs.present == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
-      HOSTINGER_API_TOKEN: ${{ secrets.HOSTINGER_API_TOKEN }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       TF_VAR_vps_ip: ${{ vars.VPS_IP }}
-      TF_VAR_deploy_public_key: ${{ vars.DEPLOY_PUBLIC_KEY }}
     defaults:
       run:
         working-directory: infra

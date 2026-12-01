@@ -1,2 +1,1 @@
-vps_ip            = "203.0.113.10"
-deploy_public_key = "ssh-ed25519 AAAA... ticket-onsale-deploy"
+vps_ip = "203.0.113.10"
