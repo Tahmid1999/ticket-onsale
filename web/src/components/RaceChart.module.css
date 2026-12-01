@@ -25,6 +25,14 @@
   font-size: 11px;
 }
 
+/* The chart scales with the column; on a phone the labels would shrink to nothing. */
+@media (max-width: 600px) {
+  .label,
+  .tick {
+    font-size: 20px;
+  }
+}
+
 .naive,
 .real,
 .naiveTickets {

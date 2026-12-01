@@ -410,6 +410,19 @@
   font-size: 16px;
 }
 
+/* Two halls of 500 seats change many times a second during a race. With backrests standing
+   in 3D every seat was its own compositing layer, and a throttled laptop fell to 9 frames
+   a second. Here the floor still leans back, but the seats are drawn on it, one layer. */
+.small .grid,
+.small .seat {
+  transform-style: flat;
+}
+
+.small .seat::before {
+  height: 5px;
+  transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .floor {
     transition: none;

@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import {
+  memo,
   useEffect,
   useId,
   useLayoutEffect,
@@ -9,6 +10,8 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type PointerEvent,
+  type SyntheticEvent,
 } from 'react';
 import { FLOOR, hallFit, PERSPECTIVE, seatPosition, TILT_DEG, tierOf } from '@/hall';
 import { useSeatNames } from '@/seat-names';
@@ -93,7 +96,7 @@ export function SeatMap({
   const [taken, setTaken] = useState<number[]>([]);
   const [now, setNow] = useState(0);
 
-  // Compared on every render: picks change the looks without new seat data.
+  // lookOf changes with the picks as well as with the seats, so both are the trigger.
   useEffect(() => {
     const fresh: string[] = [];
     for (const s of seats) {
@@ -102,7 +105,9 @@ export function SeatMap({
       if (was && OPEN.includes(was) && TAKEN.includes(look)) fresh.push(s.id);
       lastLook.current.set(s.id, look);
     }
-    if (!fresh.length) return;
+    // Not on the race halls: hundreds of seats change there in a second, and a ring on each
+    // was paint the page could not afford.
+    if (!fresh.length || size === 'small') return;
     const at = Date.now();
     setPulsing((p) => new Set([...p, ...fresh]));
     setTaken((t) => [...t.filter((x) => x > at - RECENT_MS), ...fresh.map(() => at)]);
@@ -111,7 +116,7 @@ export function SeatMap({
       () => setPulsing((p) => new Set([...p].filter((id) => !fresh.includes(id)))),
       PULSE_MS,
     );
-  });
+  }, [seats, lookOf, size]);
 
   // The count is for the last minute, so it has to run down on its own.
   useEffect(() => {
@@ -175,6 +180,47 @@ export function SeatMap({
     run();
   };
 
+  // Every cell gets the same function, so a cell whose seat did not change is not rendered
+  // again; it reaches the latest state through the ref.
+  const latest = useRef<(kind: CellEvent, r: number, c: number, e: SyntheticEvent<HTMLDivElement>) => void>(
+    () => {},
+  );
+  latest.current = (kind, r, c, e) => {
+    const seat = rows[r]?.[c];
+    if (!seat) return;
+    const el = e.currentTarget;
+    if (kind === 'down') pointer.current = (e as unknown as PointerEvent<HTMLDivElement>).pointerType;
+    if (kind === 'click') {
+      setAt({ r, c });
+      onToggle?.(seat);
+      if (pointer.current === 'touch') onSeatFocus?.(seat, el);
+    }
+    if (kind === 'focus') {
+      setAt({ r, c });
+      // A touch focuses on the way down; the click that follows does the rest, and
+      // anything that opens now would sit under the finger.
+      if (pointer.current !== 'touch') onSeatFocus?.(seat, el);
+    }
+    if (kind === 'key') {
+      pointer.current = 'keyboard';
+      onKey(e as unknown as KeyboardEvent, r, c, seat);
+    }
+    if (kind === 'enter') {
+      setHover(seat);
+      if (pointer.current !== 'touch') onSeatFocus?.(seat, el);
+    }
+  };
+  const on = useMemo<CellHandlers>(
+    () => ({
+      event: (kind, r, c, e) => latest.current(kind, r, c, e),
+      ref: (r, c, el) => {
+        if (el) cells.current.set(`${r}:${c}`, el);
+        else cells.current.delete(`${r}:${c}`);
+      },
+    }),
+    [],
+  );
+
   const focusedSeat = rows[at.r]?.[at.c];
   const shown = hover ?? focusedSeat;
   const zoomed = zoom !== 'hall';
@@ -232,7 +278,7 @@ export function SeatMap({
                 key={s.id}
                 aria-hidden="true"
                 className={styles.section}
-                style={{ left: first.x, width: last.x - first.x + 15, top: first.y - 26 }}
+                style={{ left: first.x, width: last.x - first.x + 15, top: Math.min(first.y, last.y) - 24 }}
               >
                 {t('section', { section: s.id, door: s.door })}
               </span>
@@ -265,46 +311,20 @@ export function SeatMap({
                   </span>
                   {row.map((seat, c) => {
                     const look = lookOf(seat);
-                    const open = look === 'free' || look === 'picked';
-                    const p = seatPosition(seat);
-                    const times = timesOf?.(seat) ?? 1;
                     return (
-                      <div
+                      <Cell
                         key={seat.id}
-                        ref={(el) => {
-                          if (el) cells.current.set(`${r}:${c}`, el);
-                          else cells.current.delete(`${r}:${c}`);
-                        }}
-                        role="gridcell"
-                        tabIndex={r === at.r && c === at.c ? 0 : -1}
-                        aria-label={names.full(seat, look, states, times)}
-                        aria-selected={onToggle && open ? look === 'picked' : undefined}
-                        aria-disabled={onToggle && !open ? true : undefined}
-                        data-tier={tierOf(seat.priceCents)}
-                        data-pulse={pulsing.has(seat.id) ? '' : undefined}
-                        data-times={times > 1 ? times : undefined}
-                        className={`${styles.seat} ${styles[look]} ${times > 1 ? styles.doubled : ''}`}
-                        style={{ left: p.x, top: p.y, transform: `rotateZ(${p.angle.toFixed(2)}deg)` }}
-                        onPointerDown={(e) => (pointer.current = e.pointerType)}
-                        onClick={(e) => {
-                          setAt({ r, c });
-                          onToggle?.(seat);
-                          if (pointer.current === 'touch') onSeatFocus?.(seat, e.currentTarget);
-                        }}
-                        onFocus={(e) => {
-                          setAt({ r, c });
-                          // A touch focuses on the way down; the click that follows does the
-                          // rest, and anything that opens now would sit under the finger.
-                          if (pointer.current !== 'touch') onSeatFocus?.(seat, e.currentTarget);
-                        }}
-                        onKeyDown={(e) => {
-                          pointer.current = 'keyboard';
-                          onKey(e, r, c, seat);
-                        }}
-                        onMouseEnter={(e) => {
-                          setHover(seat);
-                          if (pointer.current !== 'touch') onSeatFocus?.(seat, e.currentTarget);
-                        }}
+                        seat={seat}
+                        priceCents={seat.priceCents}
+                        look={look}
+                        states={states}
+                        times={timesOf?.(seat) ?? 1}
+                        tab={r === at.r && c === at.c}
+                        pickable={!!onToggle}
+                        pulse={pulsing.has(seat.id)}
+                        r={r}
+                        c={c}
+                        on={on}
                       />
                     );
                   })}
@@ -354,3 +374,66 @@ export function SeatMap({
     </div>
   );
 }
+
+type CellEvent = 'down' | 'click' | 'focus' | 'key' | 'enter';
+type CellHandlers = {
+  event: (kind: CellEvent, r: number, c: number, e: SyntheticEvent<HTMLDivElement>) => void;
+  ref: (r: number, c: number, el: HTMLDivElement | null) => void;
+};
+type CellProps = {
+  seat: SeatView;
+  // The seat object is rebuilt on every live update; these are what decide whether the
+  // cell looks or reads any different, so memo compares them and not the object.
+  priceCents: number;
+  look: SeatLook;
+  states: 'state' | 'watch';
+  times: number;
+  tab: boolean;
+  pickable: boolean;
+  pulse: boolean;
+  r: number;
+  c: number;
+  on: CellHandlers;
+};
+
+// One seat. A live update changes a handful of seats out of 1,000 on the race page, and
+// rendering all of them again (each with its spoken name) cost frames on a slow phone.
+const Cell = memo(
+  function Cell({ seat, look, states, times, tab, pickable, pulse, r, c, on }: CellProps) {
+    const names = useSeatNames();
+    const p = seatPosition(seat);
+    const open = look === 'free' || look === 'picked';
+    return (
+      <div
+        ref={(el) => on.ref(r, c, el)}
+        role="gridcell"
+        tabIndex={tab ? 0 : -1}
+        aria-label={names.full(seat, look, states, times)}
+        aria-selected={pickable && open ? look === 'picked' : undefined}
+        aria-disabled={pickable && !open ? true : undefined}
+        data-tier={tierOf(seat.priceCents)}
+        data-pulse={pulse ? '' : undefined}
+        data-times={times > 1 ? times : undefined}
+        className={`${styles.seat} ${styles[look]} ${times > 1 ? styles.doubled : ''}`}
+        style={{ left: p.x, top: p.y, transform: `rotateZ(${p.angle.toFixed(2)}deg)` }}
+        onPointerDown={(e) => on.event('down', r, c, e)}
+        onClick={(e) => on.event('click', r, c, e)}
+        onFocus={(e) => on.event('focus', r, c, e)}
+        onKeyDown={(e) => on.event('key', r, c, e)}
+        onMouseEnter={(e) => on.event('enter', r, c, e)}
+      />
+    );
+  },
+  (a, b) =>
+    a.seat.id === b.seat.id &&
+    a.priceCents === b.priceCents &&
+    a.look === b.look &&
+    a.states === b.states &&
+    a.times === b.times &&
+    a.tab === b.tab &&
+    a.pickable === b.pickable &&
+    a.pulse === b.pulse &&
+    a.r === b.r &&
+    a.c === b.c &&
+    a.on === b.on,
+);
