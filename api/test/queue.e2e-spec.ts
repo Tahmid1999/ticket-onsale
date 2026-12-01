@@ -140,6 +140,45 @@ describe('queue and admission', () => {
     expect(await redis.zcard(`admitted:${id}`)).toBe(5);
   });
 
+  it('never answers "not in the queue" to a fan the tick is admitting', async () => {
+    const id = await show(1);
+    const [a] = await fans(1);
+    clock.set(ON_SALE);
+    await queue().join(id, a);
+
+    // Ask for the fan's place after every Redis call the tick makes, the way a poll that
+    // lands mid-tick would.
+    const job = worker.get<AdmitJob, { redis: Redis }>(AdmitJob);
+    const real = job.redis;
+    const seen: string[] = [];
+    job.redis = new Proxy(real, {
+      get(target, key, receiver) {
+        const v = Reflect.get(target, key, receiver) as unknown;
+        if (typeof v !== 'function') return v;
+        return async (...args: unknown[]) => {
+          const out = await (v as (...a: unknown[]) => unknown).apply(
+            target,
+            args,
+          );
+          try {
+            seen.push((await queue().me(id, a)).state);
+          } catch (e) {
+            seen.push(e instanceof NotFoundException ? 'gone' : 'error');
+          }
+          return out;
+        };
+      },
+    });
+    try {
+      await tick();
+    } finally {
+      job.redis = real;
+    }
+
+    expect(seen).not.toContain('gone');
+    expect(seen.at(-1)).toBe('admitted');
+  });
+
   it('drops a member with no heartbeat for 2 minutes', async () => {
     const id = await show();
     const [a, b] = await fans(2);

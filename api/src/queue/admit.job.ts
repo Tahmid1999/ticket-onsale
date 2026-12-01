@@ -43,18 +43,20 @@ export class AdmitJob {
         await this.redis.zrem(qKey(show.id), ...stale);
         await this.redis.zrem(qhbKey(show.id), ...stale);
       }
-      const popped = await this.redis.zpopmin(
+      // The admission is written before the queue entry goes, so a poll that lands between
+      // the two calls finds the fan admitted, never in neither set.
+      const admitted = await this.redis.zrange(
         qKey(show.id),
-        show.admitPerSecond,
+        0,
+        show.admitPerSecond - 1,
       );
-      // zpopmin returns member, score pairs.
-      const admitted = popped.filter((_, i) => i % 2 === 0);
       if (admitted.length) {
-        await this.redis.zrem(qhbKey(show.id), ...admitted);
         await this.redis.zadd(
           admittedKey(show.id),
           ...admitted.flatMap((id) => [now.getTime(), id]),
         );
+        await this.redis.zrem(qKey(show.id), ...admitted);
+        await this.redis.zrem(qhbKey(show.id), ...admitted);
       }
       if (stale.length || admitted.length) {
         await this.redis.publish(
