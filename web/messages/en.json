@@ -1,6 +1,8 @@
 {
   "site": {
     "name": "Ticket on-sale",
+    "tagline": "2,000 bots, 500 seats, two stores",
+    "description": "2,000 bots, 500 seats, two stores: a ticket on-sale where one store sells seats twice and the other never does.",
     "language": "Language",
     "privacy": "Privacy",
     "testMode": "Stripe test mode only. No real card is ever charged."

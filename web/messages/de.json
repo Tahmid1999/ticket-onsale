@@ -1,6 +1,8 @@
 {
   "site": {
     "name": "Ticket on-sale",
+    "tagline": "2.000 Bots, 500 Plätze, zwei Shops",
+    "description": "2.000 Bots, 500 Plätze, zwei Shops: ein Ticketverkauf, bei dem ein Shop Plätze doppelt verkauft und der andere nie.",
     "language": "Sprache",
     "privacy": "Datenschutz",
     "testMode": "Nur Stripe-Testmodus. Keine echte Karte wird je belastet."

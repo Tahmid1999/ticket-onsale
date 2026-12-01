@@ -14,7 +14,14 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'site' });
-  return { title: t('name') };
+  return {
+    title: t('name'),
+    description: t('description'),
+    // Absolute image URLs for link previews; the preview image itself sits next to this file.
+    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://tickets.tahmidalavi.com'),
+    openGraph: { title: t('name'), description: t('description'), type: 'website' },
+    twitter: { card: 'summary_large_image' },
+  };
 }
 
 export default async function LocaleLayout({ children, params }: Props) {
