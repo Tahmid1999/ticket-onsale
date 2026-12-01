@@ -198,6 +198,9 @@ export function ShowFlow({ showId }: { showId: string }) {
   const pickedSet = new Set(picked);
   const lookOf = (s: SeatView): SeatLook => {
     if (mine.has(s.id) && s.status !== 'sold') return hold!.status === 'paying' ? 'paying' : 'yours';
+    // Being held right now by this fan: the socket can report the seat held before the hold's
+    // own answer arrives, and it must not read as someone else's for that moment.
+    if (busy && pickedSet.has(s.id) && s.status === 'held') return 'picked';
     if (s.status === 'free') return pickedSet.has(s.id) ? 'picked' : 'free';
     return s.status === 'sold' ? 'sold' : 'held';
   };
@@ -442,10 +445,11 @@ export function ShowFlow({ showId }: { showId: string }) {
                 lookOf={lookOf}
                 onToggle={toggle}
                 focusHeading={arrived === 'seats' && !hold}
-                onSeatFocus={(s, el) => {
+                onSeatFocus={(s, el, how) => {
                   setLooking(s && el ? { id: s.id, at: el.getBoundingClientRect() } : null);
-                  // On a phone a tapped seat's card is in the sheet, so the sheet comes up.
-                  if (phone && s) setSheetOpen(true);
+                  // A tapped seat's card is in the sheet, so the sheet comes up. Not for a mouse
+                  // or the arrow keys in a narrow window: it would cover the seat being looked at.
+                  if (phone && s && how === 'touch') setSheetOpen(true);
                 }}
               />
               <p className={styles.prices}>

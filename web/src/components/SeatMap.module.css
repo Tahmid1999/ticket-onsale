@@ -282,6 +282,9 @@
 .doubled::after {
   content: 'x' attr(data-times);
   position: absolute;
+  /* A sold seat's ::after fills the seat (inset 0, grid) for its mark; the tag sits above. */
+  inset: auto;
+  display: block;
   top: -15px;
   left: 50%;
   transform: translateX(-50%);

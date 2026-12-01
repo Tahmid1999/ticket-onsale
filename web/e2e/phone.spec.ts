@@ -56,3 +56,31 @@ test('a phone zooms into a block, picks by tap and holds from the sheet', async 
   await page.getByRole('button', { name: 'Whole hall' }).tap();
   expect(await pageWidth(page)).toBeLessThanOrEqual(375);
 });
+
+test('a zoomed hall comes back whole when the phone turns wider than a phone', async ({ page }) => {
+  await page.goto(showPath('en'));
+  await page.getByRole('button', { name: 'C', exact: true }).tap();
+  const frame = page.getByTestId('hall-frame');
+  expect(await frame.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  // Landscape: the zoom buttons are gone at this width, so the hall must not stay zoomed.
+  await page.setViewportSize({ width: 1024, height: 768 });
+  // Out of zoom: the frame no longer scrolls sideways (the whole hall is clipped to fit).
+  await expect(frame).not.toHaveClass(/zoomed/);
+  await expect.poll(() => frame.evaluate((el) => getComputedStyle(el).overflowX)).toBe('hidden');
+  await expect(page.getByRole('button', { name: '3D hall' })).toBeVisible();
+});
+
+test.describe('a narrow window with a mouse and a keyboard', () => {
+  test.use({ hasTouch: false, isMobile: false });
+
+  test('hovering or arrowing through seats does not open the sheet', async ({ page }) => {
+    await page.goto(showPath('en'));
+    const summary = page.getByTestId('sheet').getByRole('button').first();
+    await expect(summary).toHaveAttribute('aria-expanded', 'false');
+    await page.getByRole('gridcell', { name: /^C, row C, seat 5, / }).hover();
+    await expect(summary).toHaveAttribute('aria-expanded', 'false');
+    await page.getByRole('gridcell', { name: /^C, row C, seat 5, / }).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(summary).toHaveAttribute('aria-expanded', 'false');
+  });
+});

@@ -193,6 +193,18 @@ test('a 200-bot race: this store sells no seat twice, the naive store does', asy
     for (const [id, n] of doubled.slice(0, 5)) {
       await expect(hall.getByRole('gridcell', { name: nameOf(id, n) })).toHaveCount(1);
     }
+    // The x2 tag is a small readable label above the seat, not squeezed into the seat's box.
+    if (doubled.length) {
+      const tag = await hall
+        .getByRole('gridcell', { name: nameOf(doubled[0][0], doubled[0][1]) })
+        .evaluate((el) => {
+          const s = getComputedStyle(el, '::after');
+          return { content: s.content, width: parseFloat(s.width), height: parseFloat(s.height) };
+        });
+      expect(tag.content).toBe(`"x${doubled[0][1]}"`);
+      expect(tag.width).toBeGreaterThanOrEqual(14);
+      expect(tag.height).toBeLessThanOrEqual(16);
+    }
     await expect(p.getByRole('region', { name: 'this store' }).getByRole('gridcell', { name: /times$/ })).toHaveCount(0);
     const chart = p.getByRole('img', { name: 'Seats sold over the race' });
     await expect(chart).toBeVisible();

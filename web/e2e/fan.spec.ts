@@ -405,3 +405,25 @@ test('the queue shows the place in big figures and a progress bar', async ({ pag
   expect(now).toBeGreaterThanOrEqual(0);
   expect(now).toBeLessThanOrEqual(100);
 });
+
+test("the fan's own hold never pulses as someone else's, even when the socket is first", async ({
+  page,
+}) => {
+  await page.goto(showPath('en'));
+  // The hold lands on the server at once; its answer reaches the page 1.5 s later, so the
+  // socket's news of the seat arrives first.
+  await page.route('**/shows/*/holds', async (route) => {
+    const res = await route.fetch();
+    await new Promise((r) => setTimeout(r, 1500));
+    await route.fulfill({ response: res });
+  });
+  await page.getByRole('gridcell', { name: 'L, row J, seat 3, €29.00, free' }).click();
+  await page.getByRole('button', { name: 'Hold 1 seat · €29.00' }).click();
+  const cell = page.getByRole('gridcell', { name: /^L, row J, seat 3, / });
+  await page.waitForTimeout(1200);
+  await expect(cell).not.toHaveAccessibleName(/held by someone$/);
+  await expect(cell).not.toHaveAttribute('data-pulse');
+  await expect(page.getByTestId('taken-recently')).toBeHidden();
+  await expect(page.getByRole('gridcell', { name: 'L, row J, seat 3, €29.00, yours' })).toBeVisible();
+  await expect(page.getByTestId('taken-recently')).toBeHidden();
+});

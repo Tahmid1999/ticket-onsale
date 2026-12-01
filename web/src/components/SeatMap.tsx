@@ -14,6 +14,7 @@ import {
   type SyntheticEvent,
 } from 'react';
 import { FLOOR, hallFit, PERSPECTIVE, seatPosition, TILT_DEG, tierOf } from '@/hall';
+import { PHONE, useMedia } from '@/media';
 import { useSeatNames } from '@/seat-names';
 import { gridRows, SECTIONS, type SeatLook, type SeatView } from '@/seats';
 import styles from './SeatMap.module.css';
@@ -31,7 +32,7 @@ type Props = {
   size?: 'full' | 'small';
   // The seat the fan is looking at (hover, keyboard focus or a tap), with its element so a
   // card can be placed next to it; null when they look away.
-  onSeatFocus?: (seat: SeatView | null, el: HTMLElement | null) => void;
+  onSeatFocus?: (seat: SeatView | null, el: HTMLElement | null, how?: 'touch' | 'mouse' | 'keyboard') => void;
   // Tickets on a seat, for the race's naive store, which can sell one seat twice.
   timesOf?: (seat: SeatView) => number | undefined;
 };
@@ -83,6 +84,12 @@ export function SeatMap({
   const [hover, setHover] = useState<SeatView | null>(null);
   const [view, setView] = useState<View>('3d');
   const [zoom, setZoom] = useState<Zoom>('hall');
+  // Zoom is a phone's tool and its buttons only show on one; a phone turned wide must not be
+  // left zoomed with no way back.
+  const phone = useMedia(PHONE);
+  useEffect(() => {
+    if (!phone) setZoom('hall');
+  }, [phone]);
   const [width, setWidth] = useState(1064);
   // Set for the length of the lean animation only: a resize must not animate the floor.
   const [moving, setMoving] = useState(false);
@@ -193,13 +200,13 @@ export function SeatMap({
     if (kind === 'click') {
       setAt({ r, c });
       onToggle?.(seat);
-      if (pointer.current === 'touch') onSeatFocus?.(seat, el);
+      if (pointer.current === 'touch') onSeatFocus?.(seat, el, 'touch');
     }
     if (kind === 'focus') {
       setAt({ r, c });
       // A touch focuses on the way down; the click that follows does the rest, and
       // anything that opens now would sit under the finger.
-      if (pointer.current !== 'touch') onSeatFocus?.(seat, el);
+      if (pointer.current !== 'touch') onSeatFocus?.(seat, el, pointer.current === 'keyboard' ? 'keyboard' : 'mouse');
     }
     if (kind === 'key') {
       pointer.current = 'keyboard';
@@ -207,7 +214,7 @@ export function SeatMap({
     }
     if (kind === 'enter') {
       setHover(seat);
-      if (pointer.current !== 'touch') onSeatFocus?.(seat, el);
+      if (pointer.current !== 'touch') onSeatFocus?.(seat, el, 'mouse');
     }
   };
   const on = useMemo<CellHandlers>(
