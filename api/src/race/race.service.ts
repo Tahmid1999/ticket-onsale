@@ -49,7 +49,11 @@ export type Doubled = [string, number][];
 // Seconds from the start in 5 s steps, then seats and tickets sold by the end of the step.
 export type Timeline = [number, number, number][];
 
-type StoreView = { showId: string; doubled: Doubled; timeline: Timeline } & Counters;
+type StoreView = {
+  showId: string;
+  doubled: Doubled;
+  timeline: Timeline;
+} & Counters;
 export type RaceView =
   | { state: 'idle' }
   | {
@@ -179,7 +183,10 @@ export class RaceService implements OnApplicationShutdown {
       doubled: await this.doubled(showId),
       timeline: await this.timeline(showId, cur.startedAt),
     });
-    const [naive, real] = await Promise.all([store(cur.naive), store(cur.real)]);
+    const [naive, real] = await Promise.all([
+      store(cur.naive),
+      store(cur.real),
+    ]);
     return {
       state: (await this.running(cur)) ? 'running' : 'done',
       raceId: cur.raceId,

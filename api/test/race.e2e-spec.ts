@@ -527,7 +527,9 @@ describe('the race, end to end', () => {
     const { naive, real } = done.stores;
     // Every extra ticket on a seat is one oversold; a seat can be sold three times.
     expect(real.doubled).toEqual([]);
-    expect(naive.doubled.reduce((n, [, k]) => n + k - 1, 0)).toBe(naive.oversold);
+    expect(naive.doubled.reduce((n, [, k]) => n + k - 1, 0)).toBe(
+      naive.oversold,
+    );
     for (const store of [naive, real]) {
       const tl = store.timeline;
       expect(tl.length).toBeGreaterThan(0);
