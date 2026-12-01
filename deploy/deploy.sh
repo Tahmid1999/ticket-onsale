@@ -15,8 +15,8 @@ compose=(docker compose --env-file /srv/ticket-onsale/db.env -f "$root/deploy/do
 "${compose[@]}" run --rm --no-deps migrate
 "${compose[@]}" up -d --wait
 
-# `up --wait` does not wait for Caddy to get its certificate on a first deploy, and the seed
-# sells through the public URL. Without this the bots can fail on TLS halfway.
+# The seed sells through the public URL, so it waits until that answers: nginx on the host,
+# then Caddy, then a replica. On a first deploy the A record may still be propagating.
 "${compose[@]}" run --rm --no-deps --entrypoint node seed -e '
   const url = process.env.PUBLIC_API_URL + "/health";
   (async () => {

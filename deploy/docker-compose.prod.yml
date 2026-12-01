@@ -3,10 +3,16 @@
 # set up Postgres, and no container is ever given that file. The app containers get only
 # /srv/ticket-onsale/.env (app secrets) plus a URL for the to_app role, so a bug in the API
 # cannot reach the owner or superuser credentials.
+#
+# The box is shared with other services, so every container has a CPU ceiling: together
+# they can use 5.25 of its 8 cores at most, and only a race comes near that.
+name: ticket-onsale
+
 x-api: &api
   image: ticket-onsale-api
   env_file: /srv/ticket-onsale/.env
   restart: unless-stopped
+  cpus: 0.75
   depends_on:
     postgres:
       condition: service_healthy
@@ -25,9 +31,10 @@ services:
     image: caddy:2.10-alpine
     restart: unless-stopped
     mem_limit: 128m
+    cpus: 0.25
+    # Loopback only: the host's nginx ends TLS and proxies here (deploy/host).
     ports:
-      - "80:80"
-      - "443:443"
+      - "127.0.0.1:8180:80"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -40,6 +47,9 @@ services:
     <<: *api
     build: ../api
     mem_limit: 384m
+    # A race is bursts; at 0.75 the throttled replicas fell behind, holds and pay windows
+    # lapsed, and the real store sold 250-409 of 500. At 1.5 it sold out in about 90 s.
+    cpus: 1.5
     environment:
       <<: *api-env
       NODE_OPTIONS: --max-old-space-size=288
@@ -52,6 +62,7 @@ services:
   api2:
     <<: *api
     mem_limit: 384m
+    cpus: 1.5
     environment:
       <<: *api-env
       NODE_OPTIONS: --max-old-space-size=288
@@ -65,6 +76,8 @@ services:
     <<: *api
     command: ["node", "dist/worker"]
     mem_limit: 512m
+    # The bots run here: 4,000 HTTP clients in a race, more work than either replica.
+    cpus: 1.0
     environment:
       <<: *api-env
       NODE_OPTIONS: --max-old-space-size=384
@@ -75,6 +88,7 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     mem_limit: 1g
+    cpus: 0.75
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in db.env}
       OWNER_DB_PASSWORD: ${OWNER_DB_PASSWORD:?set in db.env}
@@ -96,6 +110,7 @@ services:
     image: redis:7.4-alpine
     restart: unless-stopped
     mem_limit: 256m
+    cpus: 0.25
     command: ["redis-server", "--maxmemory", "200mb", "--maxmemory-policy", "noeviction", "--appendonly", "yes"]
     volumes:
       - redisdata:/data

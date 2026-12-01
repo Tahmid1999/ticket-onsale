@@ -14,8 +14,6 @@ services:
   caddy:
     ports: !override
       - "127.0.0.1:8480:80"
-    environment:
-      API_SITE: ":80"
   api1: *local
   api2: *local
   worker: *local

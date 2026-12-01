@@ -1,5 +1,15 @@
-# API_SITE is only set by docker-compose.local.yml, to serve plain HTTP on a laptop.
-{$API_SITE:tickets-api.tahmidalavi.com} {
+{
+	servers {
+		# Only the host's nginx reaches this port (127.0.0.1:8180 on the box) and it has
+		# already ended TLS. Trusting it keeps its X-Forwarded-For and -Proto, so the API
+		# sees the fan's address and that the request came over HTTPS.
+		trusted_proxies static private_ranges
+		client_ip_headers X-Forwarded-For
+	}
+}
+
+# Plain HTTP: nginx holds the certificate. Locally Caddy is the front door itself.
+:80 {
 	reverse_proxy api1:4130 api2:4130 {
 		# Socket.IO long-polling must keep reaching the replica that holds its session.
 		lb_policy cookie
@@ -8,5 +18,7 @@
 		health_timeout 3s
 		# Sends every chunk at once: the hood page streams over SSE.
 		flush_interval -1
+		# One address, the fan's: the API trusts one hop and reads the last entry.
+		header_up X-Forwarded-For {client_ip}
 	}
 }
