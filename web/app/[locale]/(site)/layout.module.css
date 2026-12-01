@@ -1,14 +1,15 @@
 .header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 10px 16px;
+  padding: 14px 24px;
   border-bottom: 1px solid var(--rule);
 }
 
 .name {
-  font-weight: 650;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--text);
   text-decoration: none;
 }
@@ -16,13 +17,13 @@
 .main {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 16px;
+  padding: 24px;
 }
 
 .footer {
   max-width: 1280px;
-  margin: 24px auto 0;
-  padding: 10px 16px 24px;
+  margin: 32px auto 0;
+  padding: 14px 24px 28px;
   border-top: 1px solid var(--rule);
   color: var(--muted);
   font-size: 13px;
@@ -30,4 +31,13 @@
 
 .footer a {
   color: inherit;
+}
+
+@media (max-width: 600px) {
+  .header,
+  .main,
+  .footer {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
 }

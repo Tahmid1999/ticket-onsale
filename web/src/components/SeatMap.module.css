@@ -132,7 +132,7 @@
 .yours {
   border-color: var(--ink);
   background: var(--ink);
-  color: #fff;
+  color: var(--bg);
 }
 
 .yours::after {

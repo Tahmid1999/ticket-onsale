@@ -1,14 +1,31 @@
+/* Fan pages only (the site layout imports this). A dark hall: the seats carry the colour. */
 :root {
-  --text: #1b1f24;
-  --muted: #59616c;
-  --rule: #cfd5dc;
-  --paper: #ffffff;
-  --tint: #f3f5f7;
-  --ink: #1d3557;
-  --sold: #8d99ae;
-  --paying: #c77700;
-  --fail: #b3261e;
-  --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --bg: #0e1016;
+  --panel: #161922;
+  --raised: #1d212c;
+  --rule: #262b38;
+  --text: #eceef3;
+  --muted: #8d93a3;
+  /* Price tiers: seat and its backrest. */
+  --t1: #e0565b;
+  --t1d: #a83a3f;
+  --t2: #e6a23c;
+  --t2d: #b07a26;
+  --t3: #3fae9f;
+  --t3d: #2a7d72;
+  --sold: #2b303c;
+  --soldd: #1f232c;
+  --pick: #ffffff;
+  --pickd: #c9ced9;
+  --paying: #e6a23c;
+  --fail: #ff6b5a;
+  --sans: var(--font-geist), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: var(--font-geist-mono), ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  /* Older names the components still use. */
+  --paper: var(--bg);
+  --tint: var(--raised);
+  --ink: var(--text);
+  color-scheme: dark;
 }
 
 *,
@@ -23,9 +40,9 @@ html {
 
 body {
   margin: 0;
-  background: var(--paper);
+  background: var(--bg);
   color: var(--text);
-  font: 15px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font: 15px/1.5 var(--sans);
 }
 
 h1,
@@ -36,46 +53,50 @@ p {
 }
 
 a {
-  color: var(--ink);
+  color: var(--text);
+  text-underline-offset: 3px;
 }
 
 button {
-  padding: 5px 10px;
-  border: 1px solid var(--ink);
-  border-radius: 2px;
-  background: var(--paper);
-  color: var(--ink);
+  padding: 8px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
 button:hover:not(:disabled) {
-  background: var(--tint);
+  border-color: var(--muted);
 }
 
 button:disabled {
-  border-color: var(--rule);
   color: var(--muted);
   cursor: default;
 }
 
 button.primary {
-  background: var(--ink);
-  color: #fff;
+  border-color: var(--pick);
+  background: var(--pick);
+  color: var(--bg);
+  font-weight: 650;
 }
 
 button.primary:hover:not(:disabled) {
-  background: #142640;
+  background: var(--pickd);
+  border-color: var(--pickd);
 }
 
 button.primary:disabled {
-  background: var(--tint);
+  border-color: var(--rule);
+  background: var(--raised);
   color: var(--muted);
 }
 
 :focus-visible {
-  outline: 2px solid var(--text);
+  outline: 2px solid var(--pick);
   outline-offset: 2px;
 }
 

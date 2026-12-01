@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import { mono, sans } from '@/fonts';
 import { routing } from '@/i18n';
 
 type Props = { children: React.ReactNode; params: Promise<{ locale: string }> };
@@ -22,7 +23,8 @@ export default async function LocaleLayout({ children, params }: Props) {
   setRequestLocale(locale);
 
   return (
-    <html lang={locale}>
+    // Only the variables are set here; the fan styles use them and the ops view does not.
+    <html lang={locale} className={`${sans.variable} ${mono.variable}`}>
       <body>
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
