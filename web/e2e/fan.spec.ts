@@ -33,6 +33,13 @@ test('buys one seat and shows the ticket with a QR, also when the API is down', 
   const qr = ticket.getByRole('img', { name: 'QR code for C, row F, seat 10' });
   await expect(qr).toBeVisible();
   expect(await qr.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(100);
+  // A pass: named for its seat, says which door, and the code on white so a scanner reads it.
+  const pass = page.getByRole('article', { name: 'Ticket, C, row F, seat 10' });
+  await expect(pass).toBeVisible();
+  await expect(pass).toContainText('Show this at Door 2');
+  expect(await qr.evaluate((img) => getComputedStyle(img.parentElement!).backgroundColor)).toBe(
+    'rgb(255, 255, 255)',
+  );
   await page.screenshot({ path: 'e2e/__shots__/ticket.png', fullPage: true });
   expect(stripe).toEqual([]);
 

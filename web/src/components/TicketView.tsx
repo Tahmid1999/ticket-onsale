@@ -4,6 +4,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import QRCode from 'qrcode';
 import { useEffect, useRef, useState } from 'react';
 import { myHold, myTickets, type Show, type Ticket } from '@/api';
+import { tierOfPlace } from '@/hall';
 import { parseLabel } from '@/seats';
 import styles from './TicketView.module.css';
 
@@ -148,18 +149,26 @@ function TicketCard({ ticket, about }: { ticket: Ticket; about: string | null | 
   }, [ticket.qr]);
 
   return (
-    <article className={styles.ticket}>
-      {src ? (
-        // A data URL from the qrcode package; next/image has nothing to optimise here.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} width={200} height={200} alt={t('qr', { seat: tm('short', name) })} />
-      ) : (
-        <div className={styles.qrSpace} />
-      )}
+    <article className={styles.ticket} aria-label={t('pass', name)}>
       <div className={styles.text}>
+        {about && <p className={styles.about}>{about}</p>}
+        <p className={styles.seat}>
+          <span className={styles.chair} data-tier={tierOfPlace(seat.section, seat.rowIndex)} aria-hidden="true" />
+          {t('big', name)}
+        </p>
+        <p className={styles.door}>{t('showAt', { door: ticket.door })}</p>
         <p className={styles.line}>{t('line', { door: ticket.door, ...name })}</p>
-        {about && <p>{about}</p>}
         <p className={styles.id}>{t('id', { id: ticket.id })}</p>
+      </div>
+      {/* White behind the code whatever the page colour: scanners need the contrast. */}
+      <div className={styles.qr}>
+        {src ? (
+          // A data URL from the qrcode package; next/image has nothing to optimise here.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={src} width={200} height={200} alt={t('qr', { seat: tm('short', name) })} />
+        ) : (
+          <div className={styles.qrSpace} />
+        )}
       </div>
     </article>
   );

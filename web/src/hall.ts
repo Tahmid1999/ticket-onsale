@@ -74,3 +74,10 @@ export function hallFit(width: number, view: '3d' | 'flat'): { fit: number; heig
   const height = (DEPTH * Math.cos(t) * fit * PERSPECTIVE) / (PERSPECTIVE - DEPTH * s * fit);
   return { fit, height: Math.ceil(height) + 8 };
 }
+
+// The same tiers from the seat's place, for a ticket, which carries a label but no price.
+export function tierOfPlace(section: string, rowIndex: number): 1 | 2 | 3 {
+  const front = rowIndex < 5;
+  if (section === 'C') return front ? 1 : 2;
+  return front ? 2 : 3;
+}
