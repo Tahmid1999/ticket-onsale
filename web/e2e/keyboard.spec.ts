@@ -32,6 +32,8 @@ test('buys a seat with the keyboard only', async ({ page }) => {
 
   await tabTo(page, 'Pay €42.00 incl. VAT');
   await page.keyboard.press('Enter');
+  // The stub button appears once /pay answers; tabbing before that runs off the page.
+  await expect(page.getByRole('button', { name: 'Pay with the test stub' })).toBeVisible();
   await tabTo(page, 'Pay with the test stub');
   await page.keyboard.press('Enter');
   await waitForTicket(page, 'Door 1 · Block L · Row B · Seat 3');

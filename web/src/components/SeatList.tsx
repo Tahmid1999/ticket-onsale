@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { tierOf } from '@/hall';
 import { useSeatNames } from '@/seat-names';
 import { bestAvailable, SECTIONS, totalCents, type SeatView } from '@/seats';
 import styles from './SeatList.module.css';
@@ -50,7 +51,10 @@ export function SeatList({ seats, picked, busy, onTake, onClear }: Props) {
         <ul className={styles.picked}>
           {picked.map((s) => (
             <li key={s.id}>
-              <span>{names.short(s)}</span>
+              <span>
+                <span className={styles.dot} data-tier={tierOf(s.priceCents)} aria-hidden="true" />
+                {names.short(s)}
+              </span>
               <span className={styles.price}>{names.money(s.priceCents)}</span>
             </li>
           ))}

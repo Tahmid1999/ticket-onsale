@@ -89,6 +89,13 @@
     "viewFlat": "Flach",
     "prices": "Preise inkl. MwSt."
   },
+  "steps": {
+    "label": "Schritte",
+    "seats": "Plätze",
+    "pay": "Bezahlen",
+    "ticket": "Ticket",
+    "done": "erledigt"
+  },
   "card": {
     "where": "{section} · Reihe {row} · Platz {number}",
     "door": "Eingang {door}",

@@ -1,7 +1,8 @@
 .head h1 {
-  font-size: 22px;
-  font-weight: 650;
-  line-height: 1.25;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 
 .meta {
@@ -27,16 +28,21 @@
 }
 
 .seats {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 16px 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 20px 28px;
+}
+
+/* The hall takes what the panel leaves; the panel keeps a fixed width beside it. */
+@media (min-width: 1000px) {
+  .seats {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
 }
 
 .map {
-  flex: 0 1 auto;
   min-width: 0;
-  max-width: 100%;
 }
 
 .prices {
@@ -46,6 +52,5 @@
 }
 
 .side {
-  flex: 1 1 320px;
-  max-width: 520px;
+  min-width: 0;
 }

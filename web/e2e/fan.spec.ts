@@ -360,3 +360,28 @@ test('a seat another fan takes pulses, and its open card says so', async ({ brow
   await expect(picked).toBeVisible();
   await expect(picked).not.toHaveAttribute('data-pulse');
 });
+
+test('a hold shows the steps and a ring that survives a reload', async ({ page }) => {
+  await page.goto(showPath('en'));
+  await page.getByRole('gridcell', { name: 'L, row G, seat 8, €29.00, free' }).click();
+  await page.getByRole('button', { name: 'Hold 1 seat · €29.00' }).click();
+  await expect(page.getByText(/^yours · [78]:\d\d left$/)).toBeVisible();
+
+  const steps = page.getByRole('list', { name: 'Steps' });
+  await expect(steps.getByRole('listitem')).toHaveText([/Seats/, /Pay/, /Ticket/]);
+  await expect(steps.getByRole('listitem').nth(0)).toContainText('done');
+  await expect(steps.getByRole('listitem').nth(1)).toHaveAttribute('aria-current', 'step');
+
+  const ring = page.getByTestId('hold-ring');
+  const fraction = async () => Number(await ring.getAttribute('data-fraction'));
+  await expect(ring).toBeVisible();
+  expect(await fraction()).toBeGreaterThan(0.9);
+  expect(await fraction()).toBeLessThanOrEqual(1);
+
+  // Back from a reload: the same hold, so a ring nearly full, not one that starts over.
+  await page.reload();
+  await expect(page.getByText(/^yours · [78]:\d\d left$/)).toBeVisible();
+  await expect(ring).toBeVisible();
+  expect(await fraction()).toBeGreaterThan(0.85);
+  expect(await fraction()).toBeLessThanOrEqual(1);
+});

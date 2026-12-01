@@ -89,6 +89,13 @@
     "viewFlat": "Flat",
     "prices": "Prices incl. VAT"
   },
+  "steps": {
+    "label": "Steps",
+    "seats": "Seats",
+    "pay": "Pay",
+    "ticket": "Ticket",
+    "done": "done"
+  },
   "card": {
     "where": "{section} · Row {row} · Seat {number}",
     "door": "Door {door}",

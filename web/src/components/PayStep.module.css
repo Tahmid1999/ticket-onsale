@@ -1,6 +1,8 @@
 .pay {
-  padding: 12px 14px;
+  padding: 16px;
   border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--panel);
 }
 
 .pay h2,
@@ -22,21 +24,15 @@
 
 .timer,
 .timerPaying {
-  display: inline-block;
-  margin-top: 8px;
-  padding: 3px 8px;
-  border-radius: 2px;
-  background: var(--ink);
-  color: var(--bg);
   font-family: var(--mono);
-  font-size: 15px;
+  font-size: 13px;
+  line-height: 1.4;
   font-variant-numeric: tabular-nums;
 }
 
-/* Dark text: light text on this amber is under 4.5:1. */
+/* Paying is the bank's turn: amber, as the ring is under a minute. */
 .timerPaying {
-  background: var(--paying);
-  color: var(--bg);
+  color: var(--paying);
 }
 
 .seats {

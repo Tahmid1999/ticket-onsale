@@ -23,6 +23,7 @@ import { useSeatNames } from '@/seat-names';
 import { seatViews, type SeatLook, type SeatView } from '@/seats';
 import { PayStep } from './PayStep';
 import { SeatCard } from './SeatCard';
+import { Steps } from './Steps';
 import { QueueView } from './QueueView';
 import { SeatList } from './SeatList';
 import { SeatMap } from './SeatMap';
@@ -381,6 +382,9 @@ export function ShowFlow({ showId }: { showId: string }) {
             })}
           </p>
         )}
+        {(phase === 'seats' || phase === 'tickets') && (
+          <Steps at={phase === 'tickets' ? 'ticket' : hold ? 'pay' : 'seats'} />
+        )}
       </header>
 
       <p role="status" className={note?.error ? styles.error : styles.note}>
@@ -447,6 +451,7 @@ export function ShowFlow({ showId }: { showId: string }) {
               {hold ? (
                 <PayStep
                   hold={hold}
+                  totalMs={(hold.status === 'paying' ? show?.payingMs : show?.holdMs) ?? 0}
                   seats={holdViews}
                   payment={payment}
                   busy={busy}

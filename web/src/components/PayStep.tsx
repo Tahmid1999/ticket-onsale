@@ -10,6 +10,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Hold, Provider } from '@/api';
 import { useSeatNames } from '@/seat-names';
+import { HoldRing } from './HoldRing';
 import { totalCents, vatCents, type SeatView } from '@/seats';
 import styles from './PayStep.module.css';
 
@@ -21,6 +22,8 @@ let stripe: Promise<Stripe | null> | undefined;
 
 type Props = {
   hold: Hold;
+  // The whole hold (or pay window) the show gives, for the ring; the end comes with the hold.
+  totalMs: number;
   seats: SeatView[];
   payment: { clientSecret: string; provider: Provider } | null;
   busy: boolean;
@@ -56,7 +59,7 @@ function useCountdown(until: string | null, onZero: () => void, onMinute: () => 
   }, [until]);
 
   const sec = Math.max(0, Math.ceil(left / 1000));
-  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+  return { left, time: `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` };
 }
 
 export function PayStep(p: Props) {
@@ -65,7 +68,7 @@ export function PayStep(p: Props) {
   const names = useSeatNames();
   const heading = useRef<HTMLHeadingElement>(null);
   const paying = p.hold.status === 'paying';
-  const time = useCountdown(
+  const { left, time } = useCountdown(
     paying ? p.hold.payingUntil : p.hold.heldUntil,
     p.onLapse,
     () => p.announce(t('oneMinute')),
@@ -82,9 +85,11 @@ export function PayStep(p: Props) {
       <h2 id="hold-heading" ref={heading} tabIndex={-1}>
         {t('heading')}
       </h2>
-      <p className={paying ? styles.timerPaying : styles.timer}>
-        {paying ? t('paying', { time }) : t('yours', { time })}
-      </p>
+      <HoldRing left={left} total={p.totalMs}>
+        <p className={paying ? styles.timerPaying : styles.timer}>
+          {paying ? t('paying', { time }) : t('yours', { time })}
+        </p>
+      </HoldRing>
       <ul className={styles.seats}>
         {p.seats.map((s) => (
           <li key={s.id}>
