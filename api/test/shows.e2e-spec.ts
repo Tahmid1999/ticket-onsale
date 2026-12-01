@@ -77,6 +77,23 @@ describe('seat map read', () => {
     expect(body.venue).toMatchObject({ name: 'Hall' });
     // The web page decides on this whether to offer a buy flow at all.
     expect(body).toMatchObject({ kind: 'onsale' });
+    // The hold ring needs the full length, not only the end time a hold carries.
+    expect(body).toMatchObject({ holdMs: 480_000, payingMs: 300_000 });
+  });
+
+  it('gives a race show its own hold and pay lengths', async () => {
+    const show = await db.show.findUniqueOrThrow({ where: { id: showId } });
+    const race = await app.get(ShowsService).createShow({
+      workspaceId: show.workspaceId,
+      venueId: show.venueId,
+      title: 'Race',
+      startsAt: show.startsAt,
+      onSaleAt: show.onSaleAt,
+      mode: 'naive',
+      kind: 'race',
+    });
+    const res = await http().get(`/shows/${race.id}`).expect(200);
+    expect(res.body).toMatchObject({ holdMs: 20_000, payingMs: 10_000 });
   });
 
   it('404s on an unknown show', async () => {

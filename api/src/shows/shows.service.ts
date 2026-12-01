@@ -94,6 +94,9 @@ export class ShowsService {
       prices: PRICE_TIERS,
       kind: show.kind,
       seatVersion: show.seatVersion,
+      // The page draws a hold as a ring, which needs the whole length, not only the end.
+      holdMs: show.holdMs,
+      payingMs: show.payingMs,
     };
   }
 

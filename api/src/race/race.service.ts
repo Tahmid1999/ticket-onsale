@@ -44,7 +44,12 @@ export type Counters = {
   chargedForLostSeat: number;
 };
 
-type StoreView = { showId: string } & Counters;
+// Seat id and how many tickets it carries, for seats sold more than once.
+export type Doubled = [string, number][];
+// Seconds from the start in 5 s steps, then seats and tickets sold by the end of the step.
+export type Timeline = [number, number, number][];
+
+type StoreView = { showId: string; doubled: Doubled; timeline: Timeline } & Counters;
 export type RaceView =
   | { state: 'idle' }
   | {
@@ -168,18 +173,18 @@ export class RaceService implements OnApplicationShutdown {
   async compute(): Promise<RaceView> {
     const cur = await this.currentRace();
     if (!cur) return { state: 'idle' };
-    const [naive, real] = await Promise.all([
-      this.counters(cur.naive),
-      this.counters(cur.real),
-    ]);
+    const store = async (showId: string): Promise<StoreView> => ({
+      showId,
+      ...(await this.counters(showId)),
+      doubled: await this.doubled(showId),
+      timeline: await this.timeline(showId, cur.startedAt),
+    });
+    const [naive, real] = await Promise.all([store(cur.naive), store(cur.real)]);
     return {
       state: (await this.running(cur)) ? 'running' : 'done',
       raceId: cur.raceId,
       startedAt: cur.startedAt,
-      stores: {
-        naive: { showId: cur.naive, ...naive },
-        real: { showId: cur.real, ...real },
-      },
+      stores: { naive, real },
     };
   }
 
@@ -223,6 +228,49 @@ export class RaceService implements OnApplicationShutdown {
       oversold: Number(row.sold - row.seats),
       chargedForLostSeat: Number(row.charged),
     };
+  }
+
+  // Only the naive store can sell a seat twice; the real one has one ticket per seat by a
+  // unique index, so this is empty there without a special case.
+  async doubled(showId: string): Promise<Doubled> {
+    const rows = await this.prisma.$queryRaw<{ seatId: string; n: bigint }[]>`
+      SELECT "seatId", count(*) AS n FROM "NaiveTicket"
+      WHERE "showId" = ${showId}
+      GROUP BY 1 HAVING count(*) > 1 ORDER BY 1`;
+    return rows.map((r) => [r.seatId, Number(r.n)]);
+  }
+
+  // Ticket times bucketed by 5 s from the start. A seat counts in the step its first ticket
+  // landed in, so the seats line never runs above 500 while the tickets line can.
+  async timeline(showId: string, startedAt: string): Promise<Timeline> {
+    const start = new Date(startedAt);
+    const rows = await this.prisma.$queryRaw<
+      { s: number; seats: bigint; tickets: bigint }[]
+    >`
+      WITH t AS (
+        SELECT n."seatId", n."createdAt" FROM "NaiveTicket" n WHERE n."showId" = ${showId}
+        UNION ALL
+        SELECT k."seatId", k."createdAt"
+        FROM "Order" o JOIN "Ticket" k ON k."orderId" = o.id
+        WHERE o."showId" = ${showId}
+      ),
+      tb AS (
+        SELECT (floor(extract(epoch FROM "createdAt" - ${start}) / 5) * 5)::int AS s,
+               count(*) AS n
+        FROM t GROUP BY 1
+      ),
+      sb AS (
+        SELECT (floor(extract(epoch FROM first - ${start}) / 5) * 5)::int AS s,
+               count(*) AS n
+        FROM (SELECT min("createdAt") AS first FROM t GROUP BY "seatId") f GROUP BY 1
+      )
+      SELECT tb.s,
+             sum(COALESCE(sb.n, 0)) OVER w AS seats,
+             sum(tb.n) OVER w AS tickets
+      FROM tb LEFT JOIN sb USING (s)
+      WINDOW w AS (ORDER BY tb.s)
+      ORDER BY tb.s`;
+    return rows.map((r) => [r.s, Number(r.seats), Number(r.tickets)]);
   }
 
   // Running until the bots are home and the money has stopped moving: bots exit right

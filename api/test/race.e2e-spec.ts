@@ -33,6 +33,7 @@ describe('the two race stores, forced interleavings', () => {
   const w = new PayWorld();
   const naive = () => w.api.get(NaiveService);
   const counters = (showId: string) => w.api.get(RaceService).counters(showId);
+  const doubled = (showId: string) => w.api.get(RaceService).doubled(showId);
   const sweep = () => w.get(SweepJob).tick();
 
   beforeAll(() => w.start());
@@ -150,6 +151,8 @@ describe('the two race stores, forced interleavings', () => {
         oversold: 1,
         chargedForLostSeat: 0,
       });
+      // The race page marks this seat x2 on the naive hall.
+      expect(await doubled(show.id)).toEqual([[seat, 2]]);
       const { txns } = await balancedTxns(w.db);
       expect(txns.size).toBe(2);
     });
@@ -437,7 +440,11 @@ describe('the race, end to end', () => {
     state: 'idle' | 'running' | 'done';
     raceId?: string;
     startedAt?: string;
-    stores: { naive: Counters; real: Counters };
+    stores: { naive: Store; real: Store };
+  };
+  type Store = Counters & {
+    doubled: [string, number][];
+    timeline: [number, number, number][];
   };
   const current = async () =>
     (await (await fetch(`${API}/race/current`)).json()) as Current;
@@ -518,6 +525,25 @@ describe('the race, end to end', () => {
     expect(shows.map((s) => s.admitPerSecond)).toEqual([15, 15]);
 
     const { naive, real } = done.stores;
+    // Every extra ticket on a seat is one oversold; a seat can be sold three times.
+    expect(real.doubled).toEqual([]);
+    expect(naive.doubled.reduce((n, [, k]) => n + k - 1, 0)).toBe(naive.oversold);
+    for (const store of [naive, real]) {
+      const tl = store.timeline;
+      expect(tl.length).toBeGreaterThan(0);
+      expect(tl.length).toBeLessThanOrEqual(121);
+      // Seconds from this race's start: a time zone slip would put it hours off.
+      expect(tl[0][0]).toBeGreaterThanOrEqual(0);
+      expect(tl[tl.length - 1][0]).toBeLessThanOrEqual(wallMs / 1000 + 5);
+      for (let i = 0; i < tl.length; i++) {
+        expect(tl[i][0] % 5).toBe(0);
+        if (i === 0) continue;
+        expect(tl[i][0]).toBeGreaterThan(tl[i - 1][0]);
+        expect(tl[i][1]).toBeGreaterThanOrEqual(tl[i - 1][1]);
+        expect(tl[i][2]).toBeGreaterThanOrEqual(tl[i - 1][2]);
+      }
+      expect(tl[tl.length - 1].slice(1)).toEqual([store.seats, store.sold]);
+    }
     expect(real.sold).toBeGreaterThan(0);
     expect(real.sold).toBeLessThanOrEqual(500);
     expect(real.oversold).toBe(0);

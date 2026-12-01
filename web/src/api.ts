@@ -11,6 +11,8 @@ export type Show = {
   kind: 'onsale' | 'race';
   venue: { id: string; name: string };
   prices: { label: string; cents: number }[];
+  holdMs: number;
+  payingMs: number;
 };
 
 // Positional, as the API sends it: id, label, status, priceCents, door.
@@ -127,6 +129,10 @@ export type RaceStore = {
   seats: number;
   oversold: number;
   chargedForLostSeat: number;
+  // Seat id and ticket count, for seats sold more than once (naive store only).
+  doubled: [string, number][];
+  // [seconds from start, seats sold, tickets issued], cumulative, every 5 s.
+  timeline: [number, number, number][];
 };
 
 export type RaceView =
