@@ -1,0 +1,150 @@
+# Two files on the VPS, kept apart on purpose. Run with --env-file /srv/ticket-onsale/db.env
+# (deploy.sh does): compose reads the three database passwords from it to build URLs and to
+# set up Postgres, and no container is ever given that file. The app containers get only
+# /srv/ticket-onsale/.env (app secrets) plus a URL for the to_app role, so a bug in the API
+# cannot reach the owner or superuser credentials.
+#
+# The box is shared with other services, so every container has a CPU ceiling: together
+# they can use 5.25 of its 8 cores at most, and only a race comes near that.
+name: ticket-onsale
+
+x-api: &api
+  image: ticket-onsale-api
+  env_file: /srv/ticket-onsale/.env
+  restart: unless-stopped
+  cpus: 0.75
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  environment: &api-env
+    NODE_ENV: production
+    TRUST_PROXY: "1"
+    # 15 per process: api1, api2, worker and a seed run stay at 60 of max_connections 100
+    # (97 usable); migrate adds a handful. A race keeps every pooled connection busy.
+    DATABASE_URL: postgresql://to_app:${APP_DB_PASSWORD:?set in db.env}@postgres:5432/tickets?connection_limit=15
+    REDIS_URL: redis://redis:6379
+
+services:
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.25
+    # Loopback only: the host's nginx ends TLS and proxies here (deploy/host).
+    ports:
+      - "127.0.0.1:8180:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api1
+      - api2
+
+  api1:
+    <<: *api
+    build: ../api
+    mem_limit: 384m
+    # A race is bursts; at 0.75 the throttled replicas fell behind, holds and pay windows
+    # lapsed, and the real store sold 250-409 of 500. At 1.5 it sold out in about 90 s.
+    cpus: 1.5
+    environment:
+      <<: *api-env
+      NODE_OPTIONS: --max-old-space-size=288
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4130/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+
+  api2:
+    <<: *api
+    mem_limit: 384m
+    cpus: 1.5
+    environment:
+      <<: *api-env
+      NODE_OPTIONS: --max-old-space-size=288
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4130/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+
+  worker:
+    <<: *api
+    command: ["node", "dist/worker"]
+    mem_limit: 512m
+    # The bots run here: 4,000 HTTP clients in a race, more work than either replica.
+    cpus: 1.0
+    environment:
+      <<: *api-env
+      NODE_OPTIONS: --max-old-space-size=384
+      # The stub ticker posts its signed events straight to a replica, not through Caddy.
+      WEBHOOK_URL: http://api1:4130/stripe/webhook
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    mem_limit: 1g
+    cpus: 0.75
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in db.env}
+      OWNER_DB_PASSWORD: ${OWNER_DB_PASSWORD:?set in db.env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set in db.env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./pg-init.prod.sh:/docker-entrypoint-initdb.d/pg-init.sh:ro
+    healthcheck:
+      # Over TCP: on first boot the entrypoint runs the init scripts on a socket-only server,
+      # and a socket check would call that ready before the roles exist.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # BullMQ needs noeviction: an evicted job key is a lost payment job. maxmemory sits
+  # under the container limit so Redis refuses writes before the kernel kills it.
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.25
+    command: ["redis-server", "--maxmemory", "200mb", "--maxmemory-policy", "noeviction", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # One-off commands, started by deploy.sh with `run`; `up` never starts them.
+  # Only this one holds the owner role: migrations need it, nothing else does.
+  migrate:
+    image: ticket-onsale-api
+    profiles: [tools]
+    command: ["npm", "run", "migrate"]
+    environment:
+      DATABASE_URL: postgresql://to_app:${APP_DB_PASSWORD:?set in db.env}@postgres:5432/tickets
+      OWNER_DATABASE_URL: postgresql://to_owner:${OWNER_DB_PASSWORD:?set in db.env}@postgres:5432/tickets
+
+  seed:
+    <<: *api
+    profiles: [tools]
+    command: ["node", "dist/seed/seed.js"]
+
+  # In the app's network and env so BOT_KEY never leaves the VPS and the host needs no Node.
+  smoke:
+    <<: *api
+    profiles: [tools]
+    command: ["sh", "-c", 'node smoke.mjs "$$WEB_ORIGIN" "$$PUBLIC_API_URL"']
+    volumes:
+      - ./smoke.mjs:/app/smoke.mjs:ro
+
+volumes:
+  pgdata:
+  redisdata:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,67 @@
+.head h1 {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.meta {
+  color: var(--muted);
+}
+
+.note,
+.error {
+  min-height: 1.45em;
+  margin: 10px 0;
+}
+
+.error {
+  color: var(--fail);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.down p {
+  margin-bottom: 8px;
+}
+
+.seats {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 20px 28px;
+}
+
+/* The hall takes what the panel leaves; the panel keeps a fixed width beside it. */
+@media (min-width: 1000px) {
+  .seats {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+}
+
+.map {
+  min-width: 0;
+}
+
+.prices {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.side {
+  min-width: 0;
+}
+
+.sum {
+  font-family: var(--mono);
+}
+
+/* Room under the page for the collapsed sheet, so nothing hides behind it. */
+@media (max-width: 767px) {
+  .flow {
+    padding-bottom: 72px;
+  }
+}

@@ -1,0 +1,465 @@
+.wrap {
+  min-width: 0;
+}
+
+.heading {
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.heading:focus {
+  outline: none;
+}
+
+.heading:focus-visible {
+  outline: 2px solid var(--text);
+}
+
+/* The hall: one floor plane, leaned back from the viewer, with every seat standing on it.
+   The floor keeps its drawn size and is scaled to the column by --fit. */
+.hall {
+  position: relative;
+  overflow: hidden;
+  perspective: var(--perspective);
+  perspective-origin: 50% 0%;
+}
+
+.floor {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 980px;
+  height: 620px;
+  margin-left: -490px;
+  transform-origin: 50% 0%;
+  transform-style: preserve-3d;
+}
+
+.moving .floor {
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.tilt .floor {
+  /* scale3d, not scale: depth must shrink with the rest or the near rows grow at small sizes. */
+  transform: scale3d(var(--fit), var(--fit), var(--fit)) rotateX(var(--tilt));
+}
+
+.flat .floor {
+  transform: scale(var(--fit));
+}
+
+.flat {
+  perspective: none;
+}
+
+/* A block close up: the floor drawn top-down at a fixed scale, wider than a phone, and
+   the frame scrolls sideways under the fan's finger while the page stays put. */
+.zoomed {
+  overflow-x: auto;
+  overflow-y: hidden;
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: contain;
+}
+
+.zoomed .floor {
+  left: calc(var(--edge) * var(--zoom));
+  margin-left: 0;
+  transform-origin: 0 0;
+  transform: scale(var(--zoom));
+}
+
+.sizer {
+  width: calc((980px + 2 * var(--edge)) * var(--zoom));
+  height: 1px;
+}
+
+.grid {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.row {
+  display: contents;
+}
+
+.stage {
+  position: absolute;
+  top: 0;
+  left: 190px;
+  width: 600px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #343a4c;
+  border-radius: 0 0 300px 300px / 0 0 44px 44px;
+  background: #1c2030;
+  color: #b8bdcb;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.5em;
+  transform-style: preserve-3d;
+}
+
+/* The stage lip stands up at the front edge, so the tilted floor reads as a room. */
+.stage::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 24px;
+  background: #262b3d;
+  transform-origin: top;
+  transform: rotateX(-90deg);
+}
+
+.flat .stage::after {
+  display: none;
+}
+
+.section {
+  position: absolute;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.rowName {
+  position: absolute;
+  width: 20px;
+  color: #6b7285;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 13px;
+  text-align: center;
+}
+
+/* A seat is a cushion (the cell) and a backrest (::before) that stands up from the edge
+   nearest the viewer. Flat lays the backrest down. */
+.seat {
+  --c: var(--t2);
+  --d: var(--t2d);
+  position: absolute;
+  width: 15px;
+  height: 13px;
+  border-radius: 3px 3px 4px 4px;
+  background: var(--c);
+  transform-style: preserve-3d;
+  cursor: default;
+  user-select: none;
+}
+
+.seat::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  bottom: 0;
+  height: 12px;
+  border-radius: 4px 4px 2px 2px;
+  background: var(--d);
+  transform-origin: bottom;
+  transform: rotateX(-78deg);
+}
+
+.flat .seat::before {
+  height: 4px;
+  transform: none;
+}
+
+/* No movement on hover: a seat that moves would slip out from under the pointer. */
+.seat:hover,
+.seat:focus-visible {
+  outline: 2px solid var(--pick);
+  outline-offset: 1px;
+}
+
+.free,
+.picked {
+  cursor: pointer;
+}
+
+.free[data-tier='1'] {
+  --c: var(--t1);
+  --d: var(--t1d);
+}
+
+.free[data-tier='3'] {
+  --c: var(--t3);
+  --d: var(--t3d);
+}
+
+.picked {
+  --c: var(--pick);
+  --d: var(--pickd);
+}
+
+/* Held by someone else: grey with two bars, so it reads apart from sold without colour. */
+.held {
+  --c: #3a4152;
+  --d: #2e3443;
+}
+
+.held::after {
+  content: '';
+  position: absolute;
+  inset: 3px 3px;
+  border-top: 2px solid #5b6478;
+  border-bottom: 2px solid #5b6478;
+}
+
+.yours {
+  --c: var(--pick);
+  --d: var(--pickd);
+  outline: 2px solid var(--t2);
+  outline-offset: 1px;
+}
+
+.paying {
+  --c: var(--paying);
+  --d: var(--t2d);
+  outline: 2px solid var(--pick);
+  outline-offset: 1px;
+}
+
+.sold {
+  --c: var(--sold);
+  --d: var(--soldd);
+}
+
+/* A mark as well as a colour: sold must not depend on telling two greys apart. */
+.sold::after {
+  content: '✕';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #7a8194;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Someone else just took this seat: one ring, then it shows its new state. */
+.seat[data-pulse] {
+  animation: pulse 1.2s ease-out;
+}
+
+@keyframes pulse {
+  from {
+    box-shadow: 0 0 0 0 rgb(255 255 255 / 0.9);
+  }
+  to {
+    box-shadow: 0 0 0 12px rgb(255 255 255 / 0);
+  }
+}
+
+.taken {
+  color: var(--muted);
+  font-size: 13px;
+  font-family: var(--mono);
+}
+
+/* Race halls show what happened to each seat, not what it costs: an open seat is an
+   outline, so the only red on the page is a seat sold twice. */
+.small .free {
+  --c: transparent;
+  --d: #3a4050;
+  box-shadow: inset 0 0 0 1.5px #4a5164;
+}
+
+.doubled {
+  --c: var(--fail);
+  --d: #b23b30;
+}
+
+.doubled::after {
+  content: 'x' attr(data-times);
+  position: absolute;
+  /* A sold seat's ::after fills the seat (inset 0, grid) for its mark; the tag sits above. */
+  inset: auto;
+  display: block;
+  top: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 3px;
+  border-radius: 3px;
+  background: var(--fail);
+  color: var(--bg);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 13px;
+  white-space: nowrap;
+}
+
+.help {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.readout {
+  min-height: 1.5em;
+  margin-top: 2px;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.under {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  margin-top: 8px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.key {
+  position: relative;
+  display: inline-block;
+}
+
+.key::before {
+  transform: none;
+  height: 4px;
+}
+
+.zoom {
+  display: none;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.zoom button {
+  min-width: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 0;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.zoom button[aria-pressed='true'] {
+  background: var(--raised);
+  color: var(--text);
+}
+
+/* Only phones need to zoom: from a tablet up the whole hall is big enough to pick from. */
+@media (max-width: 767px) {
+  .zoom {
+    display: inline-flex;
+    margin-bottom: 10px;
+  }
+}
+
+.views {
+  display: inline-flex;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.views button {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.views button[aria-pressed='true'] {
+  background: var(--raised);
+  color: var(--text);
+}
+
+/* The race column already names its store above the hall. */
+.small .heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.small .section,
+.small .rowName {
+  font-size: 16px;
+}
+
+/* Two halls of 500 seats change many times a second during a race. With backrests standing
+   in 3D every seat was its own compositing layer, and a throttled laptop fell to 9 frames
+   a second. Here the floor still leans back, but the seats are drawn on it, one layer. */
+.small .grid,
+.small .seat {
+  transform-style: flat;
+}
+
+.small .seat::before {
+  height: 5px;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floor {
+    transition: none;
+  }
+}
+
+/* Windows high contrast flattens every fill to Canvas, and sold would look like free.
+   System colours keep the looks apart. */
+@media (forced-colors: active) {
+  .seat {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+
+  .seat::before {
+    background: CanvasText;
+  }
+
+  .picked,
+  .yours {
+    background: Highlight;
+  }
+
+  .paying {
+    background: HighlightText;
+    outline-color: Highlight;
+  }
+
+  .sold {
+    background: GrayText;
+  }
+
+  .sold::after {
+    color: Canvas;
+  }
+}

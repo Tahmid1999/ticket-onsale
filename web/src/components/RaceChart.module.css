@@ -1,0 +1,87 @@
+.chart {
+  max-width: 760px;
+  margin: 28px 0 0;
+}
+
+.chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.axis {
+  stroke: var(--rule);
+}
+
+.all {
+  stroke: #3a4050;
+  stroke-dasharray: 2 4;
+}
+
+.label,
+.tick {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+/* The chart scales with the column; on a phone the labels would shrink to nothing. */
+@media (max-width: 600px) {
+  .label,
+  .tick {
+    font-size: 20px;
+  }
+}
+
+.naive,
+.real,
+.naiveTickets {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.naive {
+  stroke: var(--fail);
+}
+
+.naiveTickets {
+  stroke: var(--fail);
+  stroke-dasharray: 5 4;
+  opacity: 0.7;
+}
+
+.real {
+  stroke: var(--pick);
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.key span::before {
+  content: '';
+  display: inline-block;
+  width: 18px;
+  margin-right: 8px;
+  vertical-align: middle;
+  border-top: 2px solid;
+}
+
+.key .kNaive::before {
+  border-color: var(--fail);
+}
+
+.key .kNaiveTickets::before {
+  border-top-style: dashed;
+  border-color: var(--fail);
+}
+
+.key .kReal::before {
+  border-color: var(--pick);
+}

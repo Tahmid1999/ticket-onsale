@@ -1,0 +1,107 @@
+.pay {
+  padding: 16px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.pay h2,
+.pay h3 {
+  font-size: 13px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.pay h2:focus {
+  outline: none;
+}
+
+.pay h2:focus-visible {
+  outline: 2px solid var(--text);
+}
+
+.timer,
+.timerPaying {
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Paying is the bank's turn: amber, as the ring is under a minute. */
+.timerPaying {
+  color: var(--paying);
+}
+
+.seats {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seats li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.total {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: 6px;
+  font-weight: 600;
+}
+
+.total .muted {
+  font-weight: 400;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.ref {
+  margin-top: 6px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.method {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+}
+
+.method p {
+  margin: 6px 0 10px;
+}
+
+.hint {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.method form button {
+  margin-top: 4px;
+}

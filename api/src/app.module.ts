@@ -1,0 +1,88 @@
+import { Module } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import { CLOCK, SystemClock } from './clock';
+import { HealthController } from './health.controller';
+import { ShowsController } from './shows/shows.controller';
+import { ShowsService } from './shows/shows.service';
+import { PrismaService } from './prisma.service';
+import { AppRedis, REDIS } from './redis';
+import { FansController } from './fans/fans.controller';
+import { FansService } from './fans/fans.service';
+import { AdmissionGuard } from './queue/admission.guard';
+import { AdmissionService } from './queue/admission.service';
+import { QueueController } from './queue/queue.controller';
+import { LedgerService } from './ledger/ledger.service';
+import { PaymentProviders } from './pay/payment-providers.service';
+import { StubController } from './pay/stub.controller';
+import { StubProvider } from './pay/stub.provider';
+import { QueueService, RNG } from './queue/queue.service';
+import { HoldsController } from './holds/holds.controller';
+import { HoldsService } from './holds/holds.service';
+import { HoodBus } from './seats/hood-bus';
+import { SeatEvents } from './seats/seat-events';
+import { FanGuard } from './fans/fan.guard';
+import { TicketsController } from './tickets/tickets.controller';
+import { TicketsService } from './tickets/tickets.service';
+import { PayController } from './pay/pay.controller';
+import { PayQueues } from './pay/pay-queues';
+import { WebhookController } from './pay/webhook.controller';
+import { LiveGateway } from './live/live.gateway';
+import { NaiveController } from './race/naive.controller';
+import { NaiveService } from './race/naive.service';
+import { HoodController } from './hood/hood.controller';
+import { HoodStream } from './hood/hood-stream';
+import { OpsController } from './ops/ops.controller';
+import { RaceController } from './race/race.controller';
+import { RaceService } from './race/race.service';
+
+@Module({
+  controllers: [
+    HealthController,
+    ShowsController,
+    FansController,
+    QueueController,
+    StubController,
+    HoldsController,
+    TicketsController,
+    PayController,
+    WebhookController,
+    NaiveController,
+    RaceController,
+    OpsController,
+    HoodController,
+  ],
+  providers: [
+    PrismaService,
+    ShowsService,
+    FansService,
+    QueueService,
+    LedgerService,
+    SeatEvents,
+    HoodBus,
+    HoodStream,
+    HoldsService,
+    TicketsService,
+    FanGuard,
+    AdmissionService,
+    AdmissionGuard,
+    StubProvider,
+    PaymentProviders,
+    PayQueues,
+    LiveGateway,
+    NaiveService,
+    RaceService,
+    JwtService,
+    { provide: RNG, useValue: Math.random },
+    { provide: REDIS, useClass: AppRedis },
+    { provide: CLOCK, useClass: SystemClock },
+  ],
+  exports: [
+    PrismaService,
+    ShowsService,
+    AdmissionGuard,
+    PaymentProviders,
+    REDIS,
+    CLOCK,
+  ],
+})
+export class AppModule {}

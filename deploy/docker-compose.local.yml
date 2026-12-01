@@ -1,0 +1,21 @@
+# The production stack on a laptop, for load runs before a deploy: same images, same two
+# replicas behind Caddy with its lb cookie, over plain HTTP on 127.0.0.1:8480.
+#
+#   docker compose -p tonsale-local --env-file <db.env> \
+#     -f deploy/docker-compose.prod.yml -f deploy/docker-compose.local.yml up -d --wait
+#
+# LOCAL_ENV_FILE points at an app env file outside the repo (dummy secrets, test keys only,
+# PUBLIC_API_URL=http://caddy so the bots go through Caddy like a browser would).
+x-local: &local
+  env_file: !override
+    - ${LOCAL_ENV_FILE:?path to the local app env file}
+
+services:
+  caddy:
+    ports: !override
+      - "127.0.0.1:8480:80"
+  api1: *local
+  api2: *local
+  worker: *local
+  seed: *local
+  smoke: *local

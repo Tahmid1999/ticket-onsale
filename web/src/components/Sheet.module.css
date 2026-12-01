@@ -1,0 +1,48 @@
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  max-height: 72vh;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--rule);
+  border-radius: 14px 14px 0 0;
+  background: var(--panel);
+}
+
+.summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 64px;
+  padding: 16px 16px 12px;
+  border: 0;
+  border-radius: 14px 14px 0 0;
+  font-weight: 650;
+  touch-action: none;
+}
+
+.grip {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 36px;
+  height: 4px;
+  margin-left: -18px;
+  border-radius: 2px;
+  background: var(--rule);
+}
+
+.body {
+  overflow-y: auto;
+  padding: 0 16px 20px;
+  outline: none;
+}
+
+.body > * + * {
+  margin-top: 12px;
+}

@@ -1,0 +1,41 @@
+.ring {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  margin: 6px 0 10px;
+}
+
+.ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.track,
+.left {
+  fill: none;
+  stroke-width: 7;
+}
+
+.track {
+  stroke: var(--rule);
+}
+
+.left {
+  stroke: var(--pick);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.5s linear;
+}
+
+.warn .left {
+  stroke: var(--paying);
+}
+
+.inside {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+}

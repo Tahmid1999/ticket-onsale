@@ -1,0 +1,168 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Throwaway values: the suites only need them to exist. Nothing here reaches a real service.
+  COOKIE_SECRET: ci-cookie-secret
+  ADMISSION_SECRET: ci-admission-secret
+  STUB_WEBHOOK_SECRET: ci-stub-webhook-secret
+  BOT_KEY: ci-bot-key
+
+jobs:
+  api:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      # Ports are the ones .env.example and the suites expect.
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres_dev_only
+        ports:
+          - 5450:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+      redis:
+        image: redis:7.4
+        ports:
+          - 6390:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+      - name: Create the roles and databases
+        working-directory: .
+        run: |
+          PGPASSWORD=postgres_dev_only psql -h 127.0.0.1 -p 5450 -U postgres -v ON_ERROR_STOP=1 -f deploy/pg-init.sql
+          cp .env.example api/.env
+      - run: npm ci
+      - run: npx eslint "{src,test}/**/*.ts" --max-warnings 0
+      - run: npx tsc --noEmit
+      - run: npm test
+      - run: npm run test:e2e
+
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # Its own Postgres and Redis: the web suite resets tickets_test and would collide with the
+    # api job's e2e if they shared a database.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres_dev_only
+        ports:
+          - 5450:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+      redis:
+        image: redis:7.4
+        ports:
+          - 6390:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            api/package-lock.json
+            web/package-lock.json
+      - name: Create the roles and databases
+        run: |
+          PGPASSWORD=postgres_dev_only psql -h 127.0.0.1 -p 5450 -U postgres -v ON_ERROR_STOP=1 -f deploy/pg-init.sql
+          cp .env.example api/.env
+      # The Playwright webServer starts the API from api/ with ts-node.
+      - run: npm ci
+        working-directory: api
+      - run: npm ci
+        working-directory: web
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - run: npm run test:e2e
+        working-directory: web
+      - name: Keep Playwright traces from a failed run
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-traces
+          path: web/test-results
+          retention-days: 7
+
+  terraform:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.14.9
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate
+
+  # A job-level `if` cannot read secrets, so a tiny job reports whether the token exists.
+  tokens:
+    runs-on: ubuntu-24.04
+    outputs:
+      present: ${{ steps.check.outputs.present }}
+    steps:
+      - id: check
+        env:
+          CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -n "$CLOUDFLARE" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # State is local, so this has none: the plan shows every resource as new. It proves the
+  # token works and the zone lookup finds tahmidalavi.com; the real diff is read on his PC.
+  plan:
+    needs: [terraform, tokens]
+    if: needs.tokens.outputs.present == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      TF_VAR_vps_ip: ${{ vars.VPS_IP }}
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.14.9
+      - run: terraform init -input=false
+      - run: terraform plan -input=false -lock=false

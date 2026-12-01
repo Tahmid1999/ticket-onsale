@@ -1,0 +1,73 @@
+.queue {
+  max-width: 560px;
+  padding: 20px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.queue h2 {
+  font-size: 12px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.queue p + p,
+.queue p + button {
+  margin-top: 8px;
+}
+
+.place {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.ahead {
+  font-family: var(--mono);
+  font-size: 56px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.aheadLabel {
+  color: var(--muted);
+}
+
+.bar {
+  height: 6px;
+  margin: 16px 0 12px;
+  border-radius: 3px;
+  background: var(--rule);
+  overflow: hidden;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--pick);
+  transition: width 0.6s ease-out;
+}
+
+.line {
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.queue h2:focus {
+  outline: none;
+}
+
+.queue h2:focus-visible {
+  outline: 2px solid var(--text);
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 14px;
+}
