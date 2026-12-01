@@ -83,6 +83,9 @@
       "sold": "verkauft"
     },
     "legend": "Legende",
+    "view": "Saalansicht",
+    "view3d": "3D-Saal",
+    "viewFlat": "Flach",
     "prices": "Preise inkl. MwSt."
   },
   "pick": {

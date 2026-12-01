@@ -264,3 +264,52 @@ test('the queue of an ended show says so instead of "you lost your place"', asyn
   await page.goto(showPath('de', process.env.ENDED_SHOW_ID));
   await expect(page.getByText('Diese Show ist vorbei.')).toBeVisible();
 });
+
+test('the hall fits the page at phone, tablet and desktop widths', async ({ page }) => {
+  for (const [width, height] of [
+    [1280, 800],
+    [768, 1024],
+    [375, 812],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(showPath('en'));
+    await expect(page.getByRole('grid', { name: 'Seats' })).toBeVisible();
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(wide, `${width} px`).toBeLessThanOrEqual(width);
+    // In both views every seat is drawn inside the hall's box: none clipped at the sides
+    // or the near rows.
+    for (const view of ['3D hall', 'Flat']) {
+      await page.getByRole('button', { name: view }).click();
+      await page.waitForTimeout(700);
+      const outside = await page.evaluate(() => {
+        const hall = document.querySelector('[data-testid="hall-frame"]')!.getBoundingClientRect();
+        return [...document.querySelectorAll('[role="gridcell"]')]
+          .map((c) => c.getBoundingClientRect())
+          .filter((r) => r.left < hall.left || r.right > hall.right || r.top < hall.top || r.bottom > hall.bottom)
+          .length;
+      });
+      expect(outside, `${width} px, ${view}`).toBe(0);
+    }
+  }
+});
+
+test('3D and Flat show the same picks, and the choice is kept', async ({ page }) => {
+  await page.goto(showPath('en'));
+  // A seat no other test in this file touches.
+  const seat = page.getByRole('gridcell', { name: 'L, row C, seat 5, €42.00, free' });
+  await seat.focus();
+  await page.keyboard.press('Enter');
+  const picked = page.getByRole('gridcell', { name: 'L, row C, seat 5, €42.00, picked' });
+  await expect(picked).toBeFocused();
+  await expect(page.getByRole('button', { name: '3D hall' })).toHaveAttribute('aria-pressed', 'true');
+
+  await page.getByRole('button', { name: 'Flat' }).click();
+  await expect(page.getByRole('button', { name: 'Flat' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(picked).toBeVisible();
+  // Back on the map, the roving tab stop is still the seat the fan was on.
+  await expect(picked).toHaveAttribute('tabindex', '0');
+
+  await page.reload();
+  await expect(page.getByRole('grid', { name: 'Seats' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Flat' })).toHaveAttribute('aria-pressed', 'true');
+});

@@ -25,7 +25,7 @@ function RaceMap({ showId, name, socket }: { showId: string; name: string; socke
   return (
     <section aria-label={name} className={styles.map}>
       {live ? (
-        <SeatMap seats={seats} lookOf={lookOf} heading={name} />
+        <SeatMap seats={seats} lookOf={lookOf} heading={name} size="small" />
       ) : (
         <>
           <h2 className={styles.mapName}>{name}</h2>

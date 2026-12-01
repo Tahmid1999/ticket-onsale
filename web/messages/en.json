@@ -83,6 +83,9 @@
       "sold": "sold"
     },
     "legend": "Key",
+    "view": "Hall view",
+    "view3d": "3D hall",
+    "viewFlat": "Flat",
     "prices": "Prices incl. VAT"
   },
   "pick": {

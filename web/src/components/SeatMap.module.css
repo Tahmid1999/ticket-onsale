@@ -1,17 +1,13 @@
-/* 24 px pitch: WCAG 2.2 target size. A parent may set --seat, --seat-gap and --seat-font
-   for a read-only map where nothing is a target. */
 .wrap {
-  --pitch: calc(var(--seat, 20px) + var(--seat-gap, 4px));
-  --aisle: 10px;
   min-width: 0;
 }
 
 .heading {
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   font-size: 13px;
   font-weight: 650;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   color: var(--muted);
 }
 
@@ -23,86 +19,144 @@
   outline: 2px solid var(--text);
 }
 
-.scroll {
-  overflow-x: auto;
-  padding-bottom: 4px;
+/* The hall: one floor plane, leaned back from the viewer, with every seat standing on it.
+   The floor keeps its drawn size and is scaled to the column by --fit. */
+.hall {
+  position: relative;
+  overflow: hidden;
+  perspective: var(--perspective);
+  perspective-origin: 50% 0%;
 }
 
-.stage,
-.sections,
-.grid {
-  width: max-content;
-  margin-left: calc(var(--pitch) + 2px);
+.floor {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 980px;
+  height: 620px;
+  margin-left: -490px;
+  transform-origin: 50% 0%;
+  transform-style: preserve-3d;
 }
 
-.stage {
-  width: calc(50 * var(--pitch) - var(--seat-gap, 4px) + 2 * var(--aisle));
-  margin-bottom: 8px;
-  padding: 2px 0;
-  border-bottom: 2px solid var(--text);
-  text-align: center;
-  font-size: 12px;
-  letter-spacing: 0.2em;
-  font-weight: 650;
+.moving .floor {
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.sections {
-  display: flex;
-  gap: var(--aisle);
-  margin-bottom: 4px;
-  color: var(--muted);
-  font-size: 12px;
+.tilt .floor {
+  /* scale3d, not scale: depth must shrink with the rest or the near rows grow at small sizes. */
+  transform: scale3d(var(--fit), var(--fit), var(--fit)) rotateX(var(--tilt));
 }
 
-.w15 {
-  width: calc(15 * var(--pitch) - var(--seat-gap, 4px));
+.flat .floor {
+  transform: scale(var(--fit));
 }
 
-.w20 {
-  width: calc(20 * var(--pitch) - var(--seat-gap, 4px));
+.flat {
+  perspective: none;
 }
 
 .grid {
-  margin-left: 0;
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
 }
 
 .row {
-  display: flex;
-  gap: var(--seat-gap, 4px);
-  align-items: center;
-  margin-bottom: var(--seat-gap, 4px);
+  display: contents;
+}
+
+.stage {
+  position: absolute;
+  top: 0;
+  left: 190px;
+  width: 600px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #343a4c;
+  border-radius: 0 0 300px 300px / 0 0 44px 44px;
+  background: #1c2030;
+  color: #b8bdcb;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.5em;
+  transform-style: preserve-3d;
+}
+
+/* The stage lip stands up at the front edge, so the tilted floor reads as a room. */
+.stage::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 24px;
+  background: #262b3d;
+  transform-origin: top;
+  transform: rotateX(-90deg);
+}
+
+.flat .stage::after {
+  display: none;
+}
+
+.section {
+  position: absolute;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .rowName {
-  width: calc(var(--pitch) - var(--seat-gap, 4px) + 2px);
-  color: var(--muted);
+  position: absolute;
+  width: 20px;
+  color: #6b7285;
+  font-family: var(--mono);
   font-size: 12px;
+  line-height: 13px;
   text-align: center;
 }
 
+/* A seat is a cushion (the cell) and a backrest (::before) that stands up from the edge
+   nearest the viewer. Flat lays the backrest down. */
 .seat {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: var(--seat, 20px);
-  height: var(--seat, 20px);
-  border: 1.5px solid var(--muted);
-  border-radius: 3px 3px 6px 6px;
-  background: var(--paper);
-  font-size: var(--seat-font, 11px);
-  line-height: 1;
+  --c: var(--t2);
+  --d: var(--t2d);
+  position: absolute;
+  width: 15px;
+  height: 13px;
+  border-radius: 3px 3px 4px 4px;
+  background: var(--c);
+  transform-style: preserve-3d;
   cursor: default;
   user-select: none;
-  transition: background-color 120ms linear;
 }
 
+.seat::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  bottom: 0;
+  height: 12px;
+  border-radius: 4px 4px 2px 2px;
+  background: var(--d);
+  transform-origin: bottom;
+  transform: rotateX(-78deg);
+}
+
+.flat .seat::before {
+  height: 4px;
+  transform: none;
+}
+
+/* No movement on hover: a seat that moves would slip out from under the pointer. */
+.seat:hover,
 .seat:focus-visible {
-  outline: 2px solid var(--text);
+  outline: 2px solid var(--pick);
   outline-offset: 1px;
-}
-
-.aisle {
-  margin-left: var(--aisle);
 }
 
 .free,
@@ -110,128 +164,175 @@
   cursor: pointer;
 }
 
-.free:hover {
-  background: var(--tint);
+.free[data-tier='1'] {
+  --c: var(--t1);
+  --d: var(--t1d);
+}
+
+.free[data-tier='3'] {
+  --c: var(--t3);
+  --d: var(--t3d);
 }
 
 .picked {
-  border: 2px solid var(--ink);
-  color: var(--ink);
+  --c: var(--pick);
+  --d: var(--pickd);
 }
 
-.picked::after {
-  content: '✓';
-  font-weight: 700;
-}
-
+/* Held by someone else: grey with two bars, so it reads apart from sold without colour. */
 .held {
-  border-color: var(--sold);
-  background: repeating-linear-gradient(-45deg, var(--sold) 0 1.5px, var(--paper) 1.5px 4px);
+  --c: #3a4152;
+  --d: #2e3443;
+}
+
+.held::after {
+  content: '';
+  position: absolute;
+  inset: 3px 3px;
+  border-top: 2px solid #5b6478;
+  border-bottom: 2px solid #5b6478;
 }
 
 .yours {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--bg);
-}
-
-.yours::after {
-  content: '◆';
-  font-size: 13px;
+  --c: var(--pick);
+  --d: var(--pickd);
+  outline: 2px solid var(--t2);
+  outline-offset: 1px;
 }
 
 .paying {
-  border-color: var(--paying);
-  background: var(--paying);
-  color: var(--text);
-}
-
-.paying::after {
-  content: '€';
-  font-weight: 700;
+  --c: var(--paying);
+  --d: var(--t2d);
+  outline: 2px solid var(--pick);
+  outline-offset: 1px;
 }
 
 .sold {
-  border-color: var(--sold);
-  background: var(--sold);
-  color: var(--text);
+  --c: var(--sold);
+  --d: var(--soldd);
 }
 
+/* A mark as well as a colour: sold must not depend on telling two greys apart. */
 .sold::after {
   content: '✕';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #7a8194;
+  font-size: 9px;
   font-weight: 700;
+  line-height: 1;
 }
 
-/* Windows high contrast would flatten every fill to the same Canvas colour, and sold would
-   look like free. System colours keep each look apart, glyphs included. */
-@media (forced-colors: active) {
-  .seat {
-    forced-color-adjust: none;
-    border-color: CanvasText;
-    background: Canvas;
-    color: CanvasText;
-  }
-
-  .picked {
-    border-color: Highlight;
-    color: Highlight;
-  }
-
-  .held {
-    background: repeating-linear-gradient(-45deg, CanvasText 0 1.5px, Canvas 1.5px 4px);
-  }
-
-  .yours {
-    background: CanvasText;
-    color: Canvas;
-  }
-
-  .paying {
-    border-color: Highlight;
-    background: Highlight;
-    color: HighlightText;
-  }
-
-  .sold {
-    border-color: GrayText;
-    background: GrayText;
-    color: Canvas;
-  }
-}
-
-.help,
-.readout {
+.help {
   margin-top: 6px;
   color: var(--muted);
   font-size: 13px;
 }
 
 .readout {
-  min-height: 1.45em;
+  min-height: 1.5em;
   margin-top: 2px;
-  color: var(--text);
   font-family: var(--mono);
+  font-size: 13px;
+}
+
+.under {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  margin-top: 8px;
 }
 
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
-  margin: 8px 0 0;
+  gap: 6px 16px;
+  margin: 0;
   padding: 0;
   list-style: none;
   font-size: 13px;
+  color: var(--muted);
 }
 
 .legend li {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .key {
-  width: 16px;
-  height: 16px;
-  font-size: 10px;
-  cursor: default;
+  position: relative;
+  display: inline-block;
+}
+
+.key::before {
+  transform: none;
+  height: 4px;
+}
+
+.views {
+  display: inline-flex;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.views button {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.views button[aria-pressed='true'] {
+  background: var(--raised);
+  color: var(--text);
+}
+
+.small .section,
+.small .rowName {
+  font-size: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floor {
+    transition: none;
+  }
+}
+
+/* Windows high contrast flattens every fill to Canvas, and sold would look like free.
+   System colours keep the looks apart. */
+@media (forced-colors: active) {
+  .seat {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+
+  .seat::before {
+    background: CanvasText;
+  }
+
+  .picked,
+  .yours {
+    background: Highlight;
+  }
+
+  .paying {
+    background: HighlightText;
+    outline-color: Highlight;
+  }
+
+  .sold {
+    background: GrayText;
+  }
+
+  .sold::after {
+    color: Canvas;
+  }
 }

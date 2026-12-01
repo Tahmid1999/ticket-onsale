@@ -80,14 +80,9 @@
   }
 }
 
-/* The whole hall fits the column at any width: the map is 51 seat pitches plus about
-   72 px of row names and aisles. Nothing on it is a target, so seats may go small. */
+/* The hall scales itself to the column; nothing on it is a target here. */
 .map {
-  container-type: inline-size;
   min-width: 0;
-  --seat-gap: 1px;
-  --seat: clamp(4px, (100cqi - 76px) / 51, 12px);
-  --seat-font: calc(var(--seat) * 0.85);
 }
 
 .mapName {

@@ -1,7 +1,16 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from 'react';
+import { hallFit, PERSPECTIVE, seatPosition, TILT_DEG, tierOf } from '@/hall';
 import { useSeatNames } from '@/seat-names';
 import { gridRows, SECTIONS, type SeatLook, type SeatView } from '@/seats';
 import styles from './SeatMap.module.css';
@@ -15,13 +24,26 @@ type Props = {
   // instead of falling back to the top of the page.
   focusHeading?: boolean;
   heading?: string;
+  // Race halls: no view switch of their own, they follow the one the fan last chose.
+  size?: 'full' | 'small';
 };
+
+type View = '3d' | 'flat';
 
 const LEGEND: SeatLook[] = ['free', 'picked', 'held', 'yours', 'paying', 'sold'];
 // Nothing on a read-only map is the viewer's, so picked and yours never show.
 const WATCH_LEGEND: SeatLook[] = ['free', 'held', 'paying', 'sold'];
+const VIEW_KEY = 'hall:view';
 
-export function SeatMap({ seats, lookOf, onToggle, focusHeading, heading: title }: Props) {
+function storedView(): View {
+  try {
+    return localStorage.getItem(VIEW_KEY) === 'flat' ? 'flat' : '3d';
+  } catch {
+    return '3d';
+  }
+}
+
+export function SeatMap({ seats, lookOf, onToggle, focusHeading, heading: title, size = 'full' }: Props) {
   const t = useTranslations('map');
   const states = onToggle ? 'state' : 'watch';
   const names = useSeatNames();
@@ -29,19 +51,42 @@ export function SeatMap({ seats, lookOf, onToggle, focusHeading, heading: title 
   const rows = useMemo(() => gridRows(seats), [seats]);
   const [at, setAt] = useState({ r: 0, c: 0 });
   const [hover, setHover] = useState<SeatView | null>(null);
+  const [view, setView] = useState<View>('3d');
+  const [width, setWidth] = useState(1064);
+  // Set for the length of the lean animation only: a resize must not animate the floor.
+  const [moving, setMoving] = useState(false);
   const cells = useRef(new Map<string, HTMLDivElement>());
-  const scroller = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (focusHeading) heading.current?.focus();
   }, [focusHeading]);
 
-  // On a phone only a slice of the hall fits; start on the centre block, not the left wall.
-  useEffect(() => {
-    const el = scroller.current;
-    if (el) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+  // Read after mount: the server render has no storage, and both renders must match.
+  useEffect(() => setView(storedView()), []);
+
+  // The whole hall always fits the column, so nothing on the page scrolls sideways. Measured
+  // before the first paint, so the floor never shows at the wrong size.
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const measure = () => setWidth(el.clientWidth);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
   }, []);
+
+  const choose = (v: View) => {
+    if (v === view) return;
+    setMoving(true);
+    setTimeout(() => setMoving(false), 600);
+    setView(v);
+    try {
+      localStorage.setItem(VIEW_KEY, v);
+    } catch {}
+  };
 
   const move = (r: number, c: number) => {
     const row = Math.min(Math.max(r, 0), rows.length - 1);
@@ -70,63 +115,102 @@ export function SeatMap({ seats, lookOf, onToggle, focusHeading, heading: title 
 
   const focusedSeat = rows[at.r]?.[at.c];
   const shown = hover ?? focusedSeat;
+  const { fit, height } = hallFit(width, view);
 
   return (
-    <div className={styles.wrap}>
+    <div className={`${styles.wrap} ${size === 'small' ? styles.small : ''}`}>
       <h2 ref={heading} tabIndex={-1} className={styles.heading}>
         {title ?? t('heading')}
       </h2>
-      <div className={styles.scroll} ref={scroller}>
-        <div className={styles.stage}>{t('stage')}</div>
-        <div className={styles.sections} aria-hidden="true">
-          {SECTIONS.map((s) => (
-            <span key={s.id} className={styles[`w${s.seats}`]}>
-              {t('section', { section: s.id, door: s.door })}
-            </span>
-          ))}
-        </div>
-        <div
-          role="grid"
-          aria-label={t('label')}
-          aria-describedby={helpId}
-          aria-readonly={onToggle ? undefined : true}
-          aria-multiselectable={onToggle ? true : undefined}
-          className={styles.grid}
-          onMouseLeave={() => setHover(null)}
-        >
-          {rows.map((row, r) => (
-            <div role="row" key={r} className={styles.row}>
-              <span role="rowheader" aria-label={t('row', { row: row[0]?.row })} className={styles.rowName}>
-                {row[0]?.row}
+      <div
+        ref={box}
+        data-testid="hall-frame"
+        className={`${styles.hall} ${view === '3d' ? styles.tilt : styles.flat} ${moving ? styles.moving : ''}`}
+        style={{
+          height,
+          ['--fit' as string]: fit,
+          ['--tilt' as string]: `${TILT_DEG}deg`,
+          ['--perspective' as string]: `${PERSPECTIVE}px`,
+        }}
+        onMouseLeave={() => setHover(null)}
+      >
+        <div className={styles.floor}>
+          <div className={styles.stage}>{t('stage')}</div>
+          {SECTIONS.map((s) => {
+            const first = seatPosition({ section: s.id, rowIndex: 0, number: 1 });
+            const last = seatPosition({ section: s.id, rowIndex: 0, number: s.seats });
+            return (
+              <span
+                key={s.id}
+                aria-hidden="true"
+                className={styles.section}
+                style={{ left: first.x, width: last.x - first.x + 15, top: first.y - 26 }}
+              >
+                {t('section', { section: s.id, door: s.door })}
               </span>
-              {row.map((seat, c) => {
-                const look = lookOf(seat);
-                const open = look === 'free' || look === 'picked';
-                return (
-                  <div
-                    key={seat.id}
-                    ref={(el) => {
-                      if (el) cells.current.set(`${r}:${c}`, el);
-                      else cells.current.delete(`${r}:${c}`);
-                    }}
-                    role="gridcell"
-                    tabIndex={r === at.r && c === at.c ? 0 : -1}
-                    aria-label={names.full(seat, look, states)}
-                    aria-selected={onToggle && open ? look === 'picked' : undefined}
-                    aria-disabled={onToggle && !open ? true : undefined}
-                    className={`${styles.seat} ${styles[look]} ${seat.number === 1 && c > 0 ? styles.aisle : ''}`}
-                    onClick={() => {
-                      setAt({ r, c });
-                      onToggle?.(seat);
-                    }}
-                    onFocus={() => setAt({ r, c })}
-                    onKeyDown={(e) => onKey(e, r, c, seat)}
-                    onMouseEnter={() => setHover(seat)}
-                  />
-                );
-              })}
-            </div>
-          ))}
+            );
+          })}
+          <div
+            role="grid"
+            aria-label={t('label')}
+            aria-describedby={helpId}
+            aria-readonly={onToggle ? undefined : true}
+            aria-multiselectable={onToggle ? true : undefined}
+            className={styles.grid}
+          >
+            {rows.map((row, r) => {
+              const left = row[0] && seatPosition(row[0]);
+              const right = row.at(-1) && seatPosition(row.at(-1)!);
+              return (
+                <div role="row" key={r} className={styles.row}>
+                  <span
+                    role="rowheader"
+                    aria-label={t('row', { row: row[0]?.row })}
+                    className={styles.rowName}
+                    style={left && { left: left.x - 26, top: left.y }}
+                  >
+                    {row[0]?.row}
+                  </span>
+                  {row.map((seat, c) => {
+                    const look = lookOf(seat);
+                    const open = look === 'free' || look === 'picked';
+                    const p = seatPosition(seat);
+                    return (
+                      <div
+                        key={seat.id}
+                        ref={(el) => {
+                          if (el) cells.current.set(`${r}:${c}`, el);
+                          else cells.current.delete(`${r}:${c}`);
+                        }}
+                        role="gridcell"
+                        tabIndex={r === at.r && c === at.c ? 0 : -1}
+                        aria-label={names.full(seat, look, states)}
+                        aria-selected={onToggle && open ? look === 'picked' : undefined}
+                        aria-disabled={onToggle && !open ? true : undefined}
+                        data-tier={tierOf(seat.priceCents)}
+                        className={`${styles.seat} ${styles[look]}`}
+                        style={{ left: p.x, top: p.y, transform: `rotateZ(${p.angle.toFixed(2)}deg)` }}
+                        onClick={() => {
+                          setAt({ r, c });
+                          onToggle?.(seat);
+                        }}
+                        onFocus={() => setAt({ r, c })}
+                        onKeyDown={(e) => onKey(e, r, c, seat)}
+                        onMouseEnter={() => setHover(seat)}
+                      />
+                    );
+                  })}
+                  <span
+                    aria-hidden="true"
+                    className={styles.rowName}
+                    style={right && { left: right.x + 26, top: right.y }}
+                  >
+                    {row[0]?.row}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
       <p id={helpId} className={styles.help}>
@@ -135,14 +219,25 @@ export function SeatMap({ seats, lookOf, onToggle, focusHeading, heading: title 
       <p className={styles.readout} aria-hidden="true">
         {shown ? names.full(shown, lookOf(shown), states) : ' '}
       </p>
-      <ul className={styles.legend} aria-label={t('legend')}>
-        {(onToggle ? LEGEND : WATCH_LEGEND).map((look) => (
-          <li key={look}>
-            <span className={`${styles.seat} ${styles[look]} ${styles.key}`} aria-hidden="true" />
-            {t(`${states}.${look}`)}
-          </li>
-        ))}
-      </ul>
+      <div className={styles.under}>
+        <ul className={styles.legend} aria-label={t('legend')}>
+          {(onToggle ? LEGEND : WATCH_LEGEND).map((look) => (
+            <li key={look}>
+              <span className={`${styles.seat} ${styles[look]} ${styles.key}`} data-tier={2} aria-hidden="true" />
+              {t(`${states}.${look}`)}
+            </li>
+          ))}
+        </ul>
+        {size === 'full' && (
+          <div className={styles.views} role="group" aria-label={t('view')}>
+            {(['3d', 'flat'] as const).map((v) => (
+              <button key={v} type="button" aria-pressed={view === v} onClick={() => choose(v)}>
+                {t(v === '3d' ? 'view3d' : 'viewFlat')}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
