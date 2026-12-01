@@ -313,3 +313,19 @@ test('3D and Flat show the same picks, and the choice is kept', async ({ page })
   await expect(page.getByRole('grid', { name: 'Seats' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Flat' })).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('a seat card shows where the seat is and its view of the stage', async ({ page }) => {
+  await page.goto(showPath('en'));
+  await page.getByRole('gridcell', { name: 'C, row E, seat 4, €58.00, free' }).focus();
+  const card = page.getByTestId('seat-card');
+  await expect(card).toBeVisible();
+  // Seat 4 of 20: 3 seats to the left aisle, 16 to the right; the nearer counts.
+  for (const text of ['C · Row E · Seat 4', '€58.00', 'Door 2', '3 from the aisle', 'free']) {
+    await expect(card).toContainText(text);
+  }
+  await expect(card.locator('svg')).toBeVisible();
+  // Only the seat's own name speaks; the card repeats it for the eye.
+  await expect(card).toHaveAttribute('aria-hidden', 'true');
+  await page.keyboard.press('ArrowRight');
+  await expect(card).toContainText('C · Row E · Seat 5');
+});

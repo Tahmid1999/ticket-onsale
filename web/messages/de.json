@@ -88,6 +88,12 @@
     "viewFlat": "Flach",
     "prices": "Preise inkl. MwSt."
   },
+  "card": {
+    "where": "{section} · Reihe {row} · Platz {number}",
+    "door": "Eingang {door}",
+    "aisle": "{count, plural, =0 {am Gang} other {# vom Gang}}",
+    "view": "Blick von diesem Platz, ungefähr"
+  },
   "pick": {
     "heading": "Plätze",
     "best": "{count} beste freie Plätze · Block {section}, Reihe {row}, je {price}",

@@ -22,6 +22,7 @@ import { useLiveSeats } from '@/live';
 import { useSeatNames } from '@/seat-names';
 import { seatViews, type SeatLook, type SeatView } from '@/seats';
 import { PayStep } from './PayStep';
+import { SeatCard } from './SeatCard';
 import { QueueView } from './QueueView';
 import { SeatList } from './SeatList';
 import { SeatMap } from './SeatMap';
@@ -88,6 +89,7 @@ export function ShowFlow({ showId }: { showId: string }) {
   const [hold, setHold] = useState<Hold | null>(null);
   const [payment, setPayment] = useState<Payment | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
+  const [looking, setLooking] = useState<{ id: string; at: DOMRect } | null>(null);
   const [busy, setBusy] = useState(false);
   const [acted, setActed] = useState(false);
   const [lapsed, setLapsed] = useState(false);
@@ -354,6 +356,16 @@ export function ShowFlow({ showId }: { showId: string }) {
     } else backToQueue();
   };
 
+  // The card is placed from the seat's box at the moment it was looked at; once the page
+  // scrolls that box is somewhere else.
+  useEffect(() => {
+    if (!looking) return;
+    const away = () => setLooking(null);
+    addEventListener('scroll', away, { passive: true, once: true });
+    return () => removeEventListener('scroll', away);
+  }, [looking]);
+  const lookedAt = looking ? seats.find((s) => s.id === looking.id) : undefined;
+
   const saved = phase === 'tickets' && !show ? savedTickets(showId)?.show : null;
   const title = show?.title ?? saved?.title;
 
@@ -422,6 +434,9 @@ export function ShowFlow({ showId }: { showId: string }) {
                 lookOf={lookOf}
                 onToggle={toggle}
                 focusHeading={arrived === 'seats' && !hold}
+                onSeatFocus={(s, el) =>
+                  setLooking(s && el ? { id: s.id, at: el.getBoundingClientRect() } : null)
+                }
               />
               <p className={styles.prices}>
                 {t('map.prices')}:{' '}
@@ -458,6 +473,10 @@ export function ShowFlow({ showId }: { showId: string }) {
         ) : (
           <p className={styles.muted}>{t('show.loading')}</p>
         ))}
+
+      {phase === 'seats' && lookedAt && (
+        <SeatCard seat={lookedAt} look={lookOf(lookedAt)} anchor={looking!.at} />
+      )}
 
       {phase === 'tickets' && <TicketView showId={showId} show={show} onDropped={dropped} />}
     </div>

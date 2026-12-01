@@ -88,6 +88,12 @@
     "viewFlat": "Flat",
     "prices": "Prices incl. VAT"
   },
+  "card": {
+    "where": "{section} · Row {row} · Seat {number}",
+    "door": "Door {door}",
+    "aisle": "{count, plural, =0 {on the aisle} other {# from the aisle}}",
+    "view": "View from this seat, roughly"
+  },
   "pick": {
     "heading": "Seats",
     "best": "{count} best available · Block {section}, row {row}, {price} each",

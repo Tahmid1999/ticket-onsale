@@ -26,6 +26,9 @@ type Props = {
   heading?: string;
   // Race halls: no view switch of their own, they follow the one the fan last chose.
   size?: 'full' | 'small';
+  // The seat the fan is looking at (hover, keyboard focus or a tap), with its element so a
+  // card can be placed next to it; null when they look away.
+  onSeatFocus?: (seat: SeatView | null, el: HTMLElement | null) => void;
 };
 
 type View = '3d' | 'flat';
@@ -43,7 +46,15 @@ function storedView(): View {
   }
 }
 
-export function SeatMap({ seats, lookOf, onToggle, focusHeading, heading: title, size = 'full' }: Props) {
+export function SeatMap({
+  seats,
+  lookOf,
+  onToggle,
+  focusHeading,
+  heading: title,
+  size = 'full',
+  onSeatFocus,
+}: Props) {
   const t = useTranslations('map');
   const states = onToggle ? 'state' : 'watch';
   const names = useSeatNames();
@@ -58,6 +69,8 @@ export function SeatMap({ seats, lookOf, onToggle, focusHeading, heading: title,
   const cells = useRef(new Map<string, HTMLDivElement>());
   const heading = useRef<HTMLHeadingElement>(null);
   const box = useRef<HTMLDivElement>(null);
+  // A tapped seat keeps its card until the next tap; a hovered one only while hovered.
+  const pointer = useRef('mouse');
 
   useEffect(() => {
     if (focusHeading) heading.current?.focus();
@@ -132,7 +145,10 @@ export function SeatMap({ seats, lookOf, onToggle, focusHeading, heading: title,
           ['--tilt' as string]: `${TILT_DEG}deg`,
           ['--perspective' as string]: `${PERSPECTIVE}px`,
         }}
-        onMouseLeave={() => setHover(null)}
+        onMouseLeave={() => {
+          setHover(null);
+          if (pointer.current !== 'touch') onSeatFocus?.(null, null);
+        }}
       >
         <div className={styles.floor}>
           <div className={styles.stage}>{t('stage')}</div>
@@ -157,6 +173,10 @@ export function SeatMap({ seats, lookOf, onToggle, focusHeading, heading: title,
             aria-readonly={onToggle ? undefined : true}
             aria-multiselectable={onToggle ? true : undefined}
             className={styles.grid}
+            onBlur={(e) => {
+              const into = e.relatedTarget as Node | null;
+              if (pointer.current !== 'touch' && !e.currentTarget.contains(into)) onSeatFocus?.(null, null);
+            }}
           >
             {rows.map((row, r) => {
               const left = row[0] && seatPosition(row[0]);
@@ -190,13 +210,24 @@ export function SeatMap({ seats, lookOf, onToggle, focusHeading, heading: title,
                         data-tier={tierOf(seat.priceCents)}
                         className={`${styles.seat} ${styles[look]}`}
                         style={{ left: p.x, top: p.y, transform: `rotateZ(${p.angle.toFixed(2)}deg)` }}
-                        onClick={() => {
+                        onPointerDown={(e) => (pointer.current = e.pointerType)}
+                        onClick={(e) => {
                           setAt({ r, c });
                           onToggle?.(seat);
+                          if (pointer.current === 'touch') onSeatFocus?.(seat, e.currentTarget);
                         }}
-                        onFocus={() => setAt({ r, c })}
-                        onKeyDown={(e) => onKey(e, r, c, seat)}
-                        onMouseEnter={() => setHover(seat)}
+                        onFocus={(e) => {
+                          setAt({ r, c });
+                          onSeatFocus?.(seat, e.currentTarget);
+                        }}
+                        onKeyDown={(e) => {
+                          pointer.current = 'keyboard';
+                          onKey(e, r, c, seat);
+                        }}
+                        onMouseEnter={(e) => {
+                          setHover(seat);
+                          if (pointer.current !== 'touch') onSeatFocus?.(seat, e.currentTarget);
+                        }}
                       />
                     );
                   })}
