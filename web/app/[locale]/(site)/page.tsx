@@ -35,7 +35,11 @@ export default async function Race({ params }: { params: Promise<{ locale: strin
       <RaceBoard />
       <p className={styles.links}>
         {/* No demo show, no link and no message: a fan has nothing to do about it. */}
-        {show && <Link href={`/shows/${show}`}>{t('buy')} →</Link>}
+        {show && (
+          <Link href={`/shows/${show}`} className={styles.buy}>
+            {t('buy')} →
+          </Link>
+        )}
         {/* The organizer flow is slice 2; a link to it now would go nowhere. */}
         <span className={styles.later}>
           {t('own')} <span className={styles.tag}>{t('later')}</span>

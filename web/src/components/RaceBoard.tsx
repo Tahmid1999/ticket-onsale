@@ -6,6 +6,7 @@ import { ApiError, raceNow, startRace, type RaceStore, type RaceView } from '@/a
 import type { Socket } from 'socket.io-client';
 import { pageSocket, useLiveSeats } from '@/live';
 import { seatViews, type SeatView } from '@/seats';
+import { RaceChart } from './RaceChart';
 import { SeatMap } from './SeatMap';
 import styles from './RaceBoard.module.css';
 
@@ -15,24 +16,30 @@ const BOTS = 2000;
 
 const lookOf = (s: SeatView) => s.status;
 
-function RaceMap({ showId, name, socket }: { showId: string; name: string; socket: Socket }) {
+type MapProps = { showId: string; name: string; socket: Socket; doubled: RaceStore['doubled'] };
+
+function RaceMap({ showId, name, socket, doubled }: MapProps) {
   const t = useTranslations('race');
   const live = useLiveSeats(showId, true, socket);
   const rows = live?.rows;
   const status = live?.status;
   const seats = useMemo(() => (rows && status ? seatViews(rows, status) : []), [rows, status]);
+  const times = useMemo(() => new Map(doubled), [doubled]);
 
   return (
-    <section aria-label={name} className={styles.map}>
+    <div className={styles.map}>
       {live ? (
-        <SeatMap seats={seats} lookOf={lookOf} heading={name} size="small" />
+        <SeatMap
+          seats={seats}
+          lookOf={lookOf}
+          heading={name}
+          size="small"
+          timesOf={(s) => times.get(s.id)}
+        />
       ) : (
-        <>
-          <h2 className={styles.mapName}>{name}</h2>
-          <p className={styles.muted}>{t('loadingMap')}</p>
-        </>
+        <p className={styles.muted}>{t('loadingMap')}</p>
       )}
-    </section>
+    </div>
   );
 }
 
@@ -161,55 +168,44 @@ export function RaceBoard() {
       </p>
       {down && <p className={styles.down}>{t('down')}</p>}
 
-      <table className={styles.counters}>
-        <caption>{t('caption')}</caption>
-        <thead>
-          <tr>
-            <td />
-            {stores.map(([name]) => (
-              <th key={name} scope="col">
-                {name}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {lines.map(({ label, pick, failure, plus }) => (
-            <tr key={label}>
-              <th scope="row">{label}</th>
-              {stores.map(([name, store]) => {
-                if (!store) return <td key={name}>{t('none')}</td>;
-                const n = pick(store);
-                // Above zero is a store failing a fan: the one thing on the page in red.
-                const bad = failure && n > 0;
-                return (
-                  <td key={name} className={bad ? styles.bad : undefined}>
-                    {plus && n > 0 ? '+' : ''}
-                    {format.number(n)}
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className={styles.stores}>
+        {(['naive', 'real'] as const).map((key, i) => {
+          const [name, store] = stores[i];
+          return (
+            <section key={key} aria-label={name} className={styles.store}>
+              <table className={styles.counters}>
+                <caption>{name}</caption>
+                <tbody>
+                  {lines.map(({ label, pick, failure, plus }) => {
+                    const n = store ? pick(store) : null;
+                    // Above zero is a store failing a fan: the one thing on the page in red.
+                    const bad = failure && n !== null && n > 0;
+                    return (
+                      <tr key={label}>
+                        <th scope="row">{label}</th>
+                        <td className={bad ? styles.bad : undefined}>
+                          {n === null ? t('none') : `${plus && n > 0 ? '+' : ''}${format.number(n)}`}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+              {race && socket && (
+                <RaceMap
+                  key={race.stores[key].showId}
+                  showId={race.stores[key].showId}
+                  name={name}
+                  socket={socket}
+                  doubled={race.stores[key].doubled}
+                />
+              )}
+            </section>
+          );
+        })}
+      </div>
 
-      {race && socket ? (
-        <div className={styles.maps}>
-          <RaceMap
-            key={race.stores.naive.showId}
-            showId={race.stores.naive.showId}
-            name={t('naive')}
-            socket={socket}
-          />
-          <RaceMap
-            key={race.stores.real.showId}
-            showId={race.stores.real.showId}
-            name={t('real')}
-            socket={socket}
-          />
-        </div>
-      ) : null}
+      {race && <RaceChart naive={race.stores.naive.timeline} real={race.stores.real.timeline} />}
     </div>
   );
 }

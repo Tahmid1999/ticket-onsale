@@ -17,11 +17,26 @@
   font-size: 14px;
 }
 
+.buy {
+  display: inline-block;
+  padding: 11px 16px;
+  border-radius: 8px;
+  background: var(--pick);
+  color: var(--bg);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.buy:hover {
+  background: var(--pickd);
+}
+
 .links {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 24px;
-  margin-top: 16px;
+  align-items: center;
+  gap: 10px 24px;
+  margin-top: 28px;
 }
 
 .later {

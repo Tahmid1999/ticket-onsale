@@ -1,12 +1,16 @@
 .board {
-  margin-top: 12px;
+  margin-top: 20px;
 }
 
 .controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 16px;
+  gap: 8px 16px;
+}
+
+.controls button {
+  padding: 11px 16px;
 }
 
 .state {
@@ -16,49 +20,70 @@
 }
 
 .note {
-  min-height: 1.45em;
-  margin: 6px 0;
+  min-height: 1.5em;
+  margin: 8px 0;
   font-size: 14px;
 }
 
 .down {
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   color: var(--fail);
   font-size: 14px;
 }
 
+/* One column per store: side by side from a laptop up, stacked on a phone. */
+.stores {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  margin-top: 8px;
+}
+
+@media (min-width: 900px) {
+  .stores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.store {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
 .counters {
+  width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
 }
 
 .counters caption {
-  padding-bottom: 4px;
-  color: var(--muted);
+  padding-bottom: 8px;
   font-size: 13px;
+  font-weight: 650;
   text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
 }
 
 .counters th,
 .counters td {
-  padding: 3px 0 3px 20px;
+  padding: 4px 0;
   border-bottom: 1px solid var(--rule);
-  text-align: right;
 }
 
-.counters th[scope='row'] {
-  padding-left: 0;
+.counters th {
   font-weight: 400;
   text-align: left;
-}
-
-.counters th[scope='col'] {
-  font-weight: 650;
+  color: #c4c8d2;
 }
 
 .counters td {
-  min-width: 7ch;
+  text-align: right;
   font-family: var(--mono);
+  font-size: 22px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -67,31 +92,9 @@
   font-weight: 700;
 }
 
-.maps {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px 24px;
-  margin-top: 16px;
-}
-
-@media (min-width: 900px) {
-  .maps {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* The hall scales itself to the column; nothing on it is a target here. */
 .map {
   min-width: 0;
-}
-
-.mapName {
-  margin-bottom: 6px;
-  font-size: 13px;
-  font-weight: 650;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--muted);
+  margin-top: 16px;
 }
 
 .muted {

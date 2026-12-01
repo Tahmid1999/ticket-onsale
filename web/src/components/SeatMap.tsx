@@ -29,6 +29,8 @@ type Props = {
   // The seat the fan is looking at (hover, keyboard focus or a tap), with its element so a
   // card can be placed next to it; null when they look away.
   onSeatFocus?: (seat: SeatView | null, el: HTMLElement | null) => void;
+  // Tickets on a seat, for the race's naive store, which can sell one seat twice.
+  timesOf?: (seat: SeatView) => number | undefined;
 };
 
 type View = '3d' | 'flat';
@@ -67,6 +69,7 @@ export function SeatMap({
   heading: title,
   size = 'full',
   onSeatFocus,
+  timesOf,
 }: Props) {
   const t = useTranslations('map');
   const states = onToggle ? 'state' : 'watch';
@@ -264,6 +267,7 @@ export function SeatMap({
                     const look = lookOf(seat);
                     const open = look === 'free' || look === 'picked';
                     const p = seatPosition(seat);
+                    const times = timesOf?.(seat) ?? 1;
                     return (
                       <div
                         key={seat.id}
@@ -273,12 +277,13 @@ export function SeatMap({
                         }}
                         role="gridcell"
                         tabIndex={r === at.r && c === at.c ? 0 : -1}
-                        aria-label={names.full(seat, look, states)}
+                        aria-label={names.full(seat, look, states, times)}
                         aria-selected={onToggle && open ? look === 'picked' : undefined}
                         aria-disabled={onToggle && !open ? true : undefined}
                         data-tier={tierOf(seat.priceCents)}
                         data-pulse={pulsing.has(seat.id) ? '' : undefined}
-                        className={`${styles.seat} ${styles[look]}`}
+                        data-times={times > 1 ? times : undefined}
+                        className={`${styles.seat} ${styles[look]} ${times > 1 ? styles.doubled : ''}`}
                         style={{ left: p.x, top: p.y, transform: `rotateZ(${p.angle.toFixed(2)}deg)` }}
                         onPointerDown={(e) => (pointer.current = e.pointerType)}
                         onClick={(e) => {

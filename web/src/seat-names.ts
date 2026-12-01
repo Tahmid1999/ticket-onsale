@@ -11,8 +11,13 @@ export function useSeatNames() {
     money,
     short: (s: SeatView) => t('short', parts(s)),
     // `watch` names states from the outside (`paying`), for a map nobody is buying on.
-    full: (s: SeatView, look: SeatLook, states: 'state' | 'watch' = 'state') =>
-      t('seat', { ...parts(s), price: money(s.priceCents), state: t(`${states}.${look}`) }),
+    // `times` is how many tickets a sold seat carries; above one only the naive store does it.
+    full: (s: SeatView, look: SeatLook, states: 'state' | 'watch' = 'state', times = 1) =>
+      t('seat', {
+        ...parts(s),
+        price: money(s.priceCents),
+        state: times > 1 ? t('soldTimes', { count: times }) : t(`${states}.${look}`),
+      }),
     list: (seats: SeatView[]) => seats.map((s) => t('short', parts(s))).join('; '),
   };
 }

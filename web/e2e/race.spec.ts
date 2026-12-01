@@ -3,7 +3,14 @@ import { expect, scan, test, testRedis } from './flow';
 
 const API = 'http://localhost:4130';
 
-type Store = { sold: number; seats: number; oversold: number; chargedForLostSeat: number };
+type Store = {
+  sold: number;
+  seats: number;
+  oversold: number;
+  chargedForLostSeat: number;
+  doubled: [string, number][];
+  showId: string;
+};
 type View = { state: 'idle' } | { state: 'running' | 'done'; stores: { naive: Store; real: Store } };
 
 // The tests run in order against one API: idle, then one race, then a refused second start.
@@ -17,9 +24,10 @@ test.beforeAll(async () => {
   await redis.quit();
 });
 
+// One table per store, naive first, so a counter reads as [naive, this store].
 const counter = (page: Page, name: string) =>
   page
-    .getByRole('table', { name: /^Counters/ })
+    .getByRole('table', { name: /^(naive store|this store)$/ })
     .getByRole('row')
     .filter({ has: page.getByRole('rowheader', { name, exact: true }) })
     .getByRole('cell');
@@ -32,9 +40,8 @@ async function counters(page: Page, name: string) {
 test('idle: both stores and their counters, no race yet', async ({ page }) => {
   await page.goto('/en');
   await expect(page.getByRole('heading', { level: 1, name: 'The race' })).toBeVisible();
-  const table = page.getByRole('table', { name: /^Counters/ });
-  await expect(table.getByRole('columnheader', { name: 'naive store' })).toBeVisible();
-  await expect(table.getByRole('columnheader', { name: 'this store' })).toBeVisible();
+  await expect(page.getByRole('table', { name: 'naive store' })).toBeVisible();
+  await expect(page.getByRole('table', { name: 'this store' })).toBeVisible();
   for (const name of ['seats sold', 'tickets issued', 'oversold', 'charged for a lost seat']) {
     await expect(counter(page, name)).toHaveCount(2);
   }
@@ -56,9 +63,10 @@ test('idle: both stores and their counters, no race yet', async ({ page }) => {
 
   await page.goto('/de');
   await expect(page.getByRole('button', { name: 'Rennen starten · 2.000 Bots' })).toBeVisible();
-  await expect(page.getByRole('columnheader', { name: 'naiver Shop' })).toBeVisible();
-  await expect(page.getByRole('rowheader', { name: 'Plätze verkauft' })).toBeVisible();
-  await expect(page.getByRole('rowheader', { name: 'Tickets ausgestellt' })).toBeVisible();
+  await expect(page.getByRole('table', { name: 'naiver Shop' })).toBeVisible();
+  // One table per store, so each row label is there twice.
+  await expect(page.getByRole('rowheader', { name: 'Plätze verkauft' })).toHaveCount(2);
+  await expect(page.getByRole('rowheader', { name: 'Tickets ausgestellt' })).toHaveCount(2);
 });
 
 test('a 200-bot race: this store sells no seat twice, the naive store does', async ({
@@ -85,7 +93,7 @@ test('a 200-bot race: this store sells no seat twice, the naive store does', asy
   page.on('requestfailed', landed);
   const quiet = () => pending === 0 && Date.now() - lastFetch > 500;
   const taken = (map: Locator) =>
-    map.getByRole('gridcell', { name: /, (held|paying|sold)$/ }).count();
+    map.getByRole('gridcell', { name: /, (held|paying|sold|sold \d+ times)$/ }).count();
 
   // The maps mount after a poll and load with a full fetch, so seats already taken by then
   // prove nothing. Passes only when a mounted map gains taken seats while no seat fetch was
@@ -169,6 +177,35 @@ test('a 200-bot race: this store sells no seat twice, the naive store does', asy
   expect(realSeats).toBeGreaterThan(0);
   expect(naiveOver + naiveCharged).toBeGreaterThan(0);
 
+  // Every seat the naive store sold more than once says so in its name, x2 or x3; each
+  // extra ticket is one oversold.
+  const doubled = view.stores.naive.doubled;
+  expect(doubled.reduce((n, [, k]) => n + k - 1, 0)).toBe(naiveOver);
+  const seatRows = (await (await request.get(`${API}/shows/${view.stores.naive.showId}/seats`)).json())
+    .seats as [string, string][];
+  const labelOf = new Map(seatRows.map(([id, label]) => [id, label]));
+  const nameOf = (id: string, n: number) => {
+    const [section, row, num] = labelOf.get(id)!.split('-');
+    return new RegExp(`^${section}, row ${'ABCDEFGHIJ'[Number(row) - 1]}, seat ${Number(num)}, .*, sold ${n} times$`);
+  };
+  const checkDoubled = async (p: Page) => {
+    const hall = p.getByRole('region', { name: 'naive store' });
+    for (const [id, n] of doubled.slice(0, 5)) {
+      await expect(hall.getByRole('gridcell', { name: nameOf(id, n) })).toHaveCount(1);
+    }
+    await expect(p.getByRole('region', { name: 'this store' }).getByRole('gridcell', { name: /times$/ })).toHaveCount(0);
+    const chart = p.getByRole('img', { name: 'Seats sold over the race' });
+    await expect(chart).toBeVisible();
+    await expect(chart.locator('path')).toHaveCount(3);
+  };
+  await checkDoubled(page);
+  // Someone who opens the page after the race sees the same: it comes from the database.
+  const late = await page.context().newPage();
+  await late.goto('/en');
+  await expect(late.getByText(/^done · started /)).toBeVisible();
+  await checkDoubled(late);
+  await late.close();
+
   // Above zero is a failure, so it carries the failure red; zero stays plain.
   // --fail on the dark page.
   const red = 'rgb(255, 107, 90)';
@@ -186,8 +223,13 @@ test('a 200-bot race: this store sells no seat twice, the naive store does', asy
   expect(b.y).toBe(a.y);
   expect(b.x).toBeGreaterThan(a.x + a.width);
   await page.setViewportSize({ width: 375, height: 812 });
-  [a, b] = await box();
-  expect(b.y).toBeGreaterThanOrEqual(a.y + a.height);
+  // The halls resize after the viewport does, and the columns move with them.
+  await expect
+    .poll(async () => {
+      [a, b] = await box();
+      return b.y - (a.y + a.height);
+    })
+    .toBeGreaterThanOrEqual(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   // The hall scales to its column; every seat is drawn inside its frame.
   for (const map of [naive, real]) {
