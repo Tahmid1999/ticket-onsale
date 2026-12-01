@@ -10,7 +10,7 @@ import {
   useState,
   type KeyboardEvent,
 } from 'react';
-import { hallFit, PERSPECTIVE, seatPosition, TILT_DEG, tierOf } from '@/hall';
+import { FLOOR, hallFit, PERSPECTIVE, seatPosition, TILT_DEG, tierOf } from '@/hall';
 import { useSeatNames } from '@/seat-names';
 import { gridRows, SECTIONS, type SeatLook, type SeatView } from '@/seats';
 import styles from './SeatMap.module.css';
@@ -32,6 +32,13 @@ type Props = {
 };
 
 type View = '3d' | 'flat';
+type Zoom = 'hall' | 'L' | 'C' | 'R';
+// Zoomed into a block, the floor is drawn top-down at this scale: 17 px seat pitch becomes
+// 25.5 px, a finger apart (WCAG 2.2's 24 px). Top-down because in 3D the far rows of a
+// block would be smaller than that.
+const ZOOM = 1.5;
+// Room left of the floor for the row letters.
+const EDGE = 30;
 
 const LEGEND: SeatLook[] = ['free', 'picked', 'held', 'yours', 'paying', 'sold'];
 // Nothing on a read-only map is the viewer's, so picked and yours never show.
@@ -69,6 +76,7 @@ export function SeatMap({
   const [at, setAt] = useState({ r: 0, c: 0 });
   const [hover, setHover] = useState<SeatView | null>(null);
   const [view, setView] = useState<View>('3d');
+  const [zoom, setZoom] = useState<Zoom>('hall');
   const [width, setWidth] = useState(1064);
   // Set for the length of the lean animation only: a resize must not animate the floor.
   const [moving, setMoving] = useState(false);
@@ -166,20 +174,42 @@ export function SeatMap({
 
   const focusedSeat = rows[at.r]?.[at.c];
   const shown = hover ?? focusedSeat;
-  const { fit, height } = hallFit(width, view);
+  const zoomed = zoom !== 'hall';
+  const shown3d = view === '3d' && !zoomed;
+  const { fit, height: fitHeight } = hallFit(width, shown3d ? '3d' : 'flat');
+  const height = zoomed ? Math.ceil(FLOOR.height * ZOOM) + 8 : fitHeight;
+
+  // A zoomed block opens centred in its frame; the fan swipes from there.
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el || zoom === 'hall') return;
+    const mid = seatPosition({ section: zoom, rowIndex: 4, number: zoom === 'C' ? 10 : 8 });
+    el.scrollLeft = (EDGE + mid.x) * ZOOM - el.clientWidth / 2;
+  }, [zoom]);
 
   return (
     <div className={`${styles.wrap} ${size === 'small' ? styles.small : ''}`}>
       <h2 ref={heading} tabIndex={-1} className={styles.heading}>
         {title ?? t('heading')}
       </h2>
+      {size === 'full' && (
+        <div className={styles.zoom} role="group" aria-label={t('zoom')}>
+          {(['hall', 'L', 'C', 'R'] as const).map((z) => (
+            <button key={z} type="button" aria-pressed={zoom === z} onClick={() => setZoom(z)}>
+              {z === 'hall' ? t('wholeHall') : z}
+            </button>
+          ))}
+        </div>
+      )}
       <div
         ref={box}
         data-testid="hall-frame"
-        className={`${styles.hall} ${view === '3d' ? styles.tilt : styles.flat} ${moving ? styles.moving : ''}`}
+        className={`${styles.hall} ${shown3d ? styles.tilt : styles.flat} ${zoomed ? styles.zoomed : ''} ${moving ? styles.moving : ''}`}
         style={{
           height,
           ['--fit' as string]: fit,
+          ['--zoom' as string]: ZOOM,
+          ['--edge' as string]: `${EDGE}px`,
           ['--tilt' as string]: `${TILT_DEG}deg`,
           ['--perspective' as string]: `${PERSPECTIVE}px`,
         }}
@@ -188,6 +218,7 @@ export function SeatMap({
           if (pointer.current !== 'touch') onSeatFocus?.(null, null);
         }}
       >
+        {zoomed && <div className={styles.sizer} aria-hidden="true" />}
         <div className={styles.floor}>
           <div className={styles.stage}>{t('stage')}</div>
           {SECTIONS.map((s) => {
@@ -257,7 +288,9 @@ export function SeatMap({
                         }}
                         onFocus={(e) => {
                           setAt({ r, c });
-                          onSeatFocus?.(seat, e.currentTarget);
+                          // A touch focuses on the way down; the click that follows does the
+                          // rest, and anything that opens now would sit under the finger.
+                          if (pointer.current !== 'touch') onSeatFocus?.(seat, e.currentTarget);
                         }}
                         onKeyDown={(e) => {
                           pointer.current = 'keyboard';
@@ -303,7 +336,7 @@ export function SeatMap({
             {t('takenRecently', { count: recent })}
           </p>
         )}
-        {size === 'full' && (
+        {size === 'full' && !zoomed && (
           <div className={styles.views} role="group" aria-label={t('view')}>
             {(['3d', 'flat'] as const).map((v) => (
               <button key={v} type="button" aria-pressed={view === v} onClick={() => choose(v)}>

@@ -54,3 +54,14 @@
 .side {
   min-width: 0;
 }
+
+.sum {
+  font-family: var(--mono);
+}
+
+/* Room under the page for the collapsed sheet, so nothing hides behind it. */
+@media (max-width: 767px) {
+  .flow {
+    padding-bottom: 72px;
+  }
+}

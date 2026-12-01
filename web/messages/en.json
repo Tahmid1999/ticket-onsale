@@ -84,10 +84,17 @@
     },
     "legend": "Key",
     "view": "Hall view",
+    "zoom": "Zoom",
+    "wholeHall": "Whole hall",
     "takenRecently": "{count, plural, one {# seat} other {# seats}} taken in the last minute",
     "view3d": "3D hall",
     "viewFlat": "Flat",
     "prices": "Prices incl. VAT"
+  },
+  "sheet": {
+    "none": "Your seats",
+    "picked": "{count, plural, one {# seat} other {# seats}} ·",
+    "held": "Held {count, plural, one {# seat} other {# seats}} ·"
   },
   "steps": {
     "label": "Steps",

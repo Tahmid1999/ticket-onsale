@@ -20,9 +20,11 @@ import {
 import { Link } from '@/i18n';
 import { useLiveSeats } from '@/live';
 import { useSeatNames } from '@/seat-names';
-import { seatViews, type SeatLook, type SeatView } from '@/seats';
+import { PHONE, useMedia } from '@/media';
+import { seatViews, totalCents, type SeatLook, type SeatView } from '@/seats';
 import { PayStep } from './PayStep';
 import { SeatCard } from './SeatCard';
+import { Sheet } from './Sheet';
 import { Steps } from './Steps';
 import { QueueView } from './QueueView';
 import { SeatList } from './SeatList';
@@ -91,6 +93,8 @@ export function ShowFlow({ showId }: { showId: string }) {
   const [payment, setPayment] = useState<Payment | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
   const [looking, setLooking] = useState<{ id: string; at: DOMRect } | null>(null);
+  const phone = useMedia(PHONE);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [acted, setActed] = useState(false);
   const [lapsed, setLapsed] = useState(false);
@@ -438,9 +442,11 @@ export function ShowFlow({ showId }: { showId: string }) {
                 lookOf={lookOf}
                 onToggle={toggle}
                 focusHeading={arrived === 'seats' && !hold}
-                onSeatFocus={(s, el) =>
-                  setLooking(s && el ? { id: s.id, at: el.getBoundingClientRect() } : null)
-                }
+                onSeatFocus={(s, el) => {
+                  setLooking(s && el ? { id: s.id, at: el.getBoundingClientRect() } : null);
+                  // On a phone a tapped seat's card is in the sheet, so the sheet comes up.
+                  if (phone && s) setSheetOpen(true);
+                }}
               />
               <p className={styles.prices}>
                 {t('map.prices')}:{' '}
@@ -448,6 +454,26 @@ export function ShowFlow({ showId }: { showId: string }) {
               </p>
             </div>
             <div className={styles.side}>
+              <Sheet
+                phone={phone}
+                open={sheetOpen}
+                onOpenChange={setSheetOpen}
+                summary={
+                  <>
+                    <span>
+                      {hold
+                        ? t('sheet.held', { count: holdViews.length })
+                        : pickedViews.length
+                          ? t('sheet.picked', { count: pickedViews.length })
+                          : t('sheet.none')}
+                    </span>
+                    <span className={styles.sum}>
+                      {names.money(totalCents(hold ? holdViews : pickedViews))}
+                    </span>
+                  </>
+                }
+              >
+              {phone && lookedAt && <SeatCard seat={lookedAt} look={lookOf(lookedAt)} />}
               {hold ? (
                 <PayStep
                   hold={hold}
@@ -473,13 +499,14 @@ export function ShowFlow({ showId }: { showId: string }) {
                   onClear={() => setPicked([])}
                 />
               )}
+              </Sheet>
             </div>
           </div>
         ) : (
           <p className={styles.muted}>{t('show.loading')}</p>
         ))}
 
-      {phase === 'seats' && lookedAt && (
+      {phase === 'seats' && lookedAt && !phone && (
         <SeatCard seat={lookedAt} look={lookOf(lookedAt)} anchor={looking!.at} />
       )}
 

@@ -56,6 +56,27 @@
   perspective: none;
 }
 
+/* A block close up: the floor drawn top-down at a fixed scale, wider than a phone, and
+   the frame scrolls sideways under the fan's finger while the page stays put. */
+.zoomed {
+  overflow-x: auto;
+  overflow-y: hidden;
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: contain;
+}
+
+.zoomed .floor {
+  left: calc(var(--edge) * var(--zoom));
+  margin-left: 0;
+  transform-origin: 0 0;
+  transform: scale(var(--zoom));
+}
+
+.sizer {
+  width: calc((980px + 2 * var(--edge)) * var(--zoom));
+  height: 1px;
+}
+
 .grid {
   position: absolute;
   inset: 0;
@@ -292,6 +313,36 @@
 .key::before {
   transform: none;
   height: 4px;
+}
+
+.zoom {
+  display: none;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.zoom button {
+  min-width: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 0;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.zoom button[aria-pressed='true'] {
+  background: var(--raised);
+  color: var(--text);
+}
+
+/* Only phones need to zoom: from a tablet up the whole hall is big enough to pick from. */
+@media (max-width: 767px) {
+  .zoom {
+    display: inline-flex;
+    margin-bottom: 10px;
+  }
 }
 
 .views {

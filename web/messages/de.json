@@ -84,10 +84,17 @@
     },
     "legend": "Legende",
     "view": "Saalansicht",
+    "zoom": "Zoom",
+    "wholeHall": "Ganzer Saal",
     "takenRecently": "{count, plural, one {# Platz} other {# Plätze}} in der letzten Minute vergeben",
     "view3d": "3D-Saal",
     "viewFlat": "Flach",
     "prices": "Preise inkl. MwSt."
+  },
+  "sheet": {
+    "none": "Deine Plätze",
+    "picked": "{count, plural, one {# Platz} other {# Plätze}} ·",
+    "held": "{count, plural, one {# Platz} other {# Plätze}} gehalten ·"
   },
   "steps": {
     "label": "Schritte",
