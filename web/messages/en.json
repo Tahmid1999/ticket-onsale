@@ -49,6 +49,8 @@
   },
   "queue": {
     "heading": "Queue",
+    "ahead": "ahead of you",
+    "progress": "Place in line",
     "line": "You're in line · {ahead, number} ahead · {eta}",
     "linePresale": "You're in line · {ahead, number} ahead",
     "etaMin": "about {min} min",

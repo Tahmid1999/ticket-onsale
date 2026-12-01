@@ -164,9 +164,18 @@ function CardForm(props: {
       options={{
         clientSecret: props.clientSecret,
         locale,
+        // Stripe's dark theme, set to the page's colours. The card fields live in Stripe's
+        // own frame, which cannot read the page's CSS, so the values are repeated here.
         appearance: {
-          theme: 'flat',
-          variables: { colorPrimary: '#1d3557', borderRadius: '2px', fontFamily: 'system-ui, sans-serif' },
+          theme: 'night',
+          variables: {
+            colorBackground: '#161922',
+            colorText: '#eceef3',
+            colorPrimary: '#ffffff',
+            colorDanger: '#ff6b5a',
+            borderRadius: '8px',
+            fontFamily: 'Geist, system-ui, sans-serif',
+          },
         },
       }}
     >

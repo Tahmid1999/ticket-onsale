@@ -21,6 +21,13 @@ export function QueueView({ showId, onSaleAt, focusHeading, onAdmitted }: Props)
   const t = useTranslations('queue');
   const format = useFormatter();
   const [wait, setWait] = useState<{ ahead: number; etaSec: number } | null>(null);
+  // How far ahead the fan started, for the bar: the share of that line already gone.
+  const [startAhead, setStartAhead] = useState<number | null>(null);
+  useEffect(() => {
+    if (wait && startAhead === null) setStartAhead(wait.ahead);
+  }, [wait, startAhead]);
+  const share = (w: { ahead: number }) =>
+    startAhead ? 1 - w.ahead / startAhead : w.ahead === 0 ? 1 : 0;
   // 404 means two things: the place lapsed (rejoin helps) or the show ended (nothing does).
   const [gone, setGone] = useState<'dropped' | 'ended' | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -103,6 +110,26 @@ export function QueueView({ showId, onSaleAt, focusHeading, onAdmitted }: Props)
         </>
       ) : (
         <>
+          {wait && (
+            <>
+              <div className={styles.place}>
+                <span className={styles.ahead} data-testid="queue-place">
+                  {format.number(wait.ahead)}
+                </span>
+                <span className={styles.aheadLabel}>{t('ahead')}</span>
+              </div>
+              <div
+                className={styles.bar}
+                role="progressbar"
+                aria-label={t('progress')}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(share(wait) * 100)}
+              >
+                <span style={{ width: `${share(wait) * 100}%` }} />
+              </div>
+            </>
+          )}
           <p className={styles.line}>
             {!wait
               ? t('joining')

@@ -385,3 +385,16 @@ test('a hold shows the steps and a ring that survives a reload', async ({ page }
   expect(await fraction()).toBeGreaterThan(0.85);
   expect(await fraction()).toBeLessThanOrEqual(1);
 });
+
+test('the queue shows the place in big figures and a progress bar', async ({ page }) => {
+  await page.goto(showPath('en', process.env.UPCOMING_SHOW_ID));
+  await expect(page.getByText(/^You're in line · /)).toBeVisible();
+  const place = page.getByTestId('queue-place');
+  await expect(place).toBeVisible();
+  expect(await place.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/Geist Mono/);
+  const bar = page.getByRole('progressbar', { name: 'Place in line' });
+  await expect(bar).toBeVisible();
+  const now = Number(await bar.getAttribute('aria-valuenow'));
+  expect(now).toBeGreaterThanOrEqual(0);
+  expect(now).toBeLessThanOrEqual(100);
+});

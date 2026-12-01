@@ -49,6 +49,8 @@
   },
   "queue": {
     "heading": "Warteschlange",
+    "ahead": "vor dir",
+    "progress": "Platz in der Schlange",
     "line": "Du bist in der Warteschlange · {ahead, number} vor dir · {eta}",
     "linePresale": "Du bist in der Warteschlange · {ahead, number} vor dir",
     "etaMin": "etwa {min} Min.",
