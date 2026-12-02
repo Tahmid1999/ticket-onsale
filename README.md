@@ -6,7 +6,7 @@ The home page runs a race. 2,000 bots go after 500 seats in two stores at the sa
 
 https://github.com/user-attachments/assets/ddeb6811-5067-46eb-9203-19d9fbbbe7ee
 
-A 1-minute demo. A race on the live site, then one fan buying a seat with a test card.
+A 1-minute demo. A race on the live site, then one fan buying a seat with a test card. Also on [YouTube](https://youtu.be/ewH1yoQGwY4).
 
 ## A race on the live server
 
@@ -22,7 +22,7 @@ The numbers move a little from race to race. The naive column has never come out
 
 https://github.com/user-attachments/assets/eaef523e-b332-4012-88bd-b3df97c82728
 
-The technical walkthrough, about 4 minutes. The short version:
+The technical walkthrough, about 4 minutes, also on [YouTube](https://youtu.be/WNOsSjDxdUw) with chapters. The short version:
 
 - **Queue.** Every fan joins a Redis sorted set. A worker job admits a fixed number each second and hands out a signed pass that lasts 10 minutes. A tab that stops checking in for 2 minutes loses its place. Before the sale opens, places are drawn at random.
 - **Who gets a seat.** One write: `UPDATE "Seat" SET status = 'held' ... WHERE id = ANY($seats) AND status = 'free'`. Two fans clicking the same seat can't both win, so there is nothing to clean up afterwards. The naive store reads first and writes later, which is the whole bug.
