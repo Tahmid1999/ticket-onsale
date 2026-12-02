@@ -420,6 +420,35 @@ describe('the two race stores, forced interleavings', () => {
     const { rows } = await balancedTxns(w.db);
     expect(rows.reduce((n, r) => n + r.amountCents, 0)).toBe(0);
   });
+
+  it('does not count a charge as lost while its ticket is still being written', async () => {
+    const { show, byLabel } = await w.show('naive', { kind: 'race' });
+    const f = await w.fan();
+    const h = await hold('naive', f, show.id, [byLabel('C-1-03').id]);
+    expect(h.status).toBe(201);
+    const pi = await pay('naive', f, h.body.holdId);
+    await authorize(pi, 1000);
+    w.clock.advance(1000);
+    // The bank has said yes, but the webhook that writes the ticket has not run yet.
+    await w.tick();
+    expect(
+      (await w.db.stubIntent.findUniqueOrThrow({ where: { id: pi } })).status,
+    ).toBe('succeeded');
+    expect(await counters(show.id)).toEqual({
+      sold: 0,
+      seats: 0,
+      oversold: 0,
+      chargedForLostSeat: 0,
+    });
+
+    await settle();
+    expect(await counters(show.id)).toEqual({
+      sold: 1,
+      seats: 1,
+      oversold: 0,
+      chargedForLostSeat: 0,
+    });
+  });
 });
 
 describe('the race, end to end', () => {
