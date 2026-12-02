@@ -221,6 +221,14 @@ export class RaceService implements OnApplicationShutdown {
         SELECT i."chargeId", h.id AS "holdId", cardinality(h."seatIds") AS seats
         FROM "StubIntent" i JOIN "Hold" h ON h.id = i."holdId"
         WHERE i."showId" = ${showId} AND i.status = 'succeeded'
+          -- Only once the webhook that writes the tickets has run. Before that, a paid seat
+          -- without a ticket is in flight, not lost, and counting it made the number
+          -- overshoot mid-race.
+          AND EXISTS (
+            SELECT 1 FROM "StripeEvent" e
+            WHERE e."objectId" = i.id AND e.type = 'payment_intent.succeeded'
+              AND e."processedAt" IS NOT NULL
+          )
       )
       SELECT
         (SELECT count(*) FROM t) AS sold,

@@ -60,7 +60,6 @@ Tests: `npm test` and `npm run test:e2e` in `api/`, `npm run test:e2e` in `web/`
 ## Known limits
 
 - The race runs on compressed times: a hold lasts 20 s instead of 8 minutes.
-- While a race is running, "charged for a lost seat" also counts charges whose ticket hasn't been written yet, so it can overshoot before it settles. The number at the end is right.
 - The queue screen only shows a line when there is one. On a quiet demo you're admitted straight away.
 - One box, one Postgres, one Redis. It shows the design holds under a burst on modest hardware; it is not a multi-region setup.
 - Payments are Stripe test mode only, by design.
