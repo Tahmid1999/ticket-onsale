@@ -72,6 +72,13 @@ export class MembersController {
     return out;
   }
 
+  @Get('members')
+  @UseGuards(OrgGuard)
+  @Roles('owner')
+  list() {
+    return this.members.list();
+  }
+
   @Get('me')
   @UseGuards(OrgGuard)
   me(@Req() req: OrgRequest) {

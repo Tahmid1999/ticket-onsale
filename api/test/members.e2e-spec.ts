@@ -130,6 +130,20 @@ describe('organizer members, roles and view-as', () => {
     expect(await audits('view_as')).toBe(2);
   });
 
+  it('the owner lists the workspace members newest first; a manager gets 403', async () => {
+    const res = await http()
+      .get('/org/members')
+      .set('Cookie', owner)
+      .expect(200);
+    const list = res.body as { id: string; role: string; joinedAt: string }[];
+    expect(list.length).toBeGreaterThan(1);
+    expect(list.some((m) => m.id === ownerId && m.role === 'owner')).toBe(true);
+    const times = list.map((m) => Date.parse(m.joinedAt));
+    expect(times).toEqual([...times].sort((a, b) => b - a));
+    const m = cookieOf(await join(await invite(wsId, 'manager')).expect(201));
+    await http().get('/org/members').set('Cookie', m).expect(403);
+  });
+
   it('a manager cannot view-as or invite', async () => {
     const m = cookieOf(await join(await invite(wsId, 'manager')).expect(201));
     expect(

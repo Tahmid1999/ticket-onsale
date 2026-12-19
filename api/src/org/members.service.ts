@@ -84,6 +84,19 @@ export class MembersService {
     }, TX_OPTIONS);
   }
 
+  async list() {
+    const rows = await this.prisma.forTenant().member.findMany({
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      select: { id: true, role: true, label: true, createdAt: true },
+    });
+    return rows.map((m) => ({
+      id: m.id,
+      role: m.role,
+      label: m.label,
+      joinedAt: m.createdAt,
+    }));
+  }
+
   changeRole(org: OrgCtx, id: string, role: Role) {
     return this.prisma.forTenant().$transaction(async (tx) => {
       const target = await tx.member.findFirst({ where: { id } });
