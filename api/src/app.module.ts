@@ -50,6 +50,8 @@ import { ReconController } from './recon/recon.controller';
 import { ReconService } from './recon/recon.service';
 import { StripeLister } from './recon/stripe-lister';
 import { PayoutsService } from './money/payouts.service';
+import { DashboardController } from './org/dashboard.controller';
+import { DashboardService } from './org/dashboard.service';
 
 @Module({
   controllers: [
@@ -71,6 +73,7 @@ import { PayoutsService } from './money/payouts.service';
     RefundsController,
     PayoutsController,
     ReconController,
+    DashboardController,
   ],
   providers: [
     PrismaService,
@@ -83,6 +86,7 @@ import { PayoutsService } from './money/payouts.service';
     WorkspacesService,
     RefundsService,
     PayoutsService,
+    DashboardService,
     OrgGuard,
     SeatEvents,
     HoodBus,

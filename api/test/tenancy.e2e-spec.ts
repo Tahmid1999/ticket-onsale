@@ -46,6 +46,16 @@ export const ROUTE_TABLE: Route[] = [
     method: 'get',
     path: async (b, db) => `/org/shows/${await showOf(b, db)}/payout`,
   },
+  {
+    name: 'read the show summary',
+    method: 'get',
+    path: async (b, db) => `/org/shows/${await showOf(b, db)}/summary`,
+  },
+  {
+    name: 'list the show orders',
+    method: 'get',
+    path: async (b, db) => `/org/shows/${await showOf(b, db)}/orders`,
+  },
 ];
 
 // A show in B's workspace, made straight in the database.
