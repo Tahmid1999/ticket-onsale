@@ -162,6 +162,10 @@ test("invites per role, what each role sees, recon buttons", async ({
     await expect(
       guest.getByRole("heading", { name: "Orders" }).or(door),
     ).toBeVisible();
+    // Payout renders with the summary tiles, so wait for them before counting.
+    if (!(await door.count())) {
+      await expect(guest.getByText("Sold", { exact: true })).toBeVisible();
+    }
     const has = async (n: string) =>
       (await guest.getByRole("heading", { name: n, exact: true }).count()) > 0;
     seen[role] = [
