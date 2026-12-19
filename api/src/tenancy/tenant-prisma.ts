@@ -37,6 +37,13 @@ function withData(data: unknown, workspaceId: string): unknown {
   return Array.isArray(data) ? data.map(stamp) : stamp(data);
 }
 
+// AND keeps a caller's own show/order filter (a spread would replace it); unique keys stay top level.
+function scoped(where: unknown, filter: Args): Args {
+  const w = (where ?? {}) as Args;
+  const and = w.AND === undefined ? [] : [w.AND].flat();
+  return { ...w, AND: [...and, filter] };
+}
+
 type Thenable = { then: (...a: unknown[]) => unknown };
 
 // Prisma runs a query only when it is awaited, which can be outside the tenantContext.run() that created it.
@@ -96,7 +103,7 @@ export function tenantExtension(client: PrismaClient) {
           }
 
           if (FILTERED.has(operation)) {
-            a.where = { ...(a.where as object), ...filter };
+            a.where = scoped(a.where, filter);
           } else if (direct && operation === 'create') {
             a.data = withData(a.data, workspaceId);
           } else if (
@@ -105,7 +112,7 @@ export function tenantExtension(client: PrismaClient) {
           ) {
             a.data = withData(a.data, workspaceId);
           } else if (operation === 'upsert') {
-            a.where = { ...(a.where as object), ...filter };
+            a.where = scoped(a.where, filter);
             if (direct) a.create = withData(a.create, workspaceId);
           }
           return query(a);
