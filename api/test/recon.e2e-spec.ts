@@ -211,11 +211,13 @@ describe('reconciliation', () => {
     }
   });
 
-  it('lets only a platform admin run it, and any member read it', async () => {
+  it('lets only a platform admin run it, and owners and managers read it', async () => {
     expect((await w.call('POST', '/org/recon/run')).status).toBe(401);
     expect((await as(ownerA, 'POST', '/org/recon/run')).status).toBe(401);
     expect((await w.call('GET', '/org/recon/latest')).status).toBe(401);
     expect((await as(managerA, 'GET', '/org/recon/latest')).status).toBe(200);
+    const door = await member(a, 'door');
+    expect((await as(door, 'GET', '/org/recon/latest')).status).toBe(403);
   });
 
   it('lets only an owner set the drop flag, for their own workspace', async () => {

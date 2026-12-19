@@ -43,6 +43,7 @@ export class ReconController {
 
   @Get('recon/latest')
   @UseGuards(OrgGuard)
+  @Roles('owner', 'manager')
   latest(@Req() req: OrgRequest) {
     return this.recon.latest(req.org.workspaceId);
   }
