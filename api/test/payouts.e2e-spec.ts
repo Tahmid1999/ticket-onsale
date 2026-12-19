@@ -282,10 +282,10 @@ describe('payouts after the show', () => {
       payoutAt: payoutAt.toISOString(),
       accountStatus: 'none',
       orders: { pending: 0, sent: 2, refunded: 1 },
-      sentCents: paid.reduce(
-        (s, o) => s + o.totalCents - o.platformFeeCents,
-        0,
-      ),
+      // Only real money counts as sent.
+      sentCents: paid
+        .filter((o) => !o.isSimulated)
+        .reduce((s, o) => s + o.totalCents - o.platformFeeCents, 0),
     });
 
     const again = await http()

@@ -124,7 +124,8 @@ export class PayoutsService {
         where: { ...captured, refundState: { not: 'none' } },
       }),
       tenant.order.aggregate({
-        where: { ...captured, payoutState: 'done' },
+        // Bot orders move no money, so they never count as sent.
+        where: { ...captured, payoutState: 'done', isSimulated: false },
         _sum: { totalCents: true, platformFeeCents: true },
       }),
     ]);
