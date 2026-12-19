@@ -32,6 +32,7 @@ export class StripeProvider implements PaymentProvider {
     amountCents: number;
     captureMethod: 'manual' | 'automatic';
     holdId: string;
+    workspaceId?: string;
     idempotencyKey: string;
   }) {
     const pi = await this.stripe.paymentIntents.create(
@@ -40,7 +41,10 @@ export class StripeProvider implements PaymentProvider {
         currency: 'eur',
         capture_method: a.captureMethod,
         allowed_payment_method_types: ['card'],
-        metadata: { holdId: a.holdId },
+        metadata: {
+          holdId: a.holdId,
+          ...(a.workspaceId && { workspaceId: a.workspaceId }),
+        },
       },
       { idempotencyKey: a.idempotencyKey },
     );

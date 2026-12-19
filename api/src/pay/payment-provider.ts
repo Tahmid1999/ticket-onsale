@@ -19,6 +19,8 @@ export interface PaymentProvider {
     amountCents: number;
     captureMethod: 'manual' | 'automatic';
     holdId: string;
+    // Lets the webhook inbox and reconciliation tell whose sale an intent is. The stub ignores it.
+    workspaceId?: string;
     idempotencyKey: string;
   }): Promise<Intent>;
   retrieve(id: string): Promise<Intent>;

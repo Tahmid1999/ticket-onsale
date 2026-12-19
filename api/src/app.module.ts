@@ -45,6 +45,10 @@ import { TenantInterceptor } from './tenancy/tenant.interceptor';
 import { RefundsController } from './money/refunds.controller';
 import { RefundsService } from './money/refunds.service';
 import { PayoutsController } from './money/payouts.controller';
+import { FinishService } from './pay/finish.service';
+import { ReconController } from './recon/recon.controller';
+import { ReconService } from './recon/recon.service';
+import { StripeLister } from './recon/stripe-lister';
 import { PayoutsService } from './money/payouts.service';
 
 @Module({
@@ -66,6 +70,7 @@ import { PayoutsService } from './money/payouts.service';
     WorkspacesController,
     RefundsController,
     PayoutsController,
+    ReconController,
   ],
   providers: [
     PrismaService,
@@ -90,6 +95,9 @@ import { PayoutsService } from './money/payouts.service';
     StubProvider,
     PaymentProviders,
     PayQueues,
+    FinishService,
+    StripeLister,
+    ReconService,
     LiveGateway,
     NaiveService,
     RaceService,

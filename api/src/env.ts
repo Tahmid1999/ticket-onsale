@@ -79,7 +79,23 @@ export function productionEnvProblems(env: NodeJS.ProcessEnv): string[] {
   if (env.RACE_TIME_SCALE && env.RACE_TIME_SCALE !== '1') {
     out.push('RACE_TIME_SCALE must be unset or 1');
   }
+  // Optional: unset only switches reconciliation off. A typo must not, so it stops the boot.
+  if (set('RECON_SINCE') && !reconSince(env)) {
+    out.push('RECON_SINCE must be an ISO time with a zone');
+  }
   return out;
+}
+
+const ISO_WITH_ZONE =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
+
+// Stripe objects created before this time are never reconciled. Without a zone the time
+// would be read in the box's local zone, so one is required.
+export function reconSince(env: NodeJS.ProcessEnv = process.env): Date | null {
+  const v = env.RECON_SINCE;
+  if (!v || !ISO_WITH_ZONE.test(v)) return null;
+  const d = new Date(v);
+  return Number.isNaN(d.getTime()) ? null : d;
 }
 
 export function assertProductionEnv(env: NodeJS.ProcessEnv = process.env) {

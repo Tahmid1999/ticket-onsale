@@ -35,6 +35,9 @@ import {
 import { RefundsService } from './money/refunds.service';
 import { PayoutJob, PayoutSchedule } from './money/payout.job';
 import { PayoutsService } from './money/payouts.service';
+import { ReconJob, ReconSchedule } from './recon/recon.job';
+import { ReconService } from './recon/recon.service';
+import { StripeLister } from './recon/stripe-lister';
 
 @Module({
   providers: [
@@ -76,6 +79,10 @@ import { PayoutsService } from './money/payouts.service';
     PayoutsService,
     PayoutJob,
     PayoutSchedule,
+    StripeLister,
+    ReconService,
+    ReconJob,
+    ReconSchedule,
     { provide: RNG, useValue: Math.random },
     { provide: REDIS, useClass: AppRedis },
     { provide: CLOCK, useClass: SystemClock },

@@ -101,6 +101,7 @@ export class PayController {
         amountCents: seats.reduce((n, s) => n + s.priceCents, 0),
         captureMethod: 'manual',
         holdId: id,
+        workspaceId: hold.show.workspaceId,
         idempotencyKey: `pi:hold:${id}`,
       });
     const payingUntil = new Date(
