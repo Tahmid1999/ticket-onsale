@@ -10,6 +10,7 @@ import { BotsWorker } from './race/bots.job';
 import { ConnectJob } from './connect/connect.job';
 import { RaceCleanupSchedule } from './race/race-cleanup.job';
 import { RolloverSchedule } from './seed/rollover.job';
+import { RefundRepairSchedule } from './money/refund-repair.job';
 import { WorkerModule } from './worker.module';
 
 async function main() {
@@ -25,6 +26,7 @@ async function main() {
   app.get(ConnectJob).start();
   await app.get(RaceCleanupSchedule).start();
   await app.get(RolloverSchedule).start();
+  await app.get(RefundRepairSchedule).start();
 }
 
 void main();

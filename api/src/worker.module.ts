@@ -27,6 +27,12 @@ import { RaceCleanupJob, RaceCleanupSchedule } from './race/race-cleanup.job';
 import { DemoSales } from './seed/demo-sales';
 import { RolloverJob, RolloverSchedule } from './seed/rollover.job';
 import { ShowsService } from './shows/shows.service';
+import { AuditService } from './audit/audit.service';
+import {
+  RefundRepairJob,
+  RefundRepairSchedule,
+} from './money/refund-repair.job';
+import { RefundsService } from './money/refunds.service';
 
 @Module({
   providers: [
@@ -61,6 +67,10 @@ import { ShowsService } from './shows/shows.service';
     DemoSales,
     RolloverJob,
     RolloverSchedule,
+    AuditService,
+    RefundsService,
+    RefundRepairJob,
+    RefundRepairSchedule,
     { provide: RNG, useValue: Math.random },
     { provide: REDIS, useClass: AppRedis },
     { provide: CLOCK, useClass: SystemClock },

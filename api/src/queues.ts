@@ -13,6 +13,7 @@ export const QUEUES = {
   rollover: 'rollover',
   raceCleanup: 'race-cleanup',
   connect: 'connect',
+  refundRepair: 'refund-repair',
 } as const;
 
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];

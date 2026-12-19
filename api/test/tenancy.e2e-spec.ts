@@ -36,6 +36,11 @@ export const ROUTE_TABLE: Route[] = [
     method: 'post',
     path: async (b, db) => `/org/shows/${await showOf(b, db)}/bots`,
   },
+  {
+    name: 'refund an order',
+    method: 'post',
+    path: async (b, db) => `/org/orders/${await orderOf(b, db)}/refund`,
+  },
 ];
 
 // A show in B's workspace, made straight in the database.
@@ -59,6 +64,37 @@ async function showOf(b: Ws, db: PrismaClient) {
     },
   });
   return show.id;
+}
+
+// A captured order in B's workspace, made straight in the database.
+async function orderOf(b: Ws, db: PrismaClient) {
+  const showId = await showOf(b, db);
+  const fan = await db.fan.create({
+    data: { displayName: 'B fan', ipHash: 'x', isBot: false },
+  });
+  const hold = await db.hold.create({
+    data: {
+      showId,
+      fanId: fan.id,
+      seatIds: [],
+      provider: 'stub',
+      status: 'sold',
+    },
+  });
+  const order = await db.order.create({
+    data: {
+      workspaceId: b.id,
+      showId,
+      fanId: fan.id,
+      holdId: hold.id,
+      totalCents: 3500,
+      platformFeeCents: 140,
+      payment: 'captured',
+      chargeId: `ch_stub_tenancy_${hold.id}`,
+      isSimulated: true,
+    },
+  });
+  return order.id;
 }
 
 const sha = (t: string) => createHash('sha256').update(t).digest('hex');
@@ -94,13 +130,16 @@ describe('tenant scoping', () => {
 
   // Row counts of every table a route could touch, so a refused call is proven to change nothing.
   async function snapshot() {
-    const [members, owners, audits, invites] = await Promise.all([
-      db.member.count(),
-      db.member.count({ where: { role: 'owner' } }),
-      db.auditLog.count(),
-      db.invite.count(),
-    ]);
-    return { members, owners, audits, invites };
+    const [members, owners, audits, invites, refunds, ledger] =
+      await Promise.all([
+        db.member.count(),
+        db.member.count({ where: { role: 'owner' } }),
+        db.auditLog.count(),
+        db.invite.count(),
+        db.order.count({ where: { refundState: { not: 'none' } } }),
+        db.ledgerEntry.count(),
+      ]);
+    return { members, owners, audits, invites, refunds, ledger };
   }
 
   beforeAll(async () => {

@@ -48,3 +48,7 @@ export interface PaymentProvider {
 // The provider says this intent can never be captured (canceled, expired, not authorized).
 // Callers must not retry it; network and 5xx errors are thrown as-is so a job retry can happen.
 export class CaptureRefused extends Error {}
+
+// The provider says this refund will never happen (already refunded, disputed, bad charge).
+// Network and 5xx errors are thrown as-is: the refund may have gone through.
+export class RefundRefused extends Error {}

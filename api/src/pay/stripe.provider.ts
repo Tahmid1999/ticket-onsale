@@ -1,6 +1,7 @@
 import Stripe from 'stripe';
 import {
   CaptureRefused,
+  RefundRefused,
   type Intent,
   type IntentStatus,
   type PaymentProvider,
@@ -87,11 +88,18 @@ export class StripeProvider implements PaymentProvider {
   }
 
   async refund(chargeId: string, idempotencyKey: string) {
-    const r = await this.stripe.refunds.create(
-      { charge: chargeId },
-      { idempotencyKey },
-    );
-    return { refundId: r.id };
+    try {
+      const r = await this.stripe.refunds.create(
+        { charge: chargeId },
+        { idempotencyKey },
+      );
+      return { refundId: r.id };
+    } catch (e) {
+      if (e instanceof Stripe.errors.StripeInvalidRequestError) {
+        throw new RefundRefused(e.message);
+      }
+      throw e;
+    }
   }
 
   async transfer(a: {

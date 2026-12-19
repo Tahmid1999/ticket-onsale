@@ -59,7 +59,8 @@ export class TicketsService {
 
   async mine(fanId: string, showId: string) {
     const tickets = await this.db.ticket.findMany({
-      where: { order: { fanId, showId } },
+      // A refunded order's tickets are revoked; the fan must not keep a scannable QR.
+      where: { order: { fanId, showId }, revokedAt: null },
       include: { seat: { select: { label: true } } },
     });
     return tickets
