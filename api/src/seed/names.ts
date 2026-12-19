@@ -3,3 +3,6 @@
 export const PROMOTER = 'Tannhoff Live';
 export const VENUE = 'Schauhaus Brennwald';
 export const ACTS = ['Fennel Wren', 'Marlen Voss Trio', 'Kupferlicht Ensemble'];
+// The show the seed moves into the past. Made up like the rest; not one of ACTS, so the
+// rollover never opens a second show under this title.
+export const PAST_ACT = 'Halmgrund Quartett';

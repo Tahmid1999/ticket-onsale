@@ -16,6 +16,7 @@ export const QUEUES = {
   refundRepair: 'refund-repair',
   payout: 'payout',
   recon: 'recon',
+  purge: 'purge',
 } as const;
 
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];

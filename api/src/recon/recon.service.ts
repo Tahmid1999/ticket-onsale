@@ -115,8 +115,11 @@ export class ReconService {
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
-  async run(trigger: 'nightly' | 'button'): Promise<ReconRun> {
-    const floor = reconSince();
+  // The seed passes its own floor when RECON_SINCE is unset; the job and the button never do.
+  async run(
+    trigger: 'nightly' | 'button',
+    floor = reconSince(),
+  ): Promise<ReconRun> {
     if (!floor) throw new ConflictException({ code: 'recon_since_unset' });
     const startedAt = this.clock.now();
     const lastOk = await this.prisma.reconRun.findFirst({

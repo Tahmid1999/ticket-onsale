@@ -13,6 +13,7 @@ import { RolloverSchedule } from './seed/rollover.job';
 import { RefundRepairSchedule } from './money/refund-repair.job';
 import { PayoutSchedule } from './money/payout.job';
 import { ReconSchedule } from './recon/recon.job';
+import { PurgeSchedule } from './purge/purge.job';
 import { WorkerModule } from './worker.module';
 
 async function main() {
@@ -31,6 +32,7 @@ async function main() {
   await app.get(RefundRepairSchedule).start();
   await app.get(PayoutSchedule).start();
   await app.get(ReconSchedule).start();
+  await app.get(PurgeSchedule).start();
 }
 
 void main();

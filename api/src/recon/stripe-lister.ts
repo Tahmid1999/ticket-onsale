@@ -30,7 +30,14 @@ export class StripeLister {
     }));
   }
 
+  // Production refuses to boot without a key. Without one nothing here can have reached
+  // Stripe, so there is nothing to list.
+  private get keyed() {
+    return !!process.env.STRIPE_SECRET_KEY;
+  }
+
   async *balanceTransactions(since: Date): AsyncIterable<Bt> {
+    if (!this.keyed) return;
     const list = this.stripe().balanceTransactions.list({
       created: { gte: Math.floor(since.getTime() / 1000) },
       limit: 100,
@@ -48,6 +55,7 @@ export class StripeLister {
   }
 
   async *paymentIntents(since: Date): AsyncIterable<Pi> {
+    if (!this.keyed) return;
     const list = this.stripe().paymentIntents.list({
       created: { gte: Math.floor(since.getTime() / 1000) },
       limit: 100,

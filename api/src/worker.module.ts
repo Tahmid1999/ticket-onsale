@@ -38,6 +38,7 @@ import { PayoutsService } from './money/payouts.service';
 import { ReconJob, ReconSchedule } from './recon/recon.job';
 import { ReconService } from './recon/recon.service';
 import { StripeLister } from './recon/stripe-lister';
+import { PurgeJob, PurgeSchedule } from './purge/purge.job';
 
 @Module({
   providers: [
@@ -83,6 +84,8 @@ import { StripeLister } from './recon/stripe-lister';
     ReconService,
     ReconJob,
     ReconSchedule,
+    PurgeJob,
+    PurgeSchedule,
     { provide: RNG, useValue: Math.random },
     { provide: REDIS, useClass: AppRedis },
     { provide: CLOCK, useClass: SystemClock },

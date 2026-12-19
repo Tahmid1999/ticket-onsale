@@ -14,6 +14,7 @@ import { TEST_ADMIN_PASSWORD } from './env';
 
 const API = 'http://127.0.0.1:4130';
 const TARGET = 24;
+const HOUR = 3_600_000;
 
 // Real bot timings, real stub, over HTTP: the same path the production seed takes, only
 // with fewer seats so the suite stays under a couple of minutes.
@@ -24,9 +25,20 @@ describe('seed and weekly rollover', () => {
   let api: INestApplication;
   let worker: INestApplicationContext;
   let seeding: INestApplicationContext;
+  const savedKey = process.env.STRIPE_SECRET_KEY;
 
   const sold = (showId: string) =>
     db.seat.count({ where: { showId, status: 'sold' } });
+  const open = () => db.show.findFirstOrThrow({ where: { endedAt: null } });
+  // Rows a second seed run must not add to.
+  const counts = async () => ({
+    workspaces: await db.workspace.count(),
+    shows: await db.show.count(),
+    orders: await db.order.count(),
+    ledger: await db.ledgerEntry.count(),
+    audit: await db.auditLog.count(),
+    recon: await db.reconRun.count(),
+  });
 
   async function expectSettledAndSimulated() {
     const rows = await db.ledgerEntry.findMany();
@@ -55,6 +67,9 @@ describe('seed and weekly rollover', () => {
     process.env.STUB_WEBHOOK_SECRET ||= 'whsec_e2e_only';
     process.env.SEED_TARGET = String(TARGET);
     delete process.env.STRIPE_WEBHOOK_SECRET;
+    // Tests never reach Stripe: without a key the seed's card orders go through the stub.
+    // Blank, not deleted: each new PrismaClient loads .env again and would put it back.
+    process.env.STRIPE_SECRET_KEY = '';
     await resetDb();
     await flushRedis();
     api = await bootApi({ port: 4130 });
@@ -76,6 +91,8 @@ describe('seed and weekly rollover', () => {
     await worker.close();
     await api.close();
     await db.$disconnect();
+    if (savedKey === undefined) delete process.env.STRIPE_SECRET_KEY;
+    else process.env.STRIPE_SECRET_KEY = savedKey;
   });
 
   it('refuses to seed when a workspace already exists', async () => {
@@ -87,16 +104,16 @@ describe('seed and weekly rollover', () => {
     await resetDb();
   });
 
-  it('seeds one workspace and one on-sale show, sold by bots through the stub', async () => {
+  it('seeds one workspace, a past show and one on-sale show, sold by bots through the stub', async () => {
     const before = Date.now();
     await seeding.get(Seeder).run();
 
     const workspaces = await db.workspace.findMany();
     expect(workspaces).toHaveLength(1);
     expect(workspaces[0].isSeeded).toBe(true);
-    const shows = await db.show.findMany();
-    expect(shows).toHaveLength(1);
-    const [show] = shows;
+    expect(workspaces[0].accountStatus).toBe('none');
+    expect(await db.show.count()).toBe(2);
+    const show = await open();
     expect(show.kind).toBe('onsale');
     expect(show.endedAt).toBeNull();
     expect(show.onSaleAt.getTime()).toBeLessThanOrEqual(Date.now());
@@ -108,7 +125,9 @@ describe('seed and weekly rollover', () => {
     const n = await sold(show.id);
     expect(n).toBeGreaterThanOrEqual(TARGET - 10);
     expect(n).toBeLessThanOrEqual(TARGET + 5);
-    expect(await db.ticket.count()).toBe(n);
+    expect(
+      await db.ticket.count({ where: { order: { showId: show.id } } }),
+    ).toBe(n);
     await expectSettledAndSimulated();
 
     const demo = await fetch(`${API}/shows/demo`);
@@ -116,26 +135,92 @@ describe('seed and weekly rollover', () => {
     expect(await demo.json()).toEqual({ id: show.id });
   }, 240_000);
 
-  it('says the demo is already seeded when it is complete, and sells nothing more', async () => {
-    const show = await db.show.findFirstOrThrow();
+  it('leaves a past show: sold by bots, one card order refunded, the rest paid out, recon ok', async () => {
+    const past = await db.show.findFirstOrThrow({
+      where: { endedAt: { not: null } },
+    });
+    expect(past.startsAt.getTime()).toBeLessThan(Date.now());
+    expect(past.payoutAt!.getTime()).toBe(past.startsAt.getTime() + 3 * HOUR);
+    expect(past.payoutAt!.getTime()).toBeLessThanOrEqual(Date.now());
+    expect(await sold(past.id)).toBeGreaterThanOrEqual(TARGET - 10 + 8);
+
+    const orders = await db.order.findMany({
+      where: { showId: past.id },
+      include: { fan: true },
+    });
+    expect(orders.every((o) => o.payment === 'captured')).toBe(true);
+    const cards = orders.filter((o) => !o.fan.isBot);
+    expect(cards).toHaveLength(4);
+    const refunded = orders.filter((o) => o.refundState === 'done');
+    expect(refunded).toHaveLength(1);
+    expect(refunded[0].fan.isBot).toBe(false);
+    expect(refunded[0].payoutState).toBe('none');
+    const paid = orders.filter((o) => o.payoutState === 'done');
+    expect(paid).toHaveLength(orders.length - 1);
+    expect(paid.filter((o) => !o.fan.isBot)).toHaveLength(3);
+    // Refunded after the start, so its seats stay sold and its tickets are revoked.
+    expect(
+      await db.ticket.count({
+        where: { orderId: refunded[0].id, revokedAt: null },
+      }),
+    ).toBe(0);
+    expect(
+      await db.auditLog.count({
+        where: { action: 'refund', entityId: refunded[0].id },
+      }),
+    ).toBe(1);
+    expect(await db.auditLog.count({ where: { action: 'payout' } })).toBe(
+      paid.length,
+    );
+
+    // Paid out in full: the past show leaves the organizer owed nothing for it.
+    const ws = await db.workspace.findFirstOrThrow();
+    const payable = await db.ledgerEntry.aggregate({
+      where: {
+        account: 'organizer_payable',
+        workspaceId: ws.id,
+        ref: {
+          in: orders.flatMap((o) =>
+            [o.chargeId, o.refundId, o.transferId].filter(
+              (r): r is string => !!r,
+            ),
+          ),
+        },
+      },
+      _sum: { amountCents: true },
+    });
+    expect(payable._sum.amountCents).toBe(0);
+
+    const recon = await db.reconRun.findFirstOrThrow({
+      orderBy: { startedAt: 'desc' },
+    });
+    expect(recon.ok).toBe(true);
+  });
+
+  it('says the demo is already seeded when it is complete, and adds nothing', async () => {
+    const show = await open();
     const before = await sold(show.id);
+    const rows = await counts();
     const res = await seeding.get(Seeder).run();
     expect(res).toEqual({ state: 'complete', sold: before });
-    expect(await db.show.count()).toBe(1);
+    expect(await counts()).toEqual(rows);
     expect(await sold(show.id)).toBe(before);
   });
 
   it('finishes a half-sold demo instead of calling it seeded', async () => {
     // What a first deploy leaves behind when the bots lose the API halfway: the workspace and
     // show exist, the seats do not reach the target.
-    const show = await db.show.findFirstOrThrow();
+    const show = await open();
     const keep = await db.seat.findMany({
       where: { showId: show.id, status: 'sold' },
       take: 4,
       select: { id: true },
     });
     await db.ticket.deleteMany({
-      where: { seatId: { notIn: keep.map((k) => k.id) } },
+      where: {
+        order: { showId: show.id },
+        seatId: { notIn: keep.map((k) => k.id) },
+      },
     });
     await db.seat.updateMany({
       where: { showId: show.id, id: { notIn: keep.map((k) => k.id) } },
@@ -146,21 +231,26 @@ describe('seed and weekly rollover', () => {
     const res = await seeding.get(Seeder).run();
     expect(res.state).toBe('resumed');
     expect(await sold(show.id)).toBeGreaterThanOrEqual(TARGET - 10);
-    expect(await db.show.count()).toBe(1);
+    expect(await db.show.count()).toBe(2);
     expect(await db.workspace.count()).toBe(1);
   }, 240_000);
 
   it('rolls the show over: ends the old one and opens the next with the same template', async () => {
-    const old = await db.show.findFirstOrThrow();
+    const old = await open();
     await worker.get(RolloverJob).run(new Date());
 
     const ended = await db.show.findUniqueOrThrow({ where: { id: old.id } });
     expect(ended.endedAt).not.toBeNull();
-    const fresh = await db.show.findFirstOrThrow({ where: { endedAt: null } });
+    // A past seeded show pays out like any other, three hours after it started.
+    expect(ended.payoutAt).toEqual(
+      new Date(ended.startsAt.getTime() + 3 * HOUR),
+    );
+    const fresh = await open();
     expect(fresh.id).not.toBe(old.id);
     expect(fresh.workspaceId).toBe(old.workspaceId);
     expect(fresh.venueId).toBe(old.venueId);
-    expect(await db.show.count()).toBe(2);
+    expect(await db.show.count()).toBe(3);
+    expect(fresh.payoutAt).toBeNull();
     expect(await db.seat.count({ where: { showId: fresh.id } })).toBe(500);
     const n = await sold(fresh.id);
     expect(n).toBeGreaterThanOrEqual(TARGET - 10);
