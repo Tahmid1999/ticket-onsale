@@ -34,6 +34,7 @@ import { HoodStream } from './hood/hood-stream';
 import { OpsController } from './ops/ops.controller';
 import { RaceController } from './race/race.controller';
 import { RaceService } from './race/race.service';
+import { AuditService } from './audit/audit.service';
 
 @Module({
   controllers: [
@@ -57,6 +58,7 @@ import { RaceService } from './race/race.service';
     FansService,
     QueueService,
     LedgerService,
+    AuditService,
     SeatEvents,
     HoodBus,
     HoodStream,
@@ -78,6 +80,7 @@ import { RaceService } from './race/race.service';
   ],
   exports: [
     PrismaService,
+    AuditService,
     ShowsService,
     AdmissionGuard,
     PaymentProviders,
