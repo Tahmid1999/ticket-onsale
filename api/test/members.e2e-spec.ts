@@ -48,7 +48,7 @@ describe('organizer members, roles and view-as', () => {
     ).id;
     const res = await join(await invite(wsId, 'owner')).expect(201);
     owner = cookieOf(res);
-    ownerId = res.body.memberId;
+    ownerId = res.body.memberId as string;
   });
 
   afterAll(async () => {

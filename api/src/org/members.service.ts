@@ -91,6 +91,8 @@ export class MembersService {
       });
       if (!target) throw new NotFoundException();
       if (target.role === 'owner' && role !== 'owner') {
+        // Two owners demoting each other at once would both count 2 owners; lock the workspace first.
+        await tx.$executeRaw`SELECT 1 FROM "Workspace" WHERE id = ${org.workspaceId} FOR UPDATE`;
         const owners = await tx.member.count({
           where: { workspaceId: org.workspaceId, role: 'owner' },
         });

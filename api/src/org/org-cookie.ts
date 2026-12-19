@@ -23,7 +23,7 @@ export function readOrgCookie(req: Request, clock: Clock) {
   const parts = v.split('.');
   if (parts.length !== 3 || !parts[0]) return null;
   const [memberId, issued, viewAs] = parts;
-  if (viewAs && !(viewAs in Role)) return null;
+  if (viewAs && !Object.hasOwn(Role, viewAs)) return null;
   const age = clock.now().getTime() - Number(issued);
   if (!(age >= 0 && age < ORG_TTL_MS)) return null;
   return { memberId, viewAs: viewAs ? (viewAs as Role) : null };
