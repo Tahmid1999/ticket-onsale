@@ -297,5 +297,178 @@
       "detail": "Detail"
     },
     "table": "System events"
+  },
+  "org": {
+    "title": "Organizer",
+    "loading": "Loading…",
+    "signedOut": "You are not signed in. Create a workspace or open an invite link.",
+    "otherWorkspace": "This is not your workspace.",
+    "doorOnly": "The door role sees the door panel only.",
+    "down": "The API did not answer. Trying again.",
+    "show": "Show",
+    "fanPage": "Open the fan page",
+    "noShows": "No shows yet.",
+    "nav": {
+      "label": "Organizer",
+      "dashboard": "Dashboard",
+      "team": "Team",
+      "create": "New workspace"
+    },
+    "roles": {
+      "owner": "owner",
+      "manager": "manager",
+      "box_office": "box office",
+      "door": "door"
+    },
+    "viewAs": {
+      "banner": "Viewing as {role}",
+      "back": "Switch back",
+      "title": "View as",
+      "help": "Lowers what you can see and do in this session. The API enforces it too.",
+      "pick": "View as role"
+    },
+    "tiles": {
+      "label": "Totals for this show",
+      "sold": "Sold",
+      "seatsLeft": "Seats left",
+      "gross": "Gross",
+      "vat": "VAT",
+      "platformFee": "Platform fee",
+      "refunded": "Refunded",
+      "net": "Net to organizer",
+      "sim": "Simulated payments: {n, plural, one {# order} other {# orders}}, {sold, plural, one {# seat} other {# seats}}, gross"
+    },
+    "payout": {
+      "title": "Payout",
+      "sent": "sent",
+      "waiting": "payout at {at} · {account}",
+      "counts": "{pending, number} waiting for payout, {sent, number} paid out, {refunded, number} refunded. Payouts go to the connected account.",
+      "account": {
+        "active": "connected account ready",
+        "stuck": "connected account stuck, payout waiting",
+        "setup": "account setting up"
+      }
+    },
+    "orders": {
+      "title": "Orders",
+      "refund": "Refund",
+      "cancel": "Cancel",
+      "confirm": "Refund this whole order? Its seats go back on sale.",
+      "refunded": "Refund done.",
+      "sending": "Refund is on its way. It finishes in a moment.",
+      "error": {
+        "already_refunded": "This order is already refunded.",
+        "refunds_closed_payout_sent": "refunds closed: payout sent",
+        "not_captured": "This order has no captured payment yet.",
+        "refund_limit": "Refund limit reached: 30 per hour. Try again later.",
+        "failed": "The refund did not go through."
+      },
+      "col": {
+        "time": "Time",
+        "order": "Order",
+        "seats": "Seats",
+        "total": "Total",
+        "status": "Status",
+        "action": "Action"
+      },
+      "badge": {
+        "refunded": "refunded",
+        "paidOut": "paid out",
+        "sold": "sold",
+        "sim": "sim"
+      },
+      "down": "The API did not answer. Trying again.",
+      "empty": "No orders yet.",
+      "more": "Show older orders"
+    },
+    "audit": {
+      "title": "Audit log",
+      "down": "The API did not answer. Trying again.",
+      "empty": "Nothing logged yet.",
+      "more": "Show older entries",
+      "col": {
+        "time": "Time",
+        "action": "Action",
+        "role": "Role",
+        "actor": "Actor",
+        "entity": "Entity",
+        "change": "Change"
+      }
+    },
+    "recon": {
+      "title": "Reconciliation",
+      "run": "Run now",
+      "lose": "Lose the next webhook",
+      "armed": "Armed: the next Stripe event for this workspace is thrown away. Reconciliation heals it.",
+      "failed": "That did not work.",
+      "running": "Running…",
+      "ran": "Reconciliation finished.",
+      "sinceUnset": "Reconciliation is not set up on this server.",
+      "last": "Last run: {state}. Matched {matched, number}, missing {missing, number}, mismatched {mismatched, number}, healed {healed, number}.",
+      "clean": "clean",
+      "differences": "differences found",
+      "never": "No reconciliation has run yet.",
+      "items": "Reconciliation items",
+      "down": "The API did not answer. Trying again.",
+      "col": {
+        "kind": "Kind",
+        "ref": "Ref",
+        "stripe": "Stripe (cents)",
+        "ledger": "Ledger (cents)"
+      }
+    },
+    "team": {
+      "ownersOnly": "Only owners can manage the team.",
+      "invite": "Invite link",
+      "inviteRole": "Invite role",
+      "createLink": "Create invite link",
+      "link": "Invite link",
+      "inviteFailed": "The invite link could not be made.",
+      "changeFailed": "The role could not be changed.",
+      "lastOwner": "A workspace needs at least one owner.",
+      "members": "Members",
+      "roleOf": "Role of {member}",
+      "col": {
+        "member": "Member",
+        "role": "Role",
+        "joined": "Joined",
+        "id": "Id"
+      }
+    },
+    "create": {
+      "title": "Create a workspace",
+      "intro": "A workspace comes with one show, a venue and its seats. It is wiped after a day.",
+      "template": "Venue",
+      "templates": {
+        "club": "Club · 200 seats",
+        "theatre": "Theatre · 500 seats",
+        "arena": "Arena · 1,200 seats"
+      },
+      "showTitle": "Show title",
+      "titleRequired": "Give the show a title.",
+      "starts": "Show starts",
+      "startsIn": {
+        "15": "in 15 minutes",
+        "30": "in 30 minutes",
+        "60": "in 1 hour",
+        "180": "in 3 hours",
+        "720": "in 12 hours"
+      },
+      "submit": "Create workspace",
+      "error": {
+        "bad_input": "Check the venue and the title (up to 80 characters).",
+        "starts_at_range": "The show must start between 5 minutes and 23 hours from now.",
+        "workspace_limit": "Too many workspaces from your network today. Try again tomorrow.",
+        "failed": "The workspace could not be created."
+      }
+    },
+    "join": {
+      "title": "Join a workspace",
+      "intro": "You were invited to a workspace. Joining signs you in as that member.",
+      "noToken": "This link has no invite in it.",
+      "gone": "This invite was already used or has expired.",
+      "failed": "Joining did not work.",
+      "submit": "Join the workspace"
+    }
   }
 }
