@@ -184,6 +184,23 @@ export class StubProvider implements PaymentProvider {
     return { chargeId, feeCents };
   }
 
+  // Ids come from the key alone, so a repeated call returns the same id with no stored state.
+  refund(_chargeId: string, idempotencyKey: string) {
+    return Promise.resolve({ refundId: `sim_re_${digest(idempotencyKey)}` });
+  }
+
+  transfer(a: {
+    amountCents: number;
+    chargeId: string;
+    destination: string | null;
+    transferGroup: string;
+    idempotencyKey: string;
+  }) {
+    return Promise.resolve({
+      transferId: `sim_tr_${digest(a.idempotencyKey)}`,
+    });
+  }
+
   async cancel(id: string) {
     const row = await this.load(id);
     if (row.status === 'canceled') return;

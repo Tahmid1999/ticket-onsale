@@ -86,6 +86,35 @@ export class StripeProvider implements PaymentProvider {
     }
   }
 
+  async refund(chargeId: string, idempotencyKey: string) {
+    const r = await this.stripe.refunds.create(
+      { charge: chargeId },
+      { idempotencyKey },
+    );
+    return { refundId: r.id };
+  }
+
+  async transfer(a: {
+    amountCents: number;
+    chargeId: string;
+    destination: string | null;
+    transferGroup: string;
+    idempotencyKey: string;
+  }) {
+    if (!a.destination) throw new Error('transfer needs a destination account');
+    const t = await this.stripe.transfers.create(
+      {
+        amount: a.amountCents,
+        currency: 'eur',
+        destination: a.destination,
+        source_transaction: a.chargeId,
+        transfer_group: a.transferGroup,
+      },
+      { idempotencyKey: a.idempotencyKey },
+    );
+    return { transferId: t.id };
+  }
+
   async cancel(id: string, idempotencyKey: string) {
     await this.stripe.paymentIntents.cancel(id, {}, { idempotencyKey });
   }

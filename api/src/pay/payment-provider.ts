@@ -30,6 +30,19 @@ export interface PaymentProvider {
   // The charge and its real fee once the intent has succeeded, else null. Lets the succeeded
   // webhook and a refused capture record the money without capturing again.
   captured(id: string): Promise<{ chargeId: string; feeCents: number } | null>;
+  // Whole-order refund of the charge.
+  refund(
+    chargeId: string,
+    idempotencyKey: string,
+  ): Promise<{ refundId: string }>;
+  // Moves the organizer's share to the connected account. The stub ignores `destination`.
+  transfer(a: {
+    amountCents: number;
+    chargeId: string;
+    destination: string | null;
+    transferGroup: string;
+    idempotencyKey: string;
+  }): Promise<{ transferId: string }>;
 }
 
 // The provider says this intent can never be captured (canceled, expired, not authorized).
