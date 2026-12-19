@@ -64,7 +64,11 @@ export class ConnectJob implements OnApplicationShutdown {
       return this.refreshLater(workspaceId, now + REFRESH_FOR_MS);
     }
     const { workspaceId, until } = job.data as RefreshData;
-    const state = await this.connect.refresh(workspaceId);
+    // One failed status check must not end the polling, or the account never reaches stuck.
+    const state = await this.connect.refresh(workspaceId).catch((e: Error) => {
+      this.log.warn(`refresh ${workspaceId}: ${e.message}`);
+      return 'unknown';
+    });
     if (state === 'active') return state;
     if (this.clock.now().getTime() < until) {
       await this.refreshLater(workspaceId, until);
