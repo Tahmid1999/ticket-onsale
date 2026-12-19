@@ -1,5 +1,11 @@
-import { Injectable, Logger, OnApplicationShutdown } from '@nestjs/common';
+import {
+  Inject,
+  Injectable,
+  Logger,
+  OnApplicationShutdown,
+} from '@nestjs/common';
 import type { Job, Queue, Worker } from 'bullmq';
+import { CLOCK, type Clock } from '../clock';
 import { makeQueue, makeWorker, QUEUES } from '../queues';
 import { ConnectService } from './connect.service';
 
@@ -35,7 +41,10 @@ export class ConnectJob implements OnApplicationShutdown {
   private worker?: Worker;
   private queue?: Queue;
 
-  constructor(private readonly connect: ConnectService) {}
+  constructor(
+    private readonly connect: ConnectService,
+    @Inject(CLOCK) private readonly clock: Clock,
+  ) {}
 
   start() {
     this.worker = makeWorker(QUEUES.connect, (j) => this.run(j));
@@ -51,14 +60,19 @@ export class ConnectJob implements OnApplicationShutdown {
     if (job.name === CONNECT_CREATE) {
       const { workspaceId, ip } = job.data as CreateData;
       await this.connect.create(workspaceId, ip);
-      return this.refreshLater(workspaceId, Date.now() + REFRESH_FOR_MS);
+      const now = this.clock.now().getTime();
+      return this.refreshLater(workspaceId, now + REFRESH_FOR_MS);
     }
     const { workspaceId, until } = job.data as RefreshData;
     const state = await this.connect.refresh(workspaceId);
-    if (state !== 'active' && Date.now() < until) {
+    if (state === 'active') return state;
+    if (this.clock.now().getTime() < until) {
       await this.refreshLater(workspaceId, until);
+      return state;
     }
-    return state;
+    // Polling ends here; payouts for real orders wait until someone looks at it.
+    await this.connect.markStuck(workspaceId);
+    return 'stuck';
   }
 
   private refreshLater(workspaceId: string, until: number) {

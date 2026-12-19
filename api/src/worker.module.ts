@@ -33,6 +33,8 @@ import {
   RefundRepairSchedule,
 } from './money/refund-repair.job';
 import { RefundsService } from './money/refunds.service';
+import { PayoutJob, PayoutSchedule } from './money/payout.job';
+import { PayoutsService } from './money/payouts.service';
 
 @Module({
   providers: [
@@ -71,6 +73,9 @@ import { RefundsService } from './money/refunds.service';
     RefundsService,
     RefundRepairJob,
     RefundRepairSchedule,
+    PayoutsService,
+    PayoutJob,
+    PayoutSchedule,
     { provide: RNG, useValue: Math.random },
     { provide: REDIS, useClass: AppRedis },
     { provide: CLOCK, useClass: SystemClock },

@@ -14,6 +14,7 @@ export const QUEUES = {
   raceCleanup: 'race-cleanup',
   connect: 'connect',
   refundRepair: 'refund-repair',
+  payout: 'payout',
 } as const;
 
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];

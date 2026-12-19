@@ -150,6 +150,14 @@ export class ConnectService {
     return status;
   }
 
+  // Only from a waiting state: an account that turned active or was closed keeps that.
+  async markStuck(workspaceId: string) {
+    await this.prisma.workspace.updateMany({
+      where: { id: workspaceId, accountStatus: { in: ['none', 'restricted'] } },
+      data: { accountStatus: 'stuck' },
+    });
+  }
+
   async close(workspaceId: string) {
     const id = await this.accountOf(workspaceId);
     await this.client().v2.core.accounts.close(id, {

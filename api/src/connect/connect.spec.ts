@@ -1,5 +1,6 @@
 import type { Job } from 'bullmq';
 import type Stripe from 'stripe';
+import { FixedClock } from '../clock';
 import type { PrismaService } from '../prisma.service';
 import { CONNECT_CREATE, CONNECT_REFRESH, ConnectJob } from './connect.job';
 import { ConnectService } from './connect.service';
@@ -220,7 +221,7 @@ describe('ConnectJob', () => {
 
   it('create schedules a refresh 5 s later', async () => {
     const { service } = world();
-    await new ConnectJob(service).run(
+    await new ConnectJob(service, new FixedClock()).run(
       job(CONNECT_CREATE, { workspaceId: 'ws1', ip: '203.0.113.7' }),
     );
     expect(add).toHaveBeenCalledWith(
@@ -232,18 +233,62 @@ describe('ConnectJob', () => {
 
   it('refresh polls until active or the deadline', async () => {
     const w = world({ stripeAccountId: 'acct_1', accountStatus: 'restricted' });
-    const runner = new ConnectJob(w.service);
-    const until = Date.now() + 60_000;
+    const clock = new FixedClock();
+    const runner = new ConnectJob(w.service, clock);
+    const until = clock.now().getTime() + 60_000;
     await runner.run(job(CONNECT_REFRESH, { workspaceId: 'ws1', until }));
-    expect(add).toHaveBeenCalledTimes(1);
-
-    await runner.run(
-      job(CONNECT_REFRESH, { workspaceId: 'ws1', until: Date.now() - 1 }),
-    );
     expect(add).toHaveBeenCalledTimes(1);
 
     w.setTransfers('active');
     await runner.run(job(CONNECT_REFRESH, { workspaceId: 'ws1', until }));
     expect(add).toHaveBeenCalledTimes(1);
+    expect(w.row.accountStatus).toBe('active');
+  });
+
+  it('create sets the deadline 10 min out on the clock', async () => {
+    const { service } = world();
+    const clock = new FixedClock();
+    await new ConnectJob(service, clock).run(
+      job(CONNECT_CREATE, { workspaceId: 'ws1' }),
+    );
+    expect(add).toHaveBeenCalledWith(
+      CONNECT_REFRESH,
+      { workspaceId: 'ws1', until: clock.now().getTime() + 10 * 60_000 },
+      expect.anything(),
+    );
+  });
+
+  it('an account still not active when the 10 min run out is marked stuck', async () => {
+    const w = world({ stripeAccountId: 'acct_1', accountStatus: 'restricted' });
+    const clock = new FixedClock();
+    const runner = new ConnectJob(w.service, clock);
+    const until = clock.now().getTime() + 10 * 60_000;
+    clock.advance(10 * 60_000 - 1);
+    await runner.run(job(CONNECT_REFRESH, { workspaceId: 'ws1', until }));
+    expect(w.row.accountStatus).toBe('restricted');
+    expect(add).toHaveBeenCalledTimes(1);
+
+    clock.advance(1);
+    expect(
+      await runner.run(job(CONNECT_REFRESH, { workspaceId: 'ws1', until })),
+    ).toBe('stuck');
+    expect(w.row.accountStatus).toBe('stuck');
+    expect(add).toHaveBeenCalledTimes(1);
+    // A close that landed meanwhile is not overwritten.
+    expect(w.prisma.workspace.updateMany).toHaveBeenLastCalledWith({
+      where: { id: 'ws1', accountStatus: { in: ['none', 'restricted'] } },
+      data: { accountStatus: 'stuck' },
+    });
+  });
+
+  it('an account that turns active at the deadline is not stuck', async () => {
+    const w = world({ stripeAccountId: 'acct_1', accountStatus: 'restricted' });
+    const clock = new FixedClock();
+    const until = clock.now().getTime();
+    w.setTransfers('active');
+    await new ConnectJob(w.service, clock).run(
+      job(CONNECT_REFRESH, { workspaceId: 'ws1', until }),
+    );
+    expect(w.row.accountStatus).toBe('active');
   });
 });
