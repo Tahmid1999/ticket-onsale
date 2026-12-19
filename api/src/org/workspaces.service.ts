@@ -41,8 +41,15 @@ function parseTiers(v: unknown): Tier[] {
         (to as number) <= 100_000
       );
     });
-  if (!ok) throw new BadRequestException({ code: 'bad_tiers' });
-  return v as Tier[];
+  if (!ok || v.length > 10)
+    throw new BadRequestException({ code: 'bad_tiers' });
+  const tiers = v as Tier[];
+  // Tiers apply one after another, so 3500->4000 then 4000->4500 would move a seat twice.
+  const froms = new Set(tiers.map((t) => t.fromCents));
+  if (froms.size !== tiers.length || tiers.some((t) => froms.has(t.toCents))) {
+    throw new BadRequestException({ code: 'bad_tiers' });
+  }
+  return tiers;
 }
 
 @Injectable()
@@ -139,7 +146,8 @@ export class WorkspacesService {
         });
         if (sold > 0) throw new ConflictException({ code: 'tier_has_sales' });
         const res = await tx.seat.updateMany({
-          where: { showId, priceCents: t.fromCents },
+          // A seat sold after the count above keeps the price it sold at.
+          where: { showId, priceCents: t.fromCents, status: { not: 'sold' } },
           data: { priceCents: t.toCents },
         });
         changed += res.count;
