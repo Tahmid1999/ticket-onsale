@@ -12,6 +12,7 @@ export const QUEUES = {
   bots: 'bots',
   rollover: 'rollover',
   raceCleanup: 'race-cleanup',
+  connect: 'connect',
 } as const;
 
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];

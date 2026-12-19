@@ -86,6 +86,12 @@ describe('visitor workspaces, shows and bots', () => {
       .set('Cookie', cookieOf(res))
       .expect(200);
     expect(me.body.role).toBe('owner');
+    // The connect worker isn't started here, so the job waits; it must exist with a test key.
+    if (process.env.STRIPE_SECRET_KEY?.startsWith('sk_test_')) {
+      expect(
+        await redis.exists(`bull:connect:connect-create-${workspaceId}`),
+      ).toBe(1);
+    }
   });
 
   it('defaults startsAt to 30 minutes ahead and refuses one outside 5 min to 23 h', async () => {

@@ -5,12 +5,16 @@ import {
   HttpException,
   Inject,
   Injectable,
+  Logger,
   NotFoundException,
+  OnApplicationShutdown,
 } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import Redis from 'ioredis';
 import { AuditService } from '../audit/audit.service';
 import { CLOCK, type Clock } from '../clock';
+import { addConnectCreate } from '../connect/connect.job';
+import { connectConfigured } from '../connect/connect.service';
 import { HOUR, ipHash } from '../fans/fans.service';
 import { limit } from '../limits';
 import { PrismaService } from '../prisma.service';
@@ -53,8 +57,10 @@ function parseTiers(v: unknown): Tier[] {
 }
 
 @Injectable()
-export class WorkspacesService {
+export class WorkspacesService implements OnApplicationShutdown {
+  private readonly log = new Logger(WorkspacesService.name);
   private queue?: ReturnType<typeof makeQueue>;
+  private connectQueue?: ReturnType<typeof makeQueue>;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -94,7 +100,7 @@ export class WorkspacesService {
       throw new HttpException({ code: 'workspace_limit' }, 429);
     }
 
-    return this.prisma.$transaction(async (tx) => {
+    const out = await this.prisma.$transaction(async (tx) => {
       const ws = await tx.workspace.create({
         data: {
           slug: `ws-${randomBytes(4).toString('hex')}`,
@@ -131,6 +137,20 @@ export class WorkspacesService {
       });
       return { workspaceId: ws.id, showId: show.id, memberId: member.id };
     }, TX_OPTIONS);
+    // The stub needs no account. A failed enqueue leaves the workspace without one, which
+    // payouts already treat as not ready; it must not undo a workspace the visitor has.
+    if (connectConfigured()) {
+      this.connectQueue ??= makeQueue(QUEUES.connect);
+      await addConnectCreate(this.connectQueue, out.workspaceId, ip).catch(
+        (e: unknown) =>
+          this.log.warn(`connect.create not queued: ${String(e)}`),
+      );
+    }
+    return out;
+  }
+
+  async onApplicationShutdown() {
+    await Promise.all([this.queue?.close(), this.connectQueue?.close()]);
   }
 
   async changePrices(org: OrgCtx, showId: string, rawTiers: unknown) {

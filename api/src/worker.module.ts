@@ -19,6 +19,8 @@ import { SweepJob, SweepSchedule } from './holds/sweep.job';
 import { WebhookJob } from './pay/webhook.job';
 import { DiffJob, DiffSchedule } from './live/diff.job';
 import { BotsJob, BotsWorker } from './race/bots.job';
+import { ConnectJob } from './connect/connect.job';
+import { ConnectService } from './connect/connect.service';
 import { NaiveService } from './race/naive.service';
 import { RaceCleanupJob, RaceCleanupSchedule } from './race/race-cleanup.job';
 
@@ -51,6 +53,8 @@ import { ShowsService } from './shows/shows.service';
     NaiveService,
     BotsJob,
     BotsWorker,
+    ConnectService,
+    ConnectJob,
     RaceCleanupJob,
     RaceCleanupSchedule,
     ShowsService,
