@@ -39,6 +39,8 @@ import { AuditService } from './audit/audit.service';
 import { MembersController } from './org/members.controller';
 import { MembersService } from './org/members.service';
 import { OrgGuard } from './org/org.guard';
+import { WorkspacesController } from './org/workspaces.controller';
+import { WorkspacesService } from './org/workspaces.service';
 import { TenantInterceptor } from './tenancy/tenant.interceptor';
 
 @Module({
@@ -57,6 +59,7 @@ import { TenantInterceptor } from './tenancy/tenant.interceptor';
     OpsController,
     HoodController,
     MembersController,
+    WorkspacesController,
   ],
   providers: [
     PrismaService,
@@ -66,6 +69,7 @@ import { TenantInterceptor } from './tenancy/tenant.interceptor';
     LedgerService,
     AuditService,
     MembersService,
+    WorkspacesService,
     OrgGuard,
     SeatEvents,
     HoodBus,

@@ -47,3 +47,53 @@ export function theatre500(): SeatSpec[] {
   }
   return seats;
 }
+
+const label = (section: string, r: number, n: number) =>
+  `${section}-${r + 1}-${String(n).padStart(2, '0')}`;
+
+export function club200(): SeatSpec[] {
+  const seats: SeatSpec[] = [];
+  for (let r = 0; r < ROWS.length; r++) {
+    for (let n = 1; n <= 20; n++) {
+      seats.push({
+        section: 'S',
+        row: ROWS[r],
+        number: n,
+        label: label('S', r, n),
+        door: 1,
+        priceCents: 3500,
+      });
+    }
+  }
+  return seats;
+}
+
+const ARENA_ROWS = 'ABCDEFGHIJKLMNOPQRST';
+
+export function arena1200(): SeatSpec[] {
+  const seats: SeatSpec[] = [];
+  for (const [i, section] of ['A', 'B', 'C', 'D'].entries()) {
+    for (let r = 0; r < ARENA_ROWS.length; r++) {
+      const price = r < 6 ? 7900 : r < 14 ? 5900 : 3900;
+      for (let n = 1; n <= 15; n++) {
+        seats.push({
+          section,
+          row: ARENA_ROWS[r],
+          number: n,
+          label: label(section, r, n),
+          door: i + 1,
+          priceCents: price,
+        });
+      }
+    }
+  }
+  return seats;
+}
+
+export const TEMPLATES = {
+  club: club200,
+  theatre: theatre500,
+  arena: arena1200,
+};
+
+export type TemplateKey = keyof typeof TEMPLATES;

@@ -1,5 +1,5 @@
 import { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
+import { Test, type TestingModule } from '@nestjs/testing';
 import { PrismaClient } from '@prisma/client';
 import Redis from 'ioredis';
 import { AppModule } from '../src/app.module';
@@ -31,7 +31,8 @@ export async function bootWorker(clock?: FixedClock) {
   const builder = Test.createTestingModule({ imports: [WorkerModule] });
   if (clock) builder.overrideProvider(CLOCK).useValue(clock);
   const mod = await builder.compile();
-  return mod.init();
+  // Typed as an app so a spec can hold it next to the API; it is only ever used as a context.
+  return (await mod.init()) as TestingModule & INestApplication;
 }
 
 // Truncating needs to_owner; the runtime role has no TRUNCATE grant.

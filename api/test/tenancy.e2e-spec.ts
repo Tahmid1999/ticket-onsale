@@ -25,7 +25,41 @@ export const ROUTE_TABLE: Route[] = [
     path: (b) => Promise.resolve(`/org/members/${b.ownerId}`),
     body: { role: 'door' },
   },
+  {
+    name: 'change show prices',
+    method: 'patch',
+    path: async (b, db) => `/org/shows/${await showOf(b, db)}/prices`,
+    body: { tiers: [{ fromCents: 3500, toCents: 100 }] },
+  },
+  {
+    name: 'send bots',
+    method: 'post',
+    path: async (b, db) => `/org/shows/${await showOf(b, db)}/bots`,
+  },
 ];
+
+// A show in B's workspace, made straight in the database.
+async function showOf(b: Ws, db: PrismaClient) {
+  const venue = await db.venue.create({
+    data: { workspaceId: b.id, template: 'club', name: 'B venue' },
+  });
+  const show = await db.show.create({
+    data: {
+      workspaceId: b.id,
+      venueId: venue.id,
+      title: 'B show',
+      startsAt: new Date(Date.now() + 3_600_000),
+      onSaleAt: new Date(),
+      mode: 'real',
+      kind: 'onsale',
+      admitPerSecond: 50,
+      holdMs: 60_000,
+      payingMs: 60_000,
+      extendMs: 0,
+    },
+  });
+  return show.id;
+}
 
 const sha = (t: string) => createHash('sha256').update(t).digest('hex');
 
