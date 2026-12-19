@@ -7,7 +7,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import type { Role } from '@prisma/client';
+import type { Prisma, Role } from '@prisma/client';
 import { AuditService } from '../audit/audit.service';
 import { CLOCK, type Clock } from '../clock';
 import { DEV_WEB_ORIGIN } from '../app.setup';
@@ -36,7 +36,7 @@ export class MembersService {
 
   async createInvite(org: OrgCtx, role: Role) {
     const token = randomBytes(32).toString('base64url');
-    await this.prisma.invite.create({
+    await this.prisma.forTenant().invite.create({
       data: {
         workspaceId: org.workspaceId,
         role,
@@ -85,21 +85,17 @@ export class MembersService {
   }
 
   changeRole(org: OrgCtx, id: string, role: Role) {
-    return this.prisma.$transaction(async (tx) => {
-      const target = await tx.member.findFirst({
-        where: { id, workspaceId: org.workspaceId },
-      });
+    return this.prisma.forTenant().$transaction(async (tx) => {
+      const target = await tx.member.findFirst({ where: { id } });
       if (!target) throw new NotFoundException();
       if (target.role === 'owner' && role !== 'owner') {
         // Two owners demoting each other at once would both count 2 owners; lock the workspace first.
         await tx.$executeRaw`SELECT 1 FROM "Workspace" WHERE id = ${org.workspaceId} FOR UPDATE`;
-        const owners = await tx.member.count({
-          where: { workspaceId: org.workspaceId, role: 'owner' },
-        });
+        const owners = await tx.member.count({ where: { role: 'owner' } });
         if (owners === 1) throw new ConflictException({ code: 'last_owner' });
       }
       const member = await tx.member.update({ where: { id }, data: { role } });
-      await this.audit.write(tx, {
+      await this.audit.write(tx as unknown as Prisma.TransactionClient, {
         workspaceId: org.workspaceId,
         actor: org.memberId,
         role: org.role,

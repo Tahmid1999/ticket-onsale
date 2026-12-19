@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { APP_INTERCEPTOR } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { CLOCK, SystemClock } from './clock';
 import { HealthController } from './health.controller';
@@ -38,6 +39,7 @@ import { AuditService } from './audit/audit.service';
 import { MembersController } from './org/members.controller';
 import { MembersService } from './org/members.service';
 import { OrgGuard } from './org/org.guard';
+import { TenantInterceptor } from './tenancy/tenant.interceptor';
 
 @Module({
   controllers: [
@@ -83,6 +85,7 @@ import { OrgGuard } from './org/org.guard';
     { provide: RNG, useValue: Math.random },
     { provide: REDIS, useClass: AppRedis },
     { provide: CLOCK, useClass: SystemClock },
+    { provide: APP_INTERCEPTOR, useClass: TenantInterceptor },
   ],
   exports: [
     PrismaService,
