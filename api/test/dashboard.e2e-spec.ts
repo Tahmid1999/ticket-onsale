@@ -286,11 +286,13 @@ describe('organizer dashboard', () => {
     );
   });
 
-  it('every role can read the summary and the statement', async () => {
-    for (const c of [owner, manager, boxOffice, door]) {
+  it('owner, manager and box office read the summary and statement; door is refused', async () => {
+    for (const c of [owner, manager, boxOffice]) {
       await get(`/org/shows/${showId}/summary`, c).expect(200);
       await get('/org/statement', c).expect(200);
     }
+    await get(`/org/shows/${showId}/summary`, door).expect(403);
+    await get('/org/statement', door).expect(403);
   });
 
   it('an unknown show is 404', async () => {

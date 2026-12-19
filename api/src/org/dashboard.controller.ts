@@ -12,7 +12,7 @@ export class DashboardController {
   constructor(private readonly dashboard: DashboardService) {}
 
   @Get('shows/:id/summary')
-  @Roles('owner', 'manager', 'box_office', 'door')
+  @Roles('owner', 'manager', 'box_office')
   summary(@Req() req: OrgRequest, @Param('id') id: string) {
     return this.dashboard.summary(req.org.workspaceId, id);
   }
@@ -30,7 +30,7 @@ export class DashboardController {
   }
 
   @Get('statement')
-  @Roles('owner', 'manager', 'box_office', 'door')
+  @Roles('owner', 'manager', 'box_office')
   statement() {
     return this.dashboard.statement();
   }
