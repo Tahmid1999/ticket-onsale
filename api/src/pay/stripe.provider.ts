@@ -96,6 +96,14 @@ export class StripeProvider implements PaymentProvider {
       return { refundId: r.id };
     } catch (e) {
       if (e instanceof Stripe.errors.StripeInvalidRequestError) {
+        // Past the 24 h idempotency window a retry of a refund that went through lands here.
+        if (e.code === 'charge_already_refunded') {
+          const list = await this.stripe.refunds.list({
+            charge: chargeId,
+            limit: 1,
+          });
+          if (list.data[0]) return { refundId: list.data[0].id };
+        }
         throw new RefundRefused(e.message);
       }
       throw e;
