@@ -35,6 +35,9 @@ import { OpsController } from './ops/ops.controller';
 import { RaceController } from './race/race.controller';
 import { RaceService } from './race/race.service';
 import { AuditService } from './audit/audit.service';
+import { MembersController } from './org/members.controller';
+import { MembersService } from './org/members.service';
+import { OrgGuard } from './org/org.guard';
 
 @Module({
   controllers: [
@@ -51,6 +54,7 @@ import { AuditService } from './audit/audit.service';
     RaceController,
     OpsController,
     HoodController,
+    MembersController,
   ],
   providers: [
     PrismaService,
@@ -59,6 +63,8 @@ import { AuditService } from './audit/audit.service';
     QueueService,
     LedgerService,
     AuditService,
+    MembersService,
+    OrgGuard,
     SeatEvents,
     HoodBus,
     HoodStream,
