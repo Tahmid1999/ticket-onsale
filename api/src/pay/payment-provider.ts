@@ -45,6 +45,13 @@ export interface PaymentProvider {
     transferGroup: string;
     idempotencyKey: string;
   }): Promise<{ transferId: string }>;
+  // A transfer already made from this charge, else null. Past the 24 h idempotency window
+  // a retried transfer would be a second one, so a retry looks first.
+  findTransfer(a: {
+    chargeId: string;
+    destination: string | null;
+    transferGroup: string;
+  }): Promise<{ transferId: string } | null>;
 }
 
 // The provider says this intent can never be captured (canceled, expired, not authorized).
@@ -54,3 +61,7 @@ export class CaptureRefused extends Error {}
 // The provider says this refund will never happen (already refunded, disputed, bad charge).
 // Network and 5xx errors are thrown as-is: the refund may have gone through.
 export class RefundRefused extends Error {}
+
+// The provider says this transfer will never happen (bad account, balance, charge).
+// Network and 5xx errors are thrown as-is: the transfer may have gone through.
+export class TransferRefused extends Error {}

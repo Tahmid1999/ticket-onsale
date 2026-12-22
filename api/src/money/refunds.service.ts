@@ -51,9 +51,14 @@ export class RefundsService {
     }
 
     // The payout claims the same row with the mirror condition, so only one of them wins.
+    // A failed payout never moved money, so it reopens refunds.
     // refundedAt holds the claim time while sending; the repair job reads it as the age.
     const { count } = await tenant.order.updateMany({
-      where: { id: orderId, refundState: 'none', payoutState: 'none' },
+      where: {
+        id: orderId,
+        refundState: 'none',
+        payoutState: { in: ['none', 'failed'] },
+      },
       data: { refundState: 'sending', refundedAt: this.clock.now() },
     });
     if (!count) {

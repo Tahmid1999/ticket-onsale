@@ -2,6 +2,7 @@ import Stripe from 'stripe';
 import {
   CaptureRefused,
   RefundRefused,
+  TransferRefused,
   type Intent,
   type IntentStatus,
   type PaymentProvider,
@@ -122,17 +123,43 @@ export class StripeProvider implements PaymentProvider {
     idempotencyKey: string;
   }) {
     if (!a.destination) throw new Error('transfer needs a destination account');
-    const t = await this.stripe.transfers.create(
-      {
-        amount: a.amountCents,
-        currency: 'eur',
-        destination: a.destination,
-        source_transaction: a.chargeId,
-        transfer_group: a.transferGroup,
-      },
-      { idempotencyKey: a.idempotencyKey },
-    );
-    return { transferId: t.id };
+    try {
+      const t = await this.stripe.transfers.create(
+        {
+          amount: a.amountCents,
+          currency: 'eur',
+          destination: a.destination,
+          source_transaction: a.chargeId,
+          transfer_group: a.transferGroup,
+        },
+        { idempotencyKey: a.idempotencyKey },
+      );
+      return { transferId: t.id };
+    } catch (e) {
+      if (e instanceof Stripe.errors.StripeInvalidRequestError) {
+        throw new TransferRefused(e.message);
+      }
+      throw e;
+    }
+  }
+
+  async findTransfer(a: {
+    chargeId: string;
+    destination: string | null;
+    transferGroup: string;
+  }) {
+    const list = this.stripe.transfers.list({
+      transfer_group: a.transferGroup,
+      ...(a.destination ? { destination: a.destination } : {}),
+      limit: 100,
+    });
+    // One show's group holds every order's transfer; the charge picks out this one.
+    for await (const t of list) {
+      const source = t.source_transaction;
+      const id = typeof source === 'string' ? source : source?.id;
+      if (id === a.chargeId) return { transferId: t.id };
+    }
+    return null;
   }
 
   async cancel(id: string, idempotencyKey: string) {

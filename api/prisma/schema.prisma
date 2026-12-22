@@ -57,6 +57,7 @@ enum MoneyState {
   none
   sending
   done
+  failed
 }
 
 model Workspace {
@@ -211,6 +212,7 @@ model Order {
   payoutState      MoneyState   @default(none)
   transferId       String?      @unique
   paidOutAt        DateTime?
+  payoutRefusals   Int          @default(0)
 
   workspace Workspace   @relation(fields: [workspaceId], references: [id])
   show      Show        @relation(fields: [showId], references: [id])

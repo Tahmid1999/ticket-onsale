@@ -8,6 +8,7 @@ export type AuditAction =
   | 'role.change'
   | 'member.join'
   | 'payout'
+  | 'payout_failed'
   | 'workspace.purge'
   | 'view_as';
 

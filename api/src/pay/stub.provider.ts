@@ -189,6 +189,11 @@ export class StubProvider implements PaymentProvider {
     return Promise.resolve({ refundId: `sim_re_${digest(idempotencyKey)}` });
   }
 
+  // Charge id to transfer id, so findTransfer can answer like Stripe's list would.
+  // Per process and lost on restart; a retry then sends again with the same id.
+  // Bots pay out all day, so only the newest entries are kept.
+  private readonly transfers = new Map<string, string>();
+
   transfer(a: {
     amountCents: number;
     chargeId: string;
@@ -196,9 +201,18 @@ export class StubProvider implements PaymentProvider {
     transferGroup: string;
     idempotencyKey: string;
   }) {
-    return Promise.resolve({
-      transferId: `sim_tr_${digest(a.idempotencyKey)}`,
-    });
+    const transferId = `sim_tr_${digest(a.idempotencyKey)}`;
+    this.transfers.set(a.chargeId, transferId);
+    if (this.transfers.size > 10_000) {
+      const [oldest] = this.transfers.keys();
+      this.transfers.delete(oldest);
+    }
+    return Promise.resolve({ transferId });
+  }
+
+  findTransfer(a: { chargeId: string }) {
+    const transferId = this.transfers.get(a.chargeId);
+    return Promise.resolve(transferId ? { transferId } : null);
   }
 
   async cancel(id: string) {

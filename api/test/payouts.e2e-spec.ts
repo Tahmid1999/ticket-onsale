@@ -15,7 +15,10 @@ import { LedgerService } from '../src/ledger/ledger.service';
 import { PayoutJob } from '../src/money/payout.job';
 import { PayoutsService } from '../src/money/payouts.service';
 import { RefundsService } from '../src/money/refunds.service';
-import type { PaymentProvider } from '../src/pay/payment-provider';
+import {
+  TransferRefused,
+  type PaymentProvider,
+} from '../src/pay/payment-provider';
 import { PaymentProviders } from '../src/pay/payment-providers.service';
 import { StubProvider } from '../src/pay/stub.provider';
 import { ShowsService } from '../src/shows/shows.service';
@@ -351,21 +354,21 @@ describe('payouts after the show', () => {
     expect(lines.every((l) => !l.isSimulated)).toBe(true);
   });
 
-  it('a crash between the transfer and the commit is retried after 2 min with the same key', async () => {
+  it('a transfer call that errors is retried after 2 min with the same key', async () => {
     const showId = await newShow(clock.now());
     const order = await sell(showId);
     const stub = worker.get(StubProvider);
-    const real = stub.transfer.bind(stub);
+    // Fails before the stub makes the transfer, so the retry finds nothing and sends.
     const spy = jest
       .spyOn(stub, 'transfer')
-      .mockImplementationOnce(async (a) => {
-        await real(a);
-        throw new Error('socket hang up');
-      });
+      .mockRejectedValueOnce(new Error('socket hang up'));
 
     await tick();
     expect(spy).toHaveBeenCalledTimes(1);
-    expect((await reload(order.id)).payoutState).toBe('sending');
+    const first = await reload(order.id);
+    expect(first.payoutState).toBe('sending');
+    // A network error may hide a transfer that went through, so it is no refusal.
+    expect(first.payoutRefusals).toBe(0);
     // Refunds stay closed while the transfer may already exist.
     const res = await http()
       .post(`/org/orders/${order.id}/refund`)
@@ -396,6 +399,94 @@ describe('payouts after the show', () => {
 
     await tick();
     expect(spy).toHaveBeenCalledTimes(2);
+  });
+
+  it('a transfer that went through but was never recorded is found, not sent again, after the key expired', async () => {
+    const showId = await newShow(clock.now());
+    const order = await sell(showId);
+    const stub = worker.get(StubProvider);
+    const real = stub.transfer.bind(stub);
+    let made = '';
+    const spy = jest
+      .spyOn(stub, 'transfer')
+      .mockImplementationOnce(async (a) => {
+        ({ transferId: made } = await real(a));
+        throw new Error('socket hang up');
+      });
+    const calls = () =>
+      spy.mock.calls.filter((c) => c[0].chargeId === order.chargeId).length;
+
+    await tick();
+    expect(calls()).toBe(1);
+    expect((await reload(order.id)).payoutState).toBe('sending');
+
+    // Past the 24 h window the same key no longer dedupes: a send makes a new transfer.
+    clock.advance(25 * HOUR);
+    spy.mockImplementation(() =>
+      Promise.resolve({ transferId: `sim_tr_again_${n++}` }),
+    );
+    await tick();
+    expect(calls()).toBe(1);
+    const after = await reload(order.id);
+    expect(after.payoutState).toBe('done');
+    expect(after.transferId).toBe(made);
+    expect(await ledgerTxns(made)).toBe(1);
+    expect(
+      await db.auditLog.count({
+        where: { action: 'payout', entityId: order.id },
+      }),
+    ).toBe(1);
+  });
+
+  it('a transfer Stripe keeps refusing fails after 5 tries and the order can be refunded', async () => {
+    const ws = await workspace('payouts-refused');
+    const cookie = await member('owner', ws.id);
+    const showId = await newShow(clock.now(), ws.id, ws.venueId);
+    const order = await sell(showId, { capture: true });
+    const spy = jest
+      .spyOn(worker.get(StubProvider), 'transfer')
+      .mockRejectedValue(new TransferRefused('balance_insufficient'));
+    const calls = () =>
+      spy.mock.calls.filter((c) => c[0].chargeId === order.chargeId).length;
+    const entries = () =>
+      db.ledgerEntry.count({ where: { workspaceId: ws.id } });
+    const before = await entries();
+
+    await tick();
+    for (let i = 0; i < 3; i++) {
+      clock.advance(2 * MIN + 1);
+      await tick();
+    }
+    expect(calls()).toBe(4);
+    let now = await reload(order.id);
+    expect(now.payoutState).toBe('sending');
+    expect(now.payoutRefusals).toBe(4);
+
+    clock.advance(2 * MIN + 1);
+    await tick();
+    expect(calls()).toBe(5);
+    now = await reload(order.id);
+    expect(now.payoutState).toBe('failed');
+    expect(now.paidOutAt).toBeNull();
+    expect(now.transferId).toBeNull();
+    expect(
+      await db.auditLog.count({
+        where: { action: 'payout_failed', entityId: order.id },
+      }),
+    ).toBe(1);
+    expect(await entries()).toBe(before);
+
+    clock.advance(2 * MIN + 1);
+    await tick();
+    expect(calls()).toBe(5);
+
+    await http()
+      .post(`/org/orders/${order.id}/refund`)
+      .set('Cookie', cookie)
+      .expect(200);
+    const refunded = await reload(order.id);
+    expect(refunded.refundState).toBe('done');
+    expect(refunded.payoutState).toBe('failed');
   });
 
   it('refund vs payout race, 50 rounds: each order ends refunded or paid out, never both', async () => {

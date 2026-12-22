@@ -47,13 +47,14 @@ export class PayoutJob {
       take: BATCH,
     });
     for (const { id } of stale)
-      await this.attempt(id, () => this.payouts.send(id));
+      await this.attempt(id, () => this.payouts.send(id, { retry: true }));
     for (const { id } of due)
       await this.attempt(id, () => this.payouts.pay(id));
   }
 
   // One order's provider outage must not hold up the rest. A claimed order stays in
-  // sending and is retried with the same key once it is stale.
+  // sending and is retried with the same key once it is stale, until a refusal cap
+  // moves it to failed.
   private async attempt(id: string, fn: () => Promise<unknown>) {
     try {
       await fn();
