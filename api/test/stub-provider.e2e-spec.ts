@@ -201,4 +201,29 @@ describe('stub provider', () => {
       CaptureRefused,
     );
   });
+
+  it('refund and transfer return the same id for the same key', async () => {
+    const r1 = await stub.refund('ch_stub_x', 'refund:order:o1');
+    const r2 = await stub.refund('ch_stub_x', 'refund:order:o1');
+    const r3 = await stub.refund('ch_stub_x', 'refund:order:o2');
+    expect(r1.refundId).toMatch(/^sim_re_/);
+    expect(r2).toEqual(r1);
+    expect(r3.refundId).not.toBe(r1.refundId);
+    const t = {
+      amountCents: 8064,
+      chargeId: 'ch_stub_x',
+      destination: null,
+      transferGroup: 'show:s1',
+      idempotencyKey: 'transfer:order:o1',
+    };
+    const t1 = await stub.transfer(t);
+    const t2 = await stub.transfer({ ...t, destination: 'acct_ignored' });
+    const t3 = await stub.transfer({
+      ...t,
+      idempotencyKey: 'transfer:order:o2',
+    });
+    expect(t1.transferId).toMatch(/^sim_tr_/);
+    expect(t2).toEqual(t1);
+    expect(t3.transferId).not.toBe(t1.transferId);
+  });
 });

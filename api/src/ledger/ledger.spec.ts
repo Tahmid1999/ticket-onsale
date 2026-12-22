@@ -97,3 +97,94 @@ describe('capture property', () => {
     expect(total).toBe(0);
   });
 });
+
+describe('refundLines and payoutLines', () => {
+  it('refund sums to zero and reverses the capture except the Stripe fee', () => {
+    const lines = svc.refundLines({
+      grossCents: 8400,
+      platformFeeCents: 336,
+      workspaceId: 'w1',
+      sim: false,
+    });
+    expect(sum(lines)).toBe(0);
+    expect(lines).toEqual([
+      { account: 'stripe_balance', workspaceId: null, amountCents: -8400 },
+      { account: 'organizer_payable', workspaceId: 'w1', amountCents: 8064 },
+      { account: 'platform_fees', workspaceId: null, amountCents: 336 },
+    ]);
+  });
+
+  it('payout sums to zero and uses the simulated balance for stub money', () => {
+    const lines = svc.payoutLines({
+      amountCents: 8064,
+      workspaceId: 'w1',
+      sim: true,
+    });
+    expect(sum(lines)).toBe(0);
+    expect(lines).toEqual([
+      { account: 'organizer_payable', workspaceId: 'w1', amountCents: 8064 },
+      { account: 'sim_psp_balance', workspaceId: null, amountCents: -8064 },
+    ]);
+  });
+
+  it('500 random sequences leave payable and fees as the open orders say', () => {
+    const rnd = mulberry32(20261219);
+    for (let run = 0; run < 500; run++) {
+      const orders = Array.from({ length: 1 + Math.floor(rnd() * 8) }, () => {
+        const gross = 100 + Math.floor(rnd() * 100000);
+        return {
+          gross,
+          fee: Math.round(gross * 0.04),
+          state: 'captured',
+        };
+      });
+      const ledger: Record<string, number> = {};
+      const add = (lines: Line[]) =>
+        lines.forEach((l) => {
+          ledger[l.account] = (ledger[l.account] ?? 0) + l.amountCents;
+        });
+      for (const o of orders) {
+        const sim = rnd() < 0.5;
+        add(
+          svc.captureLines({
+            grossCents: o.gross,
+            platformFeeCents: o.fee,
+            stripeFeeCents: Math.round(o.gross * 0.015) + 25,
+            workspaceId: 'ws',
+            sim,
+          }),
+        );
+        const r = rnd();
+        // A payout closes refunds, so each order takes at most one of the two.
+        if (r < 0.35) {
+          o.state = 'refunded';
+          add(
+            svc.refundLines({
+              grossCents: o.gross,
+              platformFeeCents: o.fee,
+              workspaceId: 'ws',
+              sim,
+            }),
+          );
+        } else if (r < 0.7) {
+          o.state = 'paid';
+          add(
+            svc.payoutLines({
+              amountCents: o.gross - o.fee,
+              workspaceId: 'ws',
+              sim,
+            }),
+          );
+        }
+      }
+      const open = orders.filter((o) => o.state === 'captured');
+      const kept = orders.filter((o) => o.state !== 'refunded');
+      expect(0 - (ledger.organizer_payable ?? 0)).toBe(
+        open.reduce((n, o) => n + o.gross - o.fee, 0),
+      );
+      expect(0 - (ledger.platform_fees ?? 0)).toBe(
+        kept.reduce((n, o) => n + o.fee, 0),
+      );
+    }
+  });
+});

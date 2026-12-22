@@ -38,6 +38,16 @@ export class HoldsService {
     }
     const show = await this.prisma.show.findUnique({ where: { id: showId } });
     if (!show || show.mode === 'naive') throw new NotFoundException();
+    // A sale after the start, or on a purged workspace, would have no payout or refund
+    // path left. Race shows start at creation and are cleaned up with their rows.
+    const ws = await this.prisma.workspace.findUniqueOrThrow({
+      where: { id: show.workspaceId },
+      select: { purgedAt: true },
+    });
+    const started = show.startsAt <= this.clock.now() || show.endedAt;
+    if (show.kind !== 'race' && (started || ws.purgedAt)) {
+      throw new ConflictException({ error: 'sales_closed' });
+    }
     const fan = await this.prisma.fan.findUniqueOrThrow({
       where: { id: fanId },
     });

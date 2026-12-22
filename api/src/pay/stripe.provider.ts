@@ -1,6 +1,8 @@
 import Stripe from 'stripe';
 import {
   CaptureRefused,
+  RefundRefused,
+  TransferRefused,
   type Intent,
   type IntentStatus,
   type PaymentProvider,
@@ -31,6 +33,7 @@ export class StripeProvider implements PaymentProvider {
     amountCents: number;
     captureMethod: 'manual' | 'automatic';
     holdId: string;
+    workspaceId?: string;
     idempotencyKey: string;
   }) {
     const pi = await this.stripe.paymentIntents.create(
@@ -39,7 +42,10 @@ export class StripeProvider implements PaymentProvider {
         currency: 'eur',
         capture_method: a.captureMethod,
         allowed_payment_method_types: ['card'],
-        metadata: { holdId: a.holdId },
+        metadata: {
+          holdId: a.holdId,
+          ...(a.workspaceId && { workspaceId: a.workspaceId }),
+        },
       },
       { idempotencyKey: a.idempotencyKey },
     );
@@ -84,6 +90,76 @@ export class StripeProvider implements PaymentProvider {
       }
       throw e;
     }
+  }
+
+  async refund(chargeId: string, idempotencyKey: string) {
+    try {
+      const r = await this.stripe.refunds.create(
+        { charge: chargeId },
+        { idempotencyKey },
+      );
+      return { refundId: r.id };
+    } catch (e) {
+      if (e instanceof Stripe.errors.StripeInvalidRequestError) {
+        // Past the 24 h idempotency window a retry of a refund that went through lands here.
+        if (e.code === 'charge_already_refunded') {
+          const list = await this.stripe.refunds.list({
+            charge: chargeId,
+            limit: 1,
+          });
+          if (list.data[0]) return { refundId: list.data[0].id };
+        }
+        throw new RefundRefused(e.message);
+      }
+      throw e;
+    }
+  }
+
+  async transfer(a: {
+    amountCents: number;
+    chargeId: string;
+    destination: string | null;
+    transferGroup: string;
+    idempotencyKey: string;
+  }) {
+    if (!a.destination) throw new Error('transfer needs a destination account');
+    try {
+      const t = await this.stripe.transfers.create(
+        {
+          amount: a.amountCents,
+          currency: 'eur',
+          destination: a.destination,
+          source_transaction: a.chargeId,
+          transfer_group: a.transferGroup,
+        },
+        { idempotencyKey: a.idempotencyKey },
+      );
+      return { transferId: t.id };
+    } catch (e) {
+      if (e instanceof Stripe.errors.StripeInvalidRequestError) {
+        throw new TransferRefused(e.message);
+      }
+      throw e;
+    }
+  }
+
+  async findTransfer(a: {
+    chargeId: string;
+    destination: string | null;
+    transferGroup: string;
+  }) {
+    const list = this.stripe.transfers.list({
+      transfer_group: a.transferGroup,
+      ...(a.destination ? { destination: a.destination } : {}),
+      limit: 100,
+    });
+    // One show's group holds every order's transfer; the charge picks out this one.
+    for await (const t of list) {
+      const source = t.source_transaction;
+      const id = typeof source === 'string' ? source : source?.id;
+      if (id === a.chargeId) return { transferId: t.id };
+    }
+    return null;
   }
 
   async cancel(id: string, idempotencyKey: string) {

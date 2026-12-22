@@ -297,5 +297,178 @@
       "detail": "Detail"
     },
     "table": "Systemereignisse"
+  },
+  "org": {
+    "title": "Veranstalter",
+    "loading": "Lädt…",
+    "signedOut": "Du bist nicht angemeldet. Erstelle einen Arbeitsbereich oder öffne einen Einladungslink.",
+    "otherWorkspace": "Das ist nicht dein Arbeitsbereich.",
+    "doorOnly": "Die Rolle Einlass sieht nur das Einlass-Panel.",
+    "down": "Die API antwortet nicht. Neuer Versuch folgt.",
+    "show": "Show",
+    "fanPage": "Fan-Seite öffnen",
+    "noShows": "Noch keine Shows.",
+    "nav": {
+      "label": "Veranstalter",
+      "dashboard": "Übersicht",
+      "team": "Team",
+      "create": "Neuer Arbeitsbereich"
+    },
+    "roles": {
+      "owner": "Inhaber",
+      "manager": "Manager",
+      "box_office": "Abendkasse",
+      "door": "Einlass"
+    },
+    "viewAs": {
+      "banner": "Ansicht als {role}",
+      "back": "Zurückwechseln",
+      "title": "Ansicht als",
+      "help": "Schränkt ein, was du in dieser Sitzung siehst und tun kannst. Die API setzt es ebenfalls durch.",
+      "pick": "Ansicht als Rolle"
+    },
+    "tiles": {
+      "label": "Summen für diese Show",
+      "sold": "Verkauft",
+      "seatsLeft": "Freie Plätze",
+      "gross": "Brutto",
+      "vat": "MwSt.",
+      "platformFee": "Plattformgebühr",
+      "refunded": "Rückerstattet",
+      "net": "Netto an Veranstalter",
+      "sim": "Simulierte Zahlungen: {n, plural, one {# Bestellung} other {# Bestellungen}}, {sold, plural, one {# Platz} other {# Plätze}}, brutto"
+    },
+    "payout": {
+      "title": "Auszahlung",
+      "sent": "gesendet",
+      "waiting": "Auszahlung um {at} · {account}",
+      "counts": "{pending, number} warten auf Auszahlung, {sent, number} ausgezahlt, {refunded, number} rückerstattet. Auszahlungen gehen an das verbundene Konto.",
+      "account": {
+        "active": "verbundenes Konto bereit",
+        "stuck": "verbundenes Konto hängt, Auszahlung wartet",
+        "setup": "Konto wird eingerichtet"
+      }
+    },
+    "orders": {
+      "title": "Bestellungen",
+      "refund": "Rückerstatten",
+      "cancel": "Abbrechen",
+      "confirm": "Die ganze Bestellung rückerstatten? Die Plätze kommen wieder in den Verkauf.",
+      "refunded": "Rückerstattung erledigt.",
+      "sending": "Die Rückerstattung ist unterwegs und endet gleich.",
+      "error": {
+        "already_refunded": "Diese Bestellung ist schon rückerstattet.",
+        "refunds_closed_payout_sent": "Rückerstattung geschlossen: Auszahlung gesendet",
+        "not_captured": "Diese Bestellung hat noch keine eingezogene Zahlung.",
+        "refund_limit": "Limit erreicht: 30 Rückerstattungen pro Stunde. Versuche es später erneut.",
+        "failed": "Die Rückerstattung ging nicht durch."
+      },
+      "col": {
+        "time": "Zeit",
+        "order": "Bestellung",
+        "seats": "Plätze",
+        "total": "Summe",
+        "status": "Status",
+        "action": "Aktion"
+      },
+      "badge": {
+        "refunded": "rückerstattet",
+        "paidOut": "ausgezahlt",
+        "sold": "verkauft",
+        "sim": "sim"
+      },
+      "down": "Die API antwortet nicht. Neuer Versuch folgt.",
+      "empty": "Noch keine Bestellungen.",
+      "more": "Ältere Bestellungen zeigen"
+    },
+    "audit": {
+      "title": "Prüfprotokoll",
+      "down": "Die API antwortet nicht. Neuer Versuch folgt.",
+      "empty": "Noch nichts protokolliert.",
+      "more": "Ältere Einträge zeigen",
+      "col": {
+        "time": "Zeit",
+        "action": "Aktion",
+        "role": "Rolle",
+        "actor": "Akteur",
+        "entity": "Objekt",
+        "change": "Änderung"
+      }
+    },
+    "recon": {
+      "title": "Abgleich",
+      "run": "Jetzt ausführen",
+      "lose": "Nächsten Webhook verlieren",
+      "armed": "Scharf: Das nächste Stripe-Ereignis dieses Arbeitsbereichs wird verworfen. Der Abgleich heilt es.",
+      "failed": "Das hat nicht geklappt.",
+      "running": "Läuft…",
+      "ran": "Abgleich beendet.",
+      "sinceUnset": "Der Abgleich ist auf diesem Server nicht eingerichtet.",
+      "last": "Letzter Lauf: {state}. Übereinstimmend {matched, number}, fehlend {missing, number}, abweichend {mismatched, number}, geheilt {healed, number}.",
+      "clean": "sauber",
+      "differences": "Unterschiede gefunden",
+      "never": "Es lief noch kein Abgleich.",
+      "items": "Abgleich-Einträge",
+      "down": "Die API antwortet nicht. Neuer Versuch folgt.",
+      "col": {
+        "kind": "Art",
+        "ref": "Ref",
+        "stripe": "Stripe (Cent)",
+        "ledger": "Hauptbuch (Cent)"
+      }
+    },
+    "team": {
+      "ownersOnly": "Nur Inhaber können das Team verwalten.",
+      "invite": "Einladungslink",
+      "inviteRole": "Rolle der Einladung",
+      "createLink": "Einladungslink erstellen",
+      "link": "Einladungslink",
+      "inviteFailed": "Der Einladungslink konnte nicht erstellt werden.",
+      "changeFailed": "Die Rolle konnte nicht geändert werden.",
+      "lastOwner": "Ein Arbeitsbereich braucht mindestens einen Inhaber.",
+      "members": "Mitglieder",
+      "roleOf": "Rolle von {member}",
+      "col": {
+        "member": "Mitglied",
+        "role": "Rolle",
+        "joined": "Beigetreten",
+        "id": "Id"
+      }
+    },
+    "create": {
+      "title": "Arbeitsbereich erstellen",
+      "intro": "Ein Arbeitsbereich enthält eine Show, einen Saal und seine Plätze. Nach einem Tag wird er gelöscht.",
+      "template": "Saal",
+      "templates": {
+        "club": "Club · 200 Plätze",
+        "theatre": "Theater · 500 Plätze",
+        "arena": "Arena · 1.200 Plätze"
+      },
+      "showTitle": "Titel der Show",
+      "titleRequired": "Gib der Show einen Titel.",
+      "starts": "Beginn der Show",
+      "startsIn": {
+        "15": "in 15 Minuten",
+        "30": "in 30 Minuten",
+        "60": "in 1 Stunde",
+        "180": "in 3 Stunden",
+        "720": "in 12 Stunden"
+      },
+      "submit": "Arbeitsbereich erstellen",
+      "error": {
+        "bad_input": "Prüfe Saal und Titel (bis zu 80 Zeichen).",
+        "starts_at_range": "Die Show muss in 5 Minuten bis 23 Stunden beginnen.",
+        "workspace_limit": "Heute zu viele Arbeitsbereiche aus deinem Netz. Versuche es morgen erneut.",
+        "failed": "Der Arbeitsbereich konnte nicht erstellt werden."
+      }
+    },
+    "join": {
+      "title": "Einem Arbeitsbereich beitreten",
+      "intro": "Du wurdest zu einem Arbeitsbereich eingeladen. Mit dem Beitritt meldest du dich als dieses Mitglied an.",
+      "noToken": "In diesem Link steckt keine Einladung.",
+      "gone": "Diese Einladung wurde schon benutzt oder ist abgelaufen.",
+      "failed": "Der Beitritt hat nicht geklappt.",
+      "submit": "Dem Arbeitsbereich beitreten"
+    }
   }
 }

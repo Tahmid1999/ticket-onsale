@@ -26,6 +26,11 @@ export class RolloverJob {
       where: { workspaceId: ws.id, endedAt: null },
       data: { endedAt: now },
     });
+    // Ended seeded shows pay out like a visitor's, three hours after the start, so the demo's
+    // money panel fills in every week.
+    await this.prisma.$executeRaw`
+      UPDATE "Show" SET "payoutAt" = "startsAt" + interval '3 hours'
+      WHERE "workspaceId" = ${ws.id} AND "endedAt" IS NOT NULL AND "payoutAt" IS NULL`;
     const made = await this.prisma.show.count({
       where: { workspaceId: ws.id },
     });

@@ -1,8 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { Show, ShowKind, ShowMode } from '@prisma/client';
+import { Prisma, Show, ShowKind, ShowMode } from '@prisma/client';
 import { PrismaService } from '../prisma.service';
 import { TX_OPTIONS } from '../tx-options';
-import { PRICE_TIERS, theatre500 } from './venue-templates';
+import { PRICE_TIERS, TEMPLATES, type TemplateKey } from './venue-templates';
 
 interface Timings {
   holdMs: number;
@@ -42,6 +42,23 @@ export interface CreateShowInput {
   mode: ShowMode;
   kind: ShowKind;
   timings?: Partial<Timings>;
+  template?: TemplateKey;
+  payoutAt?: Date;
+}
+
+// Shared with workspace creation, which has its own transaction.
+export async function createShowIn(
+  tx: Prisma.TransactionClient,
+  input: CreateShowInput,
+): Promise<Show> {
+  const { timings, template = 'theatre', ...fields } = input;
+  const show = await tx.show.create({
+    data: { ...fields, ...DEFAULT_TIMINGS[input.kind], ...timings },
+  });
+  await tx.seat.createMany({
+    data: TEMPLATES[template]().map((s) => ({ ...s, showId: show.id })),
+  });
+  return show;
 }
 
 @Injectable()
@@ -49,16 +66,7 @@ export class ShowsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async createShow(input: CreateShowInput): Promise<Show> {
-    const { timings, ...fields } = input;
-    return this.prisma.$transaction(async (tx) => {
-      const show = await tx.show.create({
-        data: { ...fields, ...DEFAULT_TIMINGS[input.kind], ...timings },
-      });
-      await tx.seat.createMany({
-        data: theatre500().map((s) => ({ ...s, showId: show.id })),
-      });
-      return show;
-    });
+    return this.prisma.$transaction((tx) => createShowIn(tx, input));
   }
 
   // The race page links here, and the seeded show changes every week, so the web asks
@@ -85,13 +93,27 @@ export class ShowsService {
       include: { venue: true },
     });
     if (!show) throw new NotFoundException('show not found');
+    // Only the seeded theatre has the named tiers; other templates list what their seats cost.
+    const prices =
+      show.venue.template === 'theatre500'
+        ? PRICE_TIERS
+        : (
+            await this.prisma.seat.groupBy({
+              by: ['priceCents'],
+              where: { showId: id },
+              orderBy: { priceCents: 'desc' },
+            })
+          ).map((g) => ({
+            label: `${g.priceCents / 100}`,
+            cents: g.priceCents,
+          }));
     return {
       id: show.id,
       title: show.title,
       startsAt: show.startsAt,
       onSaleAt: show.onSaleAt,
       venue: { id: show.venue.id, name: show.venue.name },
-      prices: PRICE_TIERS,
+      prices,
       kind: show.kind,
       seatVersion: show.seatVersion,
       // The page draws a hold as a ring, which needs the whole length, not only the end.

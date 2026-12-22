@@ -14,6 +14,7 @@ import Redis from 'ioredis';
 import Stripe from 'stripe';
 import { CLOCK, type Clock } from '../clock';
 import { PrismaService } from '../prisma.service';
+import { dropNextKey } from '../recon/recon.controller';
 import { REDIS } from '../redis';
 import { PayQueues } from './pay-queues';
 
@@ -48,6 +49,16 @@ export class WebhookController {
     return null;
   }
 
+  // Runs only on a verified event, so a forged one can neither spend nor test the flag.
+  // DEL answers 1 to one caller only: of two events racing in, one is dropped, never both.
+  private async dropDemo(event: Stripe.Event) {
+    const meta = (event.data.object as { metadata?: Record<string, string> })
+      .metadata;
+    const ws = meta?.workspaceId;
+    if (!ws) return false;
+    return (await this.redis.del(dropNextKey(ws))) === 1;
+  }
+
   @Post('webhook')
   @HttpCode(200)
   async receive(
@@ -57,6 +68,7 @@ export class WebhookController {
     const verified = this.verify(req.rawBody, sig);
     if (!verified) throw new BadRequestException('bad signature');
     const { source, event } = verified;
+    if (await this.dropDemo(event)) return;
     const objectId = (event.data.object as { id: string }).id;
     // The insert is the dedupe: a redelivered event id inserts nothing.
     const inserted = await this.prisma.$queryRaw<{ id: string }[]>`

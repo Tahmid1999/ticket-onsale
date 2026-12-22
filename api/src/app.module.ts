@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { APP_INTERCEPTOR } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { CLOCK, SystemClock } from './clock';
 import { HealthController } from './health.controller';
@@ -34,6 +35,23 @@ import { HoodStream } from './hood/hood-stream';
 import { OpsController } from './ops/ops.controller';
 import { RaceController } from './race/race.controller';
 import { RaceService } from './race/race.service';
+import { AuditService } from './audit/audit.service';
+import { MembersController } from './org/members.controller';
+import { MembersService } from './org/members.service';
+import { OrgGuard } from './org/org.guard';
+import { WorkspacesController } from './org/workspaces.controller';
+import { WorkspacesService } from './org/workspaces.service';
+import { TenantInterceptor } from './tenancy/tenant.interceptor';
+import { RefundsController } from './money/refunds.controller';
+import { RefundsService } from './money/refunds.service';
+import { PayoutsController } from './money/payouts.controller';
+import { FinishService } from './pay/finish.service';
+import { ReconController } from './recon/recon.controller';
+import { ReconService } from './recon/recon.service';
+import { StripeLister } from './recon/stripe-lister';
+import { PayoutsService } from './money/payouts.service';
+import { DashboardController } from './org/dashboard.controller';
+import { DashboardService } from './org/dashboard.service';
 
 @Module({
   controllers: [
@@ -50,6 +68,12 @@ import { RaceService } from './race/race.service';
     RaceController,
     OpsController,
     HoodController,
+    MembersController,
+    WorkspacesController,
+    RefundsController,
+    PayoutsController,
+    ReconController,
+    DashboardController,
   ],
   providers: [
     PrismaService,
@@ -57,6 +81,13 @@ import { RaceService } from './race/race.service';
     FansService,
     QueueService,
     LedgerService,
+    AuditService,
+    MembersService,
+    WorkspacesService,
+    RefundsService,
+    PayoutsService,
+    DashboardService,
+    OrgGuard,
     SeatEvents,
     HoodBus,
     HoodStream,
@@ -68,6 +99,9 @@ import { RaceService } from './race/race.service';
     StubProvider,
     PaymentProviders,
     PayQueues,
+    FinishService,
+    StripeLister,
+    ReconService,
     LiveGateway,
     NaiveService,
     RaceService,
@@ -75,9 +109,11 @@ import { RaceService } from './race/race.service';
     { provide: RNG, useValue: Math.random },
     { provide: REDIS, useClass: AppRedis },
     { provide: CLOCK, useClass: SystemClock },
+    { provide: APP_INTERCEPTOR, useClass: TenantInterceptor },
   ],
   exports: [
     PrismaService,
+    AuditService,
     ShowsService,
     AdmissionGuard,
     PaymentProviders,

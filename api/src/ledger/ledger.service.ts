@@ -112,6 +112,50 @@ export class LedgerService {
     ];
   }
 
+  refundLines(o: {
+    grossCents: number;
+    platformFeeCents: number;
+    workspaceId: string;
+    sim: boolean;
+  }): Line[] {
+    return [
+      {
+        account: o.sim ? 'sim_psp_balance' : 'stripe_balance',
+        workspaceId: null,
+        amountCents: -o.grossCents,
+      },
+      {
+        account: 'organizer_payable',
+        workspaceId: o.workspaceId,
+        amountCents: o.grossCents - o.platformFeeCents,
+      },
+      {
+        account: 'platform_fees',
+        workspaceId: null,
+        amountCents: o.platformFeeCents,
+      },
+    ];
+  }
+
+  payoutLines(o: {
+    amountCents: number;
+    workspaceId: string;
+    sim: boolean;
+  }): Line[] {
+    return [
+      {
+        account: 'organizer_payable',
+        workspaceId: o.workspaceId,
+        amountCents: o.amountCents,
+      },
+      {
+        account: o.sim ? 'sim_psp_balance' : 'stripe_balance',
+        workspaceId: null,
+        amountCents: -o.amountCents,
+      },
+    ];
+  }
+
   async balances(workspaceId?: string): Promise<Record<Account, number>> {
     const rows = await this.prisma.ledgerEntry.groupBy({
       by: ['account'],

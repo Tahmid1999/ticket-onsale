@@ -242,6 +242,33 @@ describe('holds', () => {
     );
   });
 
+  it('stops selling once the show has started or its workspace is purged', async () => {
+    const show = await db.show.findUniqueOrThrow({ where: { id: showId } });
+    await db.show.update({
+      where: { id: showId },
+      data: { startsAt: new Date('2000-01-01T00:00:00Z') },
+    });
+    const started = await take(await fan(), seatIds.slice(0, 1));
+    await db.show.update({
+      where: { id: showId },
+      data: { startsAt: show.startsAt },
+    });
+    expect(started.status).toBe(409);
+    expect(await json(started)).toEqual({ error: 'sales_closed' });
+
+    await db.workspace.update({
+      where: { id: workspaceId },
+      data: { purgedAt: new Date() },
+    });
+    const purged = await take(await fan(), seatIds.slice(0, 1));
+    await db.workspace.update({
+      where: { id: workspaceId },
+      data: { purgedAt: null },
+    });
+    expect(purged.status).toBe(409);
+    expect(await json(purged)).toEqual({ error: 'sales_closed' });
+  });
+
   it('404s on a naive-mode show', async () => {
     const naive = await a.get(ShowsService).createShow({
       workspaceId,

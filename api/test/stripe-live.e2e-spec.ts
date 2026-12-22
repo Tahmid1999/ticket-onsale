@@ -1,7 +1,11 @@
+import { PrismaClient } from '@prisma/client';
 import Stripe from 'stripe';
+import { addConnectCreate, ConnectJob } from '../src/connect/connect.job';
+import { ConnectService } from '../src/connect/connect.service';
 import { CaptureRefused } from '../src/pay/payment-provider';
 import { StripeProvider } from '../src/pay/stripe.provider';
-import './helpers';
+import { makeQueue, QUEUES } from '../src/queues';
+import { bootWorker, flushRedis } from './helpers';
 
 // Talks to real Stripe in test mode, so it only runs when his test key is set.
 const key = process.env.STRIPE_SECRET_KEY;
@@ -70,4 +74,82 @@ live('stripe provider (live, test mode)', () => {
       provider.capture(created.id, `capture:order:live-${run}-b`),
     ).rejects.toBeInstanceOf(CaptureRefused);
   });
+});
+
+// Creates a real connected account in the sandbox, so it also needs STRIPE_LIVE=1.
+const connectLive =
+  key?.startsWith('sk_test_') && process.env.STRIPE_LIVE === '1'
+    ? describe
+    : describe.skip;
+
+connectLive('connected account (live, test mode)', () => {
+  let worker: Awaited<ReturnType<typeof bootWorker>>;
+  let db: PrismaClient;
+  let queue: ReturnType<typeof makeQueue>;
+  let workspaceId: string;
+
+  beforeAll(async () => {
+    // Jobs other suites queued must not reach Stripe when this worker starts.
+    await flushRedis();
+    db = new PrismaClient();
+    worker = await bootWorker();
+    worker.get(ConnectJob).start();
+    queue = makeQueue(QUEUES.connect);
+    const ws = await db.workspace.create({
+      data: {
+        slug: `ws-live-${Date.now().toString(36)}`,
+        name: 'live connect',
+        isSeeded: false,
+      },
+    });
+    workspaceId = ws.id;
+  });
+
+  afterAll(async () => {
+    await queue.close();
+    const ws = await db.workspace.findUnique({ where: { id: workspaceId } });
+    // Whatever happened above, leave no open account behind.
+    if (ws?.stripeAccountId && ws.accountStatus !== 'closed') {
+      await worker.get(ConnectService).close(workspaceId);
+    }
+    if (ws?.stripeAccountId) console.log(`closed ${ws.stripeAccountId}`);
+    await worker.close();
+    await db.workspace.delete({ where: { id: workspaceId } });
+    await db.$disconnect();
+  });
+
+  it('the job onboards the account, it goes active within 60 s, then closes', async () => {
+    await addConnectCreate(queue, workspaceId);
+    const started = Date.now();
+    let ws = await db.workspace.findUniqueOrThrow({
+      where: { id: workspaceId },
+    });
+    while (ws.accountStatus !== 'active' && Date.now() - started < 60_000) {
+      await new Promise((r) => setTimeout(r, 1000));
+      ws = await db.workspace.findUniqueOrThrow({ where: { id: workspaceId } });
+    }
+    console.log(
+      `${ws.stripeAccountId} ${ws.accountStatus} after ${Date.now() - started} ms`,
+    );
+    expect(ws.stripeAccountId).toMatch(/^acct_/);
+    expect(ws.accountStatus).toBe('active');
+
+    // A create that lost its stored id gets the same account back from Stripe.
+    await db.workspace.update({
+      where: { id: workspaceId },
+      data: { stripeAccountId: null, accountStatus: 'none' },
+    });
+    const connect = worker.get(ConnectService);
+    expect(await connect.create(workspaceId)).toBe(ws.stripeAccountId);
+    expect(await connect.refresh(workspaceId)).toBe('active');
+
+    await connect.close(workspaceId);
+    const stripe = new Stripe(key!, { apiVersion: '2026-11-18.endive' });
+    const closed = await stripe.v2.core.accounts.retrieve(ws.stripeAccountId!);
+    expect(closed.closed).toBe(true);
+    expect(
+      (await db.workspace.findUniqueOrThrow({ where: { id: workspaceId } }))
+        .accountStatus,
+    ).toBe('closed');
+  }, 90_000);
 });

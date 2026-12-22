@@ -46,16 +46,63 @@ enum OrderPayment {
   capture_failed
 }
 
-model Workspace {
-  id       String  @id @default(cuid())
-  slug     String  @unique
-  name     String
-  isSeeded Boolean
+enum Role {
+  owner
+  manager
+  box_office
+  door
+}
 
-  venues Venue[]
-  shows  Show[]
-  orders Order[]
-  ledger LedgerEntry[]
+enum MoneyState {
+  none
+  sending
+  done
+  failed
+}
+
+model Workspace {
+  id              String    @id @default(cuid())
+  slug            String    @unique
+  name            String
+  isSeeded        Boolean
+  createdAt       DateTime  @default(now())
+  createdIpHash   String?
+  stripeAccountId String?   @unique
+  // none | restricted | active | stuck | closed
+  accountStatus   String    @default("none")
+  purgedAt        DateTime?
+
+  venues  Venue[]
+  shows   Show[]
+  orders  Order[]
+  ledger  LedgerEntry[]
+  members Member[]
+  invites Invite[]
+}
+
+model Member {
+  id          String   @id @default(cuid())
+  workspaceId String
+  role        Role
+  label       String
+  createdAt   DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id])
+
+  @@index([workspaceId])
+}
+
+model Invite {
+  id          String    @id @default(cuid())
+  workspaceId String
+  role        Role
+  tokenHash   String    @unique
+  usedAt      DateTime?
+  expiresAt   DateTime
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id])
+
+  @@index([workspaceId])
 }
 
 model Venue {
@@ -83,6 +130,7 @@ model Show {
   extendMs       Int
   seatVersion    Int       @default(0)
   endedAt        DateTime?
+  payoutAt       DateTime?
 
   workspace    Workspace     @relation(fields: [workspaceId], references: [id])
   venue        Venue         @relation(fields: [venueId], references: [id])
@@ -158,6 +206,13 @@ model Order {
   chargeId         String?      @unique
   isSimulated      Boolean
   createdAt        DateTime     @default(now())
+  refundState      MoneyState   @default(none)
+  refundId         String?      @unique
+  refundedAt       DateTime?
+  payoutState      MoneyState   @default(none)
+  transferId       String?      @unique
+  paidOutAt        DateTime?
+  payoutRefusals   Int          @default(0)
 
   workspace Workspace   @relation(fields: [workspaceId], references: [id])
   show      Show        @relation(fields: [showId], references: [id])
@@ -168,6 +223,7 @@ model Order {
 
   @@index([showId])
   @@index([payment, createdAt])
+  @@index([payoutState, showId])
 }
 
 model OrderLine {
@@ -183,21 +239,23 @@ model OrderLine {
   seat  Seat  @relation(fields: [seatId], references: [id])
 }
 
-// Unique on seatId only here: the naive store writes NaiveTicket instead,
-// which has no such constraint, so a double sale stays possible there.
+// One live (unrevoked) ticket per seat, enforced by a partial unique index in the
+// slice2 migration, so a refunded seat can be sold again. The naive store writes
+// NaiveTicket instead, which has no such constraint, so a double sale stays possible there.
 model Ticket {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   orderId   String
   seatId    String
   door      Int
   payload   String
   signature String
-  createdAt DateTime @default(now())
+  createdAt DateTime  @default(now())
+  revokedAt DateTime?
 
   order Order @relation(fields: [orderId], references: [id])
   seat  Seat  @relation(fields: [seatId], references: [id])
 
-  @@unique([seatId])
+  @@index([seatId])
   @@index([orderId])
 }
 
@@ -261,6 +319,37 @@ model StubIntent {
   pendingEvent  String?
 
   @@index([showId])
+}
+
+// Append-only: to_app has INSERT and SELECT here, nothing else (slice2_grants).
+// No relation to Workspace, so admin rows (workspaceId null) and tombstones need no care.
+model AuditLog {
+  id          String   @id @default(cuid())
+  workspaceId String?
+  actor       String
+  role        String
+  action      String
+  entity      String
+  entityId    String
+  before      Json?
+  after       Json?
+  at          DateTime @default(now())
+
+  @@index([workspaceId, at])
+}
+
+model ReconRun {
+  id              String    @id @default(cuid())
+  startedAt       DateTime  @default(now())
+  finishedAt      DateTime?
+  since           DateTime
+  matched         Int
+  missingInLedger Int
+  missingInStripe Int
+  mismatched      Int
+  healed          Int
+  items           Json
+  ok              Boolean
 }
 
 model User {
