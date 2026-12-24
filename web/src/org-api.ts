@@ -32,6 +32,8 @@ export type Summary = {
   sim: { orders: number; sold: number; grossCents: number; refundedCents: number };
 };
 
+export type OrgShow = { id: string; title: string; startsAt: string; status: string };
+
 export type StatementShow = { showId: string; title: string; grossCents: number; paidOutCents: number };
 
 export type OrderRow = {
