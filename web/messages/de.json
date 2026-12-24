@@ -196,7 +196,7 @@
       "download": "Meine Daten herunterladen",
       "delete": "Meine Daten löschen",
       "ask": "Deine Daten löschen?",
-      "warning": "Unbenutzte Tickets werden ungültig und aus diesem Browser entfernt. Das lässt sich nicht rückgängig machen.",
+      "warning": "Unbenutzte Tickets werden ungültig und aus diesem Browser entfernt. Bestelldaten bleiben unter einer zufälligen ID. Das lässt sich nicht rückgängig machen.",
       "keep": "Behalten",
       "yes": "Ja, löschen",
       "saved": "Als my-ticket-data.json gespeichert.",
