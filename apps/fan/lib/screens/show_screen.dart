@@ -15,9 +15,7 @@ import '../core/models.dart';
 import '../l10n/app_localizations.dart';
 
 class ShowScreen extends ConsumerStatefulWidget {
-  const ShowScreen({super.key, required this.showId});
-
-  final String showId;
+  const ShowScreen({super.key});
 
   @override
   ConsumerState<ShowScreen> createState() => _ShowScreenState();
@@ -25,16 +23,24 @@ class ShowScreen extends ConsumerStatefulWidget {
 
 class _ShowScreenState extends ConsumerState<ShowScreen>
     with WidgetsBindingObserver {
-  late final ShowSession _session;
+  ShowSession? _opened;
   Show? _show;
   ApiFailure? _failure;
+
+  // Only read once a show is on screen, and that needs an open session.
+  ShowSession get _session => _opened!;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    unawaited(_load());
+  }
+
+  ShowSession _open(String showId) {
     final api = ref.read(apiProvider);
-    _session = ShowSession(
-      showId: widget.showId,
+    return ShowSession(
+      showId: showId,
       api: api,
       clock: ref.read(clockProvider),
       wallet: ref.read(walletProvider),
@@ -45,17 +51,19 @@ class _ShowScreenState extends ConsumerState<ShowScreen>
         open: ref.read(socketOpenerProvider),
       ),
     );
-    WidgetsBinding.instance.addObserver(this);
-    unawaited(_load());
   }
 
   Future<void> _load() async {
     setState(() => _failure = null);
-    unawaited(_session.checkout.resume());
+    final api = ref.read(apiProvider);
     try {
-      final show = await ref.read(apiProvider).getShow(widget.showId);
+      final id = _opened?.showId ?? await api.demoShowId();
       if (!mounted) return;
-      _session.about = show;
+      final session = _opened ??= _open(id);
+      unawaited(session.checkout.resume());
+      final show = await api.getShow(id);
+      if (!mounted) return;
+      session.about = show;
       setState(() => _show = show);
     } on ApiFailure catch (e) {
       if (mounted) setState(() => _failure = e);
@@ -64,13 +72,13 @@ class _ShowScreenState extends ConsumerState<ShowScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _session.resume();
+    if (state == AppLifecycleState.resumed) _opened?.resume();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _session.dispose();
+    _opened?.dispose();
     super.dispose();
   }
 

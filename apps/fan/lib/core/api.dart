@@ -38,6 +38,10 @@ class Api {
     }
   }
 
+  /// The show on sale now. The nightly rollover replaces it, so ask each time.
+  Future<String> demoShowId() async =>
+      (await _call('GET', '/shows/demo') as Json)['id'] as String;
+
   Future<Show> getShow(String id) async =>
       Show.fromJson(await _call('GET', '/shows/$id') as Json);
 

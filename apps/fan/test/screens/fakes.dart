@@ -15,21 +15,23 @@ import 'package:hive_ce/hive.dart';
 
 import '../core/fakes.dart';
 
-const showRoute = 'GET /shows/demo';
-const seatsRoute = 'GET /shows/demo/seats';
-const holdRoute = 'POST /shows/demo/holds';
+const showId = 'cmy1kxije0001ukn4j8cvx0ux';
+const demoRoute = 'GET /shows/demo';
+const showRoute = 'GET /shows/$showId';
+const seatsRoute = 'GET /shows/$showId/seats';
+const holdRoute = 'POST /shows/$showId/holds';
 const mineRoute = 'GET /holds/mine';
-const meRoute = 'GET /queue/demo/me';
+const meRoute = 'GET /queue/$showId/me';
 const ticketsRoute = 'GET /tickets/mine';
 const payRoute = 'POST /holds/h1/pay';
 const confirmedRoute = 'POST /holds/h1/confirmed';
 
 Map<String, Object?> showJson({String onSaleAt = '2000-01-01T00:00:00Z'}) => {
-  'id': 'demo',
+  'id': showId,
   'title': 'Night of Strings',
   'startsAt': '2027-07-02T18:00:00Z',
   'onSaleAt': onSaleAt,
-  'kind': 'demo',
+  'kind': 'onsale',
   'venue': {'name': 'Stadthalle'},
   'prices': [
     {'label': 'A', 'cents': 4500},
@@ -88,10 +90,11 @@ var _boxes = 0;
 class Phone {
   Phone(this.tester) {
     server
+      ..on(demoRoute, {'id': showId})
       ..on(showRoute, showJson())
       ..on(seatsRoute, seatsJson(1))
       ..on(ticketsRoute, [])
-      ..on('POST /queue/demo/join', null, status: 202)
+      ..on('POST /queue/$showId/join', null, status: 202)
       ..on(meRoute, {'state': 'waiting', 'aheadOf': 40, 'etaSec': 120})
       ..fail(mineRoute, 404);
   }
@@ -224,7 +227,7 @@ class Phone {
 
   void admit() => server.on(meRoute, {
     'state': 'admitted',
-    'pass': passFor('demo', inTime(const Duration(minutes: 10))),
+    'pass': passFor(showId, inTime(const Duration(minutes: 10))),
   });
 
   Future<void> toSeats() async {

@@ -39,7 +39,7 @@ void main() {
     await phone.tapSeat('C-1-10');
 
     phone.sockets.single.push(
-      const LiveSeats(SeatsMessage('demo', 1, 2, {'C-1-10': SeatStatus.sold})),
+      const LiveSeats(SeatsMessage(showId, 1, 2, {'C-1-10': SeatStatus.sold})),
     );
     await phone.settle();
     expect(find.text('Someone just took C, row A, seat 10.'), findsOneWidget);

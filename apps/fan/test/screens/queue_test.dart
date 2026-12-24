@@ -77,7 +77,7 @@ void main() {
     await phone.open();
     await phone.tap(find.text('Join the queue'));
     expect(phone.handshakes.single, {'cookie': 'to_fan=first'});
-    expect(phone.sockets.single.watched, ['demo']);
+    expect(phone.sockets.single.watched, [showId]);
 
     phone.server.routes[meRoute] = (_) => reply(
       {'state': 'waiting', 'aheadOf': 3, 'etaSec': 9},
@@ -87,7 +87,7 @@ void main() {
     await phone.settle();
     expect(phone.handshakes.last, {'cookie': 'to_fan=second'});
     expect(phone.sockets, hasLength(2));
-    expect(phone.sockets.last.watched, ['demo']);
+    expect(phone.sockets.last.watched, [showId]);
     await phone.close();
   });
 
@@ -106,7 +106,7 @@ void main() {
     await phone.settle();
 
     expect(phone.handshakes.last['cookie'], 'to_fan=second');
-    expect(phone.sockets.last.watched, ['demo']);
+    expect(phone.sockets.last.watched, [showId]);
     await phone.close();
   });
 }

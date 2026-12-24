@@ -21,7 +21,7 @@ class FanApp extends ConsumerWidget {
         supportedLocales: AppLocalizations.supportedLocales,
         theme: fanTheme(Brightness.light),
         darkTheme: fanTheme(Brightness.dark),
-        home: const ShowScreen(showId: 'demo'),
+        home: const ShowScreen(),
       ),
     );
   }

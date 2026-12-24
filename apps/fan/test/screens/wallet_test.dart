@@ -13,7 +13,7 @@ Future<Phone> _saved(WidgetTester tester) async {
   final phone = Phone(tester);
   await phone.prepare();
   await phone.wallet.save(
-    'demo',
+    showId,
     'fan-1',
     [_ticket],
     show: WalletShow(

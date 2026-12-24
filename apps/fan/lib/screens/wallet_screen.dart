@@ -12,9 +12,6 @@ import '../core/wallet.dart';
 import '../l10n/app_localizations.dart';
 import 'seat_painter.dart';
 
-/// The show this demo sells, asked for even when nothing is saved for it yet.
-const _demoShow = 'demo';
-
 class WalletScreen extends ConsumerStatefulWidget {
   const WalletScreen({super.key});
 
@@ -36,8 +33,14 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
   // What is on disk shows at once; the server's list replaces it when it answers.
   Future<void> _refresh() async {
     final api = ref.read(apiProvider);
-    final shows = {_demoShow, for (final e in _entries) e.showId};
+    final shows = {for (final e in _entries) e.showId};
     var offline = false;
+    // Asked for even when nothing is saved for it yet.
+    try {
+      shows.add(await api.demoShowId());
+    } on ApiFailure {
+      offline = true;
+    }
     for (final id in shows) {
       if (!await _wallet.refresh(api, id)) {
         offline = true;

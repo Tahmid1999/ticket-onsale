@@ -35,7 +35,7 @@ void main() {
     expect(phone.card.secrets, ['pi_1_secret_x']);
     expect(phone.server.count(confirmedRoute), 1);
     expect(find.text('Your tickets are ready.'), findsOneWidget);
-    expect(phone.wallet.entry('demo')!.tickets.single.id, 't1');
+    expect(phone.wallet.entry(showId)!.tickets.single.id, 't1');
     await phone.close();
   });
 
@@ -117,12 +117,12 @@ void main() {
       ..holding(['C-1-10'], status: 'paying')
       ..payable(status: 'requires_capture')
       ..sells();
-    phone.store.values['paying.demo'] = '1';
+    phone.store.values['paying.$showId'] = '1';
     await phone.open();
     await phone.wait(const Duration(seconds: 2));
     expect(find.text('Your tickets are ready.'), findsOneWidget);
     expect(phone.card.secrets, isEmpty);
-    expect(phone.store.values, isNot(contains('paying.demo')));
+    expect(phone.store.values, isNot(contains('paying.$showId')));
     await phone.close();
   });
 
@@ -131,10 +131,10 @@ void main() {
   ) async {
     phoneSize(tester);
     final phone = Phone(tester);
-    phone.store.values['paying.demo'] = '1';
+    phone.store.values['paying.$showId'] = '1';
     await phone.open();
     expect(find.text(_dropped), findsOneWidget);
-    expect(phone.store.values, isNot(contains('paying.demo')));
+    expect(phone.store.values, isNot(contains('paying.$showId')));
     await phone.close();
   });
 }
