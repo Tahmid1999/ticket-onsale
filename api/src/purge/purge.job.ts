@@ -9,12 +9,15 @@ import { CLOCK, type Clock } from '../clock';
 import { ConnectService } from '../connect/connect.service';
 import { PrismaService } from '../prisma.service';
 import { KEEP_JOBS, makeQueue, makeWorker, QUEUES } from '../queues';
+import { RACE_SLUG } from '../race/race.service';
 import { TX_OPTIONS } from '../tx-options';
 
 const DAY = 86_400_000;
 const BATCH = 100;
 export const PURGE_REPEAT = { pattern: '0 * * * *', tz: 'UTC' };
 export const PURGED_FAN = { displayName: 'Guest ----', ipHash: 'purged' };
+// The race workspace is ours, not a visitor's, though its shows are not seeded ones.
+const VISITORS = { isSeeded: false, slug: { not: RACE_SLUG } };
 const SYSTEM = { actor: 'system', role: 'system' };
 
 @Injectable()
@@ -32,7 +35,7 @@ export class PurgeJob {
     const now = this.clock.now();
     const cutoff = new Date(now.getTime() - DAY);
     const due = await this.prisma.workspace.findMany({
-      where: { isSeeded: false, purgedAt: null, createdAt: { lte: cutoff } },
+      where: { ...VISITORS, purgedAt: null, createdAt: { lte: cutoff } },
       select: { id: true },
       orderBy: { createdAt: 'asc' },
       take: BATCH,
@@ -66,7 +69,7 @@ export class PurgeJob {
       const moved = await tx.workspace.updateMany({
         where: {
           id,
-          isSeeded: false,
+          ...VISITORS,
           purgedAt: null,
           createdAt: { lte: cutoff },
         },

@@ -17,6 +17,7 @@ import { DEFAULT_TIMINGS, ShowsService } from '../shows/shows.service';
 import type { BotsData, Store } from './bots.job';
 import { raceTimeScale } from './time-scale';
 
+export const RACE_SLUG = 'race';
 export const START_KEY = 'race:start';
 export const CURRENT_KEY = 'race:current';
 export const botsKey = (showId: string) => `race:bots:${showId}`;
@@ -99,9 +100,9 @@ export class RaceService implements OnApplicationShutdown {
 
     const now = this.clock.now();
     const ws = await this.prisma.workspace.upsert({
-      where: { slug: 'race' },
+      where: { slug: RACE_SLUG },
       update: {},
-      create: { slug: 'race', name: 'Race', isSeeded: false },
+      create: { slug: RACE_SLUG, name: 'Race', isSeeded: false },
     });
     const venue =
       (await this.prisma.venue.findFirst({ where: { workspaceId: ws.id } })) ??
