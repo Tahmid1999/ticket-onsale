@@ -1,0 +1,54 @@
+# Load test
+
+Many fans, one 500-seat show. Each fan is a guest who joins the queue, keeps a socket on the
+seat map, holds 1 to 4 seats, and either pays through the stub or walks away.
+
+## Run it locally
+
+Needs k6 1.x, Docker and Node 22. Start the stack as described at the top of
+`deploy/docker-compose.local.yml`, then, from the repo root:
+
+```sh
+dc="docker compose -p tonsale-local --env-file <db.env> \
+  -f deploy/docker-compose.prod.yml -f deploy/docker-compose.local.yml"
+
+# The database is only reachable inside the stack, hence --i-mean-it (the host is "postgres").
+tool="$dc run --rm -T -v $PWD/load:/app/load:ro seed node"
+show=$($tool load/setup.mjs --i-mean-it)
+
+load/collect.sh stats.csv tonsale-local &    # stop it after the run
+BOT_KEY=... k6 run --summary-export=k6.json \
+  -e API_URL=http://127.0.0.1:8480 -e SHOW_ID=$show -e FANS=50 load/onsale.js
+
+$tool load/check.mjs $show > check.json
+node load/summary.mjs k6.json stats.csv check.json > summary.md
+$tool load/setup.mjs --clean $show --i-mean-it
+```
+
+In Git Bash, put `MSYS_NO_PATHCONV=1` in front of the `$tool` commands.
+
+k6 reads `BOT_KEY` from the environment; do not pass it with `-e`, and do not use
+`--http-debug`, which would print it.
+
+| variable | default | meaning |
+| --- | --- | --- |
+| `FANS` | 50 | fans, one iteration and one socket each |
+| `RAMP` | 60 | seconds over which they arrive |
+| `ABANDON` | 0.1 | share who hold seats and do not pay |
+| `WATCH` | 120, or `FANS/50 + 60` if larger | seconds a socket stays, and the longest queue wait |
+
+## What it measures
+
+- `queue_wait`: join to admission.
+- `hold_ms`: each hold request, refused ones included. `hold_conflicts` counts lost races.
+- `pay_ms`: pay to ticket, including the card typing pause and the stub's bank delay.
+- `diff_lag`: age of a seat update on arrival. It stays empty until the event carries a
+  server time (`at`).
+- `sold_out_at`: when a fan first found no free seat. Abandoned seats stay held for 8 minutes.
+- `errors`, by step. The run fails if they exceed 1% of fans.
+- After the run, `check.mjs` reads the database: seats sold twice, payments with no ticket,
+  sold seats with no ticket and the ledger sum must all be zero. Wait until `in_flight` is 0.
+- `collect.sh`: CPU and memory per container, Postgres connections and lock waits, Redis
+  operations and clients.
+
+The queue entries of a removed show stay in Redis until the stack's volumes are dropped.
