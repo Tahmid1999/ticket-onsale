@@ -1,9 +1,11 @@
 import {
   BadRequestException,
+  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { Prisma, type Show } from '@prisma/client';
+import { CLOCK, type Clock } from '../clock';
 import { PayoutsService } from '../money/payouts.service';
 import { PrismaService } from '../prisma.service';
 
@@ -49,7 +51,28 @@ export class DashboardService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly payouts: PayoutsService,
+    @Inject(CLOCK) private readonly clock: Clock,
   ) {}
+
+  async shows() {
+    const now = this.clock.now();
+    const rows = await this.prisma.forTenant().show.findMany({
+      orderBy: [{ startsAt: 'desc' }, { id: 'desc' }],
+    });
+    const status = (s: Show) => {
+      if (s.endedAt) return 'ended';
+      if (s.startsAt <= now) return 'started';
+      return s.onSaleAt <= now ? 'on_sale' : 'upcoming';
+    };
+    return {
+      shows: rows.map((s) => ({
+        id: s.id,
+        title: s.title,
+        startsAt: s.startsAt,
+        status: status(s),
+      })),
+    };
+  }
 
   private orderRows(showId?: string) {
     return this.prisma.forTenant().order.findMany({
