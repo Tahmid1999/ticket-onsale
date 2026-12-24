@@ -67,6 +67,7 @@ test('delete asks first, then clears the saved tickets', async ({ page }) => {
 
   await confirmDelete(page);
   await expect(page.getByRole('status')).toHaveText('Your data is deleted.');
+  await expect(button).toBeFocused();
   expect(calls).toEqual(['DELETE']);
   expect(await kept(page)).toEqual(['seat-view']);
 });

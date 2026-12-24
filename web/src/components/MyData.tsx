@@ -28,7 +28,9 @@ export function MyData() {
     if (asking) cancel.current?.focus();
   }, [asking]);
 
+  // aria-disabled, not disabled: a disabled button drops the keyboard focus it has.
   async function run(action: () => Promise<Result>) {
+    if (busy) return;
     setBusy(true);
     setResult(null);
     try {
@@ -68,10 +70,10 @@ export function MyData() {
     <section className={styles.data} aria-labelledby="my-data-h">
       <h2 id="my-data-h">{t('title')}</h2>
       <div className={styles.actions}>
-        <button type="button" disabled={busy} onClick={() => void run(download)}>
+        <button type="button" aria-disabled={busy} onClick={() => void run(download)}>
           {t('download')}
         </button>
-        <button type="button" ref={opener} disabled={busy} onClick={() => setAsking(true)}>
+        <button type="button" ref={opener} aria-disabled={busy} onClick={() => !busy && setAsking(true)}>
           {t('delete')}
         </button>
       </div>
