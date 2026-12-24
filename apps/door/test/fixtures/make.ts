@@ -1,4 +1,6 @@
-// Run from api/: npx ts-node ../apps/door/test/fixtures/make.ts > ../apps/door/test/fixtures/tickets.json
+// Run from api/, with ts-node told to emit CommonJS because this file sits outside api's tsconfig:
+//   TS_NODE_COMPILER_OPTIONS='{"module":"commonjs","moduleResolution":"node","resolvePackageJsonExports":false}' \
+//   TS_NODE_TRANSPILE_ONLY=1 node -r ts-node/register ../apps/door/test/fixtures/make.ts > ../apps/door/test/fixtures/tickets.json
 // Signs with the API's own code and a key that is thrown away, so the app is tested against the real format.
 import { generateKeyPairSync } from 'node:crypto';
 import { signTicket, type TicketPayload } from '../../../../api/src/tickets/signing';

@@ -7,14 +7,18 @@ import 'package:door/core/manifest.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final fixtures = jsonDecode(
-    File('test/fixtures/tickets.json').readAsStringSync(),
-  ) as Map<String, dynamic>;
+  final fixtures =
+      jsonDecode(File('test/fixtures/tickets.json').readAsStringSync())
+          as Map<String, dynamic>;
   String qr(String name) => fixtures[name] as String;
 
   Manifest manifest({List<Map<String, Object>> admitted = const []}) =>
       Manifest.fromJson({
-        'show': {'id': 'show-1', 'title': 'Fennel Wren', 'startsAt': '2026-12-31T19:00:00.000Z'},
+        'show': {
+          'id': 'show-1',
+          'title': 'Fennel Wren',
+          'startsAt': '2026-12-31T19:00:00.000Z',
+        },
         'door': 2,
         'version': 'v1',
         'publicKeyPem': fixtures['publicKeyPem'],
@@ -50,32 +54,44 @@ void main() {
     });
   });
 
-  test('refuses the second scan and says when and where the first was', () async {
-    await gate().scan(qr('good'));
-    now = now.add(const Duration(minutes: 5));
-    final again = await gate().scan(qr('good'));
-    expect(again.result, ScanResult.duplicate);
-    expect(again.earlier!.at, DateTime.utc(2026, 12, 31, 19, 42, 7));
-    expect(again.earlier!.door, 2);
-  });
+  test(
+    'refuses the second scan and says when and where the first was',
+    () async {
+      await gate().scan(qr('good'));
+      now = now.add(const Duration(minutes: 5));
+      final again = await gate().scan(qr('good'));
+      expect(again.result, ScanResult.duplicate);
+      expect(again.earlier!.at, DateTime.utc(2026, 12, 31, 19, 42, 7));
+      expect(again.earlier!.door, 2);
+    },
+  );
 
   test('refuses a ticket another phone already let in', () async {
-    final m = manifest(admitted: [
-      {'ticketId': 't-1', 'at': '2026-12-31T19:30:00.000Z', 'door': 3},
-    ]);
+    final m = manifest(
+      admitted: [
+        {'ticketId': 't-1', 'at': '2026-12-31T19:30:00.000Z', 'door': 3},
+      ],
+    );
     final verdict = await gate(m).scan(qr('good'));
     expect(verdict.result, ScanResult.duplicate);
     expect(verdict.earlier!.door, 3);
   });
 
-  test('refuses refunded, other-show and forged tickets and stores each', () async {
-    expect((await gate().scan(qr('refunded'))).result, ScanResult.revoked);
-    expect((await gate().scan(qr('otherShow'))).result, ScanResult.otherShow);
-    expect((await gate().scan('nonsense')).result, ScanResult.forged);
-    final scans = await store.pending();
-    expect(scans.map((s) => s.result.wire), ['revoked', 'other_show', 'forged']);
-    expect(scans.last.toJson().containsKey('ticketId'), isFalse);
-  });
+  test(
+    'refuses refunded, other-show and forged tickets and stores each',
+    () async {
+      expect((await gate().scan(qr('refunded'))).result, ScanResult.revoked);
+      expect((await gate().scan(qr('otherShow'))).result, ScanResult.otherShow);
+      expect((await gate().scan('nonsense')).result, ScanResult.forged);
+      final scans = await store.pending();
+      expect(scans.map((s) => s.result.wire), [
+        'revoked',
+        'other_show',
+        'forged',
+      ]);
+      expect(scans.last.toJson().containsKey('ticketId'), isFalse);
+    },
+  );
 
   test('a ticket sold after the download still gets in', () async {
     expect((await gate().scan(qr('soldLater'))).result, ScanResult.admitted);
@@ -95,6 +111,16 @@ void main() {
     expect(scan.result, ScanResult.admitted);
     expect(scan.override, isTrue);
     expect((await gate().scan(qr('otherDoor'))).result, ScanResult.duplicate);
+  });
+
+  test('a double tap on let in stores one admission', () async {
+    final verdict = await gate().scan(qr('otherDoor'));
+    final sameGate = gate();
+    await Future.wait([
+      sameGate.answer(verdict, letIn: true),
+      sameGate.answer(verdict, letIn: true),
+    ]);
+    expect(await store.pending(), hasLength(1));
   });
 
   test('a turned-away ticket is stored and may come back', () async {

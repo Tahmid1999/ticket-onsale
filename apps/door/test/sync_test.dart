@@ -18,14 +18,21 @@ class FakeApi implements DoorApi {
   }) async {
     batches.add((pending: pending, scans: scans));
     if (fail case final error?) throw error;
-    return BatchReply(lastSeq: scans.isEmpty ? 0 : scans.last.seq, version: version);
+    return BatchReply(
+      lastSeq: scans.isEmpty ? 0 : scans.last.seq,
+      version: version,
+    );
   }
 
   @override
   Future<Manifest> manifest() async {
     manifestCalls++;
     return Manifest.fromJson({
-      'show': {'id': 'show-1', 'title': 'Fennel Wren', 'startsAt': '2026-12-31T19:00:00.000Z'},
+      'show': {
+        'id': 'show-1',
+        'title': 'Fennel Wren',
+        'startsAt': '2026-12-31T19:00:00.000Z',
+      },
       'door': 2,
       'version': version,
       'publicKeyPem': '',
@@ -44,7 +51,12 @@ void main() {
 
   Future<void> scan(int count) async {
     for (var i = 0; i < count; i++) {
-      await store.add(ticketId: 't-$i', at: DateTime.utc(2027), result: ScanResult.admitted, door: 2);
+      await store.add(
+        ticketId: 't-$i',
+        at: DateTime.utc(2027),
+        result: ScanResult.admitted,
+        door: 2,
+      );
     }
   }
 

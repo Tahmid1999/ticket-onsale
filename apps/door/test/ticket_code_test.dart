@@ -5,9 +5,9 @@ import 'package:door/core/ticket_code.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final fixtures = jsonDecode(
-    File('test/fixtures/tickets.json').readAsStringSync(),
-  ) as Map<String, dynamic>;
+  final fixtures =
+      jsonDecode(File('test/fixtures/tickets.json').readAsStringSync())
+          as Map<String, dynamic>;
   final verifier = TicketVerifier(fixtures['publicKeyPem'] as String);
   String qr(String name) => fixtures[name] as String;
 
@@ -36,7 +36,14 @@ void main() {
   });
 
   test('refuses text that is not a ticket', () async {
-    for (final text in ['', '.', 'a.b.c', 'https://example.com', 'x.y', '٣.٤']) {
+    for (final text in [
+      '',
+      '.',
+      'a.b.c',
+      'https://example.com',
+      'x.y',
+      '٣.٤',
+    ]) {
       expect(await verifier.read(text), isNull, reason: text);
     }
   });

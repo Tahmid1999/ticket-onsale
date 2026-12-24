@@ -31,13 +31,17 @@ class Gate {
     return verdict;
   });
 
-  Future<void> answer(Verdict verdict, {required bool letIn}) => _inTurn(
-    () => _record(
-      verdict.ticket,
-      letIn ? ScanResult.admitted : ScanResult.wrongDoor,
-      override: letIn,
-    ),
-  );
+  Future<void> answer(Verdict verdict, {required bool letIn}) =>
+      _inTurn(() async {
+        final ticket = verdict.ticket;
+        // A second tap on "let in" must not count the same person twice.
+        if (letIn && await store.admission(ticket!.id) != null) return;
+        await _record(
+          ticket,
+          letIn ? ScanResult.admitted : ScanResult.wrongDoor,
+          override: letIn,
+        );
+      });
 
   Future<Verdict> _judge(TicketCode? ticket) async {
     if (ticket == null) return const Verdict(ScanResult.forged);
