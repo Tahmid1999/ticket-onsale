@@ -92,6 +92,35 @@ class Api {
     return _call('POST', '/stub/intents/$intent/authorize');
   }
 
+  /// Everything the server holds about this guest, as the JSON it sent.
+  Future<String> exportMe() async =>
+      utf8.decode((await _asGuest('GET', '/fans/me/export')).bodyBytes);
+
+  Future<void> deleteMe() async {
+    try {
+      await _asGuest('DELETE', '/fans/me');
+    } on ApiError catch (e) {
+      if (e.status == 401) await _forget();
+      rethrow;
+    }
+    await _forget();
+  }
+
+  // Asks as the guest there is. Making one just to read or delete it would be wrong.
+  Future<http.Response> _asGuest(String method, String path) async {
+    await _renewal;
+    if ((await session.headers()).isEmpty) throw const ApiError(401);
+    final response = await _request(method, path);
+    _read(response);
+    return response;
+  }
+
+  Future<void> _forget() {
+    _given++;
+    _fan = null;
+    return session.forget();
+  }
+
   Future<List<Ticket>> myTickets(String showId) async {
     final list =
         await _call('GET', '/tickets/mine', query: {'show': showId}) as List;
@@ -135,6 +164,16 @@ class Api {
     Map<String, String>? query,
     Object? body,
     Map<String, String> headers = const {},
+  }) async => _read(
+    await _request(method, path, query: query, body: body, headers: headers),
+  );
+
+  Future<http.Response> _request(
+    String method,
+    String path, {
+    Map<String, String>? query,
+    Object? body,
+    Map<String, String> headers = const {},
   }) async {
     final request = http.Request(
       method,
@@ -156,7 +195,7 @@ class Api {
     }
     clock.observe(response.headers['date']);
     await session.absorb(response.headers);
-    return _read(response);
+    return response;
   }
 
   Object? _read(http.Response response) {

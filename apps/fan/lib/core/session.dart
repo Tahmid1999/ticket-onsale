@@ -39,6 +39,8 @@ class Session {
     return value == null ? {} : {'cookie': '$_name=$value'};
   }
 
+  Future<void> forget() => _store.delete(_name);
+
   Future<void> absorb(Map<String, String> responseHeaders) async {
     final value = _cookie
         .firstMatch(responseHeaders['set-cookie'] ?? '')

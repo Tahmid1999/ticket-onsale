@@ -244,4 +244,72 @@ void main() {
       expect(server.count('POST /fans/me'), 1);
     });
   });
+
+  group('your data', () {
+    late MemoryStore store;
+
+    setUp(() {
+      store = MemoryStore()..values['to_fan'] = 'first';
+      api = server.api(store: store);
+    });
+
+    test('is exported as the text the server sent', () async {
+      server.on('GET /fans/me/export', {'displayName': 'Guest 0001'});
+
+      expect(await api.exportMe(), '{"displayName":"Guest 0001"}');
+      expect(server.requests.single.headers['cookie'], 'to_fan=first');
+    });
+
+    test('without a cookie nothing is asked and no guest is made', () async {
+      store.values.clear();
+
+      for (final call in [api.exportMe, api.deleteMe]) {
+        await expectLater(
+          call(),
+          throwsA(isA<ApiError>().having((e) => e.status, 'status', 401)),
+        );
+      }
+      expect(server.requests, isEmpty);
+    });
+
+    test('an unknown guest is not replaced', () async {
+      server.fail('GET /fans/me/export', 401);
+
+      await expectLater(api.exportMe(), throwsA(isA<ApiError>()));
+      expect(server.count('POST /fans/me'), 0);
+    });
+
+    test('after deleting, the next call makes a new guest', () async {
+      server.on('DELETE /fans/me', null, status: 204);
+      await api.ensureFan();
+
+      await api.deleteMe();
+
+      expect(store.values, isEmpty);
+      await api.ensureFan();
+      expect(server.count('POST /fans/me'), 2);
+    });
+
+    test('an unknown guest is forgotten when deleting', () async {
+      server.fail('DELETE /fans/me', 401);
+      await api.ensureFan();
+
+      await expectLater(api.deleteMe(), throwsA(isA<ApiError>()));
+
+      expect(store.values, isEmpty);
+      expect(server.count('POST /fans/me'), 1);
+      await api.ensureFan();
+      expect(server.count('POST /fans/me'), 2);
+    });
+
+    test('a running payment keeps the guest', () async {
+      server.fail('DELETE /fans/me', 409, 'paying');
+
+      await expectLater(
+        api.deleteMe(),
+        throwsA(isA<ApiError>().having((e) => e.code, 'code', ApiCode.paying)),
+      );
+      expect(store.values['to_fan'], 'first');
+    });
+  });
 }
