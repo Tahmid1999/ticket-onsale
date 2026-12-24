@@ -10,6 +10,7 @@ export type AuditAction =
   | 'payout'
   | 'payout_failed'
   | 'workspace.purge'
+  | 'door.override'
   | 'view_as';
 
 export type AuditEntry = {
