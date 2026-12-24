@@ -73,6 +73,14 @@ export function ensureFan() {
   return fan;
 }
 
+export const exportMe = () => call<unknown>('GET', '/fans/me/export');
+
+export async function deleteMe() {
+  await call<void>('DELETE', '/fans/me');
+  // The next ensureFan has to make a new guest.
+  fan = undefined;
+}
+
 export const getShow = (id: string) => call<Show>('GET', `/shows/${id}`);
 
 export const getSeats = (id: string) =>

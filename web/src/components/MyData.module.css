@@ -1,0 +1,23 @@
+.data {
+  margin-top: 24px;
+}
+
+.data h2 {
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.actions button {
+  min-height: 44px;
+  text-align: center;
+}
+
+.data p {
+  margin-top: 10px;
+}

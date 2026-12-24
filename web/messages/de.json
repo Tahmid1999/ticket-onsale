@@ -185,10 +185,26 @@
     "title": "Datenschutz",
     "cookie": "Ein eigenes Cookie, <code>to_fan</code>. Es enthält eine zufällige Gast-ID, damit dein Platz in der Warteschlange, deine Plätze und deine Tickets auch nach dem Neuladen deine bleiben. Es ist technisch notwendig, deshalb gibt es keinen Cookie-Banner.",
     "identity": "Kein Name, keine E-Mail, kein Konto. Du erscheinst zum Beispiel als Guest 4821.",
-    "payments": "Zahlungen laufen nur im Stripe-Testmodus, keine echte Karte wird belastet. Mit dem Test-Stub gibt es gar keine Kartendaten. Kartenzahlungen verarbeitet Stripe.",
+    "payments": "Zahlungen laufen nur im Stripe-Testmodus, keine echte Karte wird belastet. Mit dem Test-Stub gibt es gar keine Kartendaten.",
     "stripeCookies": "Erst wenn sich das Kartenformular öffnet, lädt Stripe sein eigenes Skript und setzt seine Cookies (etwa __stripe_mid) zur Betrugsprüfung. Mit dem Test-Stub wird es nie geladen.",
     "device": "Deine Tickets liegen zusätzlich im lokalen Speicher dieses Browsers, damit sie auch erscheinen, wenn der Ticket-Server nicht erreichbar ist. Wenn du die Websitedaten löschst, sind sie weg.",
-    "retention": "Noch nicht gebaut: das Löschen von Gastdaten nach 24 Stunden sowie „Meine Daten herunterladen“ und „Meine Daten löschen“. Das kommt in der nächsten Version (Slice 2). Bis dahin bleiben Gastdaten in der Datenbank."
+    "retention": "Nach 24 Stunden überschreibt ein stündlicher Job den Anzeigenamen eines Gasts und den Hash seiner IP-Adresse. Bestellungen, Tickets und Buchungszeilen bleiben unter einer zufälligen ID, weil Verkaufsunterlagen aufbewahrt werden müssen.",
+    "rateLimit": "Ich speichere einen Hash deiner IP-Adresse, nicht die Adresse selbst, um zu begrenzen, wie viele neue Gäste eine Adresse anlegen kann: 10 pro Stunde.",
+    "hosting": "Die Daten liegen auf einem Server, den ich betreibe. Kartenzahlungen verarbeitet Stripe im Testmodus. Die Website wird von Vercel ausgeliefert.",
+    "myData": {
+      "title": "Deine Daten",
+      "download": "Meine Daten herunterladen",
+      "delete": "Meine Daten löschen",
+      "ask": "Deine Daten löschen?",
+      "warning": "Unbenutzte Tickets werden ungültig und aus diesem Browser entfernt. Das lässt sich nicht rückgängig machen.",
+      "keep": "Behalten",
+      "yes": "Ja, löschen",
+      "saved": "Als my-ticket-data.json gespeichert.",
+      "deleted": "Deine Daten sind gelöscht.",
+      "nothing": "Der Ticket-Server hat für diesen Browser nichts gespeichert.",
+      "paying": "Eine Zahlung läuft. Versuche es in einer Minute erneut.",
+      "failed": "Der Ticket-Server hat nicht geantwortet. Versuche es erneut."
+    }
   },
   "ops": {
     "title": "Betriebsansicht",

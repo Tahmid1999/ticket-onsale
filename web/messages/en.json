@@ -185,10 +185,26 @@
     "title": "Privacy",
     "cookie": "One cookie of mine, <code>to_fan</code>. It holds a random guest id so your place in the queue, your seats and your tickets stay yours across reloads. It's strictly necessary, so there's no cookie banner.",
     "identity": "No name, no email, no account. You show up as something like Guest 4821.",
-    "payments": "Payments run in Stripe test mode only, and no real card is ever charged. With the test stub there are no card details at all. Stripe processes card payments.",
+    "payments": "Payments run in Stripe test mode only, and no real card is ever charged. With the test stub there are no card details at all.",
     "stripeCookies": "When the card form opens, and only then, Stripe's own script loads and sets its cookies (such as __stripe_mid) for fraud checks. With the test stub it never loads.",
     "device": "Your tickets are also kept in this browser's local storage, so they show when the ticket server can't be reached. Clearing site data removes them.",
-    "retention": "Not built yet: deleting guest data after 24 hours, and Download my data and Delete my data. They come in the next version (slice 2). Until then guest rows stay in the database."
+    "retention": "After 24 hours an hourly job overwrites a guest's display name and the hash of their IP address. Orders, tickets and ledger rows stay under a random id, because sales records have to be kept.",
+    "rateLimit": "I store a hash of your IP address, not the address itself, to limit how many new guests one address can create: 10 an hour.",
+    "hosting": "The data is on one server that I run. Stripe processes card payments, in test mode. Vercel serves the website.",
+    "myData": {
+      "title": "Your data",
+      "download": "Download my data",
+      "delete": "Delete my data",
+      "ask": "Delete your data?",
+      "warning": "Unused tickets stop working and are removed from this browser. You cannot undo this.",
+      "keep": "Keep it",
+      "yes": "Yes, delete it",
+      "saved": "Saved as my-ticket-data.json.",
+      "deleted": "Your data is deleted.",
+      "nothing": "The ticket server has nothing stored for this browser.",
+      "paying": "A payment is running. Try again in a minute.",
+      "failed": "The ticket server did not answer. Try again."
+    }
   },
   "ops": {
     "title": "Ops view",
