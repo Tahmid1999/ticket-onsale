@@ -1,0 +1,51 @@
+name: release-apps
+
+# A tag such as apps-v1.0.0 builds both apps and leaves a draft release to publish by hand.
+on:
+  push:
+    tags: ['apps-v*']
+
+permissions:
+  contents: write
+
+jobs:
+  apks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Flutter
+        run: |
+          git clone --depth 1 -b 3.41.9 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      # Stops here without a key: the build would fall back to the debug key, and phones
+      # refuse to update an app when its key changes.
+      - name: Write the signing key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$KEYSTORE"
+          printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
+      - name: Build the APKs
+        env:
+          ANDROID_KEYSTORE: ${{ runner.temp }}/release.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          STRIPE_PK: ${{ vars.STRIPE_PK }}
+        run: |
+          test -n "$STRIPE_PK"
+          version="${GITHUB_REF_NAME#apps-v}"
+          for app in door fan; do
+            cd "$GITHUB_WORKSPACE/apps/$app"
+            flutter pub get --enforce-lockfile
+            flutter build apk --release --build-name "$version" --build-number "$GITHUB_RUN_NUMBER" \
+              --dart-define=STRIPE_PK="$STRIPE_PK"
+            mv build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/ticket-$app-$version.apk"
+          done
+      - name: Draft the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
+            --title "Android apps ${GITHUB_REF_NAME#apps-v}" "$RUNNER_TEMP"/ticket-*.apk
