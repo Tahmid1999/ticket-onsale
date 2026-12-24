@@ -159,3 +159,38 @@ export const setViewAs = (role: Role | null) => call<unknown>('POST', '/org/view
 export const loseNextWebhook = () => call<unknown>('POST', '/org/demo/lose-next-webhook');
 
 export const runRecon = () => call<unknown>('POST', '/org/recon/run');
+
+export type DoorDevice = { id: string; label: string; lastSeenAt: string; pending: number };
+
+export type DoorFlag = {
+  id: string;
+  kind: 'duplicate' | 'override' | 'revoked';
+  seat: string;
+  door: number;
+  deviceLabel: string;
+  at: string;
+  otherDoor?: number;
+  otherDeviceLabel?: string;
+  otherAt?: string;
+};
+
+export type DoorPanelData = {
+  doors: { door: number; sold: number; in: number; devices: DoorDevice[] }[];
+  flags: DoorFlag[];
+};
+
+export type SampleTicket = {
+  kind: 'good' | 'other_door' | 'refunded' | 'forged';
+  seat: string;
+  door: number;
+  text: string;
+};
+
+export const createDoorCode = (showId: string) =>
+  call<{ code: string; expiresAt: string }>('POST', `/org/shows/${showId}/door-code`);
+
+export const revokeDevice = (showId: string, deviceId: string) =>
+  call<void>('POST', `/org/shows/${showId}/devices/${deviceId}/revoke`);
+
+export const sampleTickets = (showId: string) =>
+  call<{ door: number; tickets: SampleTicket[] }>('GET', `/org/shows/${showId}/sample-tickets`);

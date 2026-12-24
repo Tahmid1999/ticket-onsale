@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { AuditTable } from '@/components/org/AuditTable';
+import { DoorPanel } from '@/components/org/DoorPanel';
 import { OrdersTable } from '@/components/org/OrdersTable';
 import { PayoutPanel } from '@/components/org/PayoutPanel';
 import { ReconPanel } from '@/components/org/ReconPanel';
@@ -23,7 +24,7 @@ function Body({ me }: { me: Me }) {
   const [chosen, setChosen] = useState<string>();
   const shows = statement.data?.shows ?? [];
   const show = shows.find((s) => s.showId === chosen) ?? shows[0];
-  const summary = usePoll<Summary>(`/org/shows/${show?.showId}/summary`, 2000, !!show);
+  const summary = usePoll<Summary>(`/org/shows/${show?.showId}/summary`, 2000, !!show && role !== 'door');
   return (
     <>
       {statement.down && <Typography.Text type="danger">{t('down')}</Typography.Text>}
@@ -47,7 +48,8 @@ function Body({ me }: { me: Me }) {
       {!show && !statement.down && <p>{t('noShows')}</p>}
       {show && summary.data && <SummaryTiles summary={summary.data} />}
       {show && summary.data && manages && <PayoutPanel payout={summary.data.payout} />}
-      {show && <OrdersTable showId={show.showId} canRefund={manages} />}
+      {show && role !== 'box_office' && <DoorPanel key={show.showId} showId={show.showId} canRevoke={manages} />}
+      {show && role !== 'door' && <OrdersTable showId={show.showId} canRefund={manages} />}
       {manages && <ReconPanel owner={role === 'owner'} />}
       {manages && <AuditTable />}
     </>
@@ -64,8 +66,7 @@ export default function DashboardPage() {
       {state === 'loading' && <p>{t('loading')}</p>}
       {state === 'none' && <p role="alert">{t('signedOut')}</p>}
       {state === 'ok' && !here && <p role="alert">{t('otherWorkspace')}</p>}
-      {me && here && me.effectiveRole === 'door' && <p>{t('doorOnly')}</p>}
-      {me && here && me.effectiveRole !== 'door' && <Body me={me} />}
+      {me && here && <Body me={me} />}
     </OrgShell>
   );
 }
