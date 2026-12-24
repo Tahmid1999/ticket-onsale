@@ -447,6 +447,21 @@
       "empty": "No orders yet.",
       "more": "Show older orders"
     },
+    "statement": {
+      "title": "Statement: real sales only",
+      "total": "Total",
+      "col": {
+        "show": "Show",
+        "gross": "Gross",
+        "vat": "VAT",
+        "noVat": "Sales without VAT",
+        "fee": "Fee",
+        "net": "Net",
+        "paidOut": "Paid out"
+      },
+      "down": "The API did not answer. Trying again.",
+      "empty": "No shows yet."
+    },
     "audit": {
       "title": "Audit log",
       "down": "The API did not answer. Trying again.",

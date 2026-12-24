@@ -9,6 +9,7 @@ import { DoorPanel } from '@/components/org/DoorPanel';
 import { OrdersTable } from '@/components/org/OrdersTable';
 import { PayoutPanel } from '@/components/org/PayoutPanel';
 import { ReconPanel } from '@/components/org/ReconPanel';
+import { StatementTable } from '@/components/org/StatementTable';
 import { SummaryTiles } from '@/components/org/SummaryTiles';
 import { OrgShell } from '@/components/org/ViewAsBanner';
 import styles from '@/components/org/org.module.css';
@@ -50,6 +51,7 @@ function Body({ me }: { me: Me }) {
       {show && summary.data && manages && <PayoutPanel payout={summary.data.payout} />}
       {show && role !== 'box_office' && <DoorPanel key={show.showId} showId={show.showId} canRevoke={manages} />}
       {show && role !== 'door' && <OrdersTable showId={show.showId} canRefund={manages} />}
+      {manages && <StatementTable />}
       {manages && <ReconPanel owner={role === 'owner'} />}
       {manages && <AuditTable />}
     </>

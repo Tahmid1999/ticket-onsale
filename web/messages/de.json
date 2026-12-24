@@ -447,6 +447,21 @@
       "empty": "Noch keine Bestellungen.",
       "more": "Ältere Bestellungen zeigen"
     },
+    "statement": {
+      "title": "Abrechnung: nur echte Verkäufe",
+      "total": "Summe",
+      "col": {
+        "show": "Show",
+        "gross": "Brutto",
+        "vat": "MwSt.",
+        "noVat": "Umsatz ohne MwSt.",
+        "fee": "Gebühr",
+        "net": "Netto",
+        "paidOut": "Ausgezahlt"
+      },
+      "down": "Die API antwortet nicht. Neuer Versuch folgt.",
+      "empty": "Noch keine Shows."
+    },
     "audit": {
       "title": "Prüfprotokoll",
       "down": "Die API antwortet nicht. Neuer Versuch folgt.",
