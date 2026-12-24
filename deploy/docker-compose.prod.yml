@@ -111,9 +111,10 @@ services:
     restart: unless-stopped
     mem_limit: 256m
     cpus: 0.25
-    command: ["redis-server", "--maxmemory", "200mb", "--maxmemory-policy", "noeviction", "--appendonly", "yes"]
+    command: ["sh", "/usr/local/bin/redis-start.sh", "redis-server", "--maxmemory", "200mb", "--maxmemory-policy", "noeviction", "--appendonly", "yes"]
     volumes:
       - redisdata:/data
+      - ./redis-start.sh:/usr/local/bin/redis-start.sh:ro
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s

@@ -130,6 +130,13 @@ jobs:
       - run: terraform init -backend=false -input=false
       - run: terraform validate
 
+  redis-start:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: bash deploy/redis-start.test.sh
+
   # A job-level `if` cannot read secrets, so a tiny job reports whether the token exists.
   tokens:
     runs-on: ubuntu-24.04
