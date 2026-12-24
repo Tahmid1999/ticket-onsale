@@ -4,7 +4,7 @@ import { CLOCK, type Clock } from '../clock';
 import { PrismaService } from '../prisma.service';
 import { REDIS } from '../redis';
 import { AdmissionService, PASS_MS } from './admission.service';
-import { admittedKey, PRESALE_SPAN, qhbKey, qKey } from './keys';
+import { admittedKey, MOVED_CHANNEL, PRESALE_SPAN, qhbKey, qKey } from './keys';
 
 export const RNG = Symbol('RNG');
 
@@ -74,6 +74,22 @@ export class QueueService {
     await this.redis.zadd(qhbKey(showId), now, fanId);
     const rank = await this.redis.zrank(qKey(showId), fanId);
     return { position: rank! + 1 };
+  }
+
+  // Nothing records which queues a fan is in, so every show still on is tried.
+  async leaveAll(fanId: string) {
+    const shows = await this.prisma.show.findMany({
+      where: { endedAt: null },
+      select: { id: true },
+    });
+    for (const { id } of shows) {
+      const left = await this.redis.zrem(qKey(id), fanId);
+      await this.redis.zrem(qhbKey(id), fanId);
+      await this.redis.zrem(admittedKey(id), fanId);
+      if (left) {
+        await this.redis.publish(MOVED_CHANNEL, JSON.stringify({ showId: id }));
+      }
+    }
   }
 
   async me(showId: string, fanId: string) {

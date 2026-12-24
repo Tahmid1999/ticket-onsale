@@ -3,6 +3,7 @@ import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 import Redis from 'ioredis';
 import { limit } from '../limits';
 import { PrismaService } from '../prisma.service';
+import { PURGED_FAN } from '../purge/purge.job';
 import { REDIS } from '../redis';
 
 export const HOUR = 3_600_000;
@@ -20,8 +21,11 @@ export class FansService {
     @Inject(REDIS) private readonly redis: Redis,
   ) {}
 
+  // An erased guest keeps a row for the orders that point at it, but its cookie is dead.
   find(id: string) {
-    return this.prisma.fan.findUnique({ where: { id } });
+    return this.prisma.fan.findUnique({
+      where: { id, ipHash: { not: PURGED_FAN.ipHash } },
+    });
   }
 
   // Race bots all come from the worker's one address, so the per-IP limit would stop them
