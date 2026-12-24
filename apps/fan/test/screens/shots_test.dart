@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../core/fakes.dart';
 import 'fakes.dart';
 
 // Pictures of every screen to look at:
@@ -78,6 +79,40 @@ void main() {
 
       await phone.tap(find.text(german ? 'Liste' : 'List'));
       await _shot(tester, '$name-5-list');
+      await phone.close();
+    });
+
+    testWidgets('shots buying $name', skip: _folder.isEmpty, (tester) async {
+      await tester.runAsync(_loadFonts);
+      phoneSize(tester);
+      tester.platformDispatcher.platformBrightnessTestValue = brightness;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      final german = locale.languageCode == 'de';
+      final phone = Phone(tester)
+        ..holding(['C-1-10', 'C-1-11'])
+        ..payable(seats: ['C-1-10', 'C-1-11']);
+      await phone.open(locale: locale, textScale: scale);
+      await phone.tap(find.text(german ? 'Deine Plätze' : 'Your seats'));
+      await _shot(tester, '$name-6-basket');
+      await phone.tap(find.textContaining(german ? 'bezahlen' : 'incl. VAT'));
+      await _shot(tester, '$name-7-pay');
+      await phone.close();
+
+      phone.server
+        ..fail(mineRoute, 404)
+        ..on(ticketsRoute, [ticketJson('t1'), ticketJson('t2')]);
+      await phone.open(locale: locale, textScale: scale);
+      await _shot(tester, '$name-8-ready');
+      await phone.tap(
+        find.byTooltip(german ? 'Deine Tickets' : 'Your tickets'),
+      );
+      await _shot(tester, '$name-9-wallet');
+      await phone.tap(find.byIcon(Icons.qr_code_2).first);
+      await _shot(tester, '$name-10-ticket');
+      await phone.tap(find.byType(BackButton));
+      await phone.tap(find.byType(BackButton));
+      await phone.tap(find.byTooltip(german ? 'Einstellungen' : 'Settings'));
+      await _shot(tester, '$name-11-settings');
       await phone.close();
     });
   }

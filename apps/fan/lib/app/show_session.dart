@@ -4,10 +4,13 @@ import '../core/api.dart';
 import '../core/api_error.dart';
 import '../core/checkout.dart';
 import '../core/live_socket.dart';
+import '../core/models.dart';
+import '../core/wallet.dart';
 import '../core/queue.dart';
 import '../core/seat_map.dart';
 import '../core/server_clock.dart';
 import '../core/session.dart';
+import 'card_sheet.dart';
 import 'providers.dart';
 import 'package:flutter/foundation.dart';
 
@@ -87,12 +90,18 @@ enum NoticeKind {
   released,
   expired,
   passExpired,
+  payDropped,
+  checkouts,
+  declined,
 }
 
 class Notice {
-  const Notice(this.kind, {this.seats = const [], this.look});
+  const Notice(this.kind, {this.seats = const [], this.look, this.reason});
 
   final NoticeKind kind;
+
+  /// The card sheet's own words for a refusal.
+  final String? reason;
 
   /// Seat labels as the API writes them.
   final List<String> seats;
@@ -106,7 +115,10 @@ class ShowSession extends ChangeNotifier {
     required Api api,
     required ServerClock clock,
     required this.socket,
-  }) : checkout = Checkout(api: api, showId: showId, clock: clock),
+    required this.wallet,
+    required this.notes,
+  }) : _api = api,
+       checkout = Checkout(api: api, showId: showId, clock: clock),
        map = SeatMap(showId: showId, fetch: () => api.getSeats(showId)),
        queue = QueueMachine(
          api: api,
@@ -124,6 +136,15 @@ class ShowSession extends ChangeNotifier {
 
   final String showId;
   final LiveSocket socket;
+  final Wallet wallet;
+  final Api _api;
+
+  /// Remembers on disk that a payment was open, to explain its end after a restart.
+  final SecretStore notes;
+  WalletShow? _about;
+
+  /// A pay request or the card sheet is open.
+  bool busy = false;
   final Checkout checkout;
   final SeatMap map;
   final QueueMachine queue;
@@ -143,6 +164,91 @@ class ShowSession extends ChangeNotifier {
     Held() || Paying() || AwaitingTicket() => true,
     _ => false,
   };
+
+  /// What a saved ticket says about the show. It may arrive after the tickets did.
+  set about(Show show) {
+    _about = WalletShow(show.title, show.venueName, show.startsAt);
+    final state = checkout.state;
+    if (state is Ticketed) unawaited(_keep(state.tickets));
+  }
+
+  Future<void> _keep(List<Ticket> tickets) async {
+    try {
+      final fan = await _api.ensureFan();
+      await wallet.save(showId, fan.id, tickets, show: _about);
+    } on ApiFailure {
+      // The wallet asks the server itself the next time it opens.
+    }
+  }
+
+  Future<void> startPayment() => _working(checkout.pay);
+
+  /// The stub bank stands in for the card sheet on a server without Stripe.
+  Future<void> payWithStub(String clientSecret) => _working(() async {
+    try {
+      await _api.stubAuthorize(clientSecret);
+    } on ApiError catch (e) {
+      // Authorized already, before the app was closed.
+      if (e.status != 409) rethrow;
+    }
+    await _cardDone();
+  });
+
+  Future<void> payByCard(CardSheet sheet) => _working(() async {
+    final state = checkout.state;
+    if (state is! Paying) return;
+    try {
+      if (await sheet.pay(state.payment.clientSecret)) await _cardDone();
+    } on CardRefused catch (e) {
+      _say(Notice(NoticeKind.declined, reason: e.reason));
+    }
+  });
+
+  // The sheet covers the app: the hold may have run out meanwhile, or coming back
+  // may have restarted the lookup.
+  Future<void> _cardDone() async {
+    if (checkout.state is! Paying) await checkout.resume();
+    await checkout.cardConfirmed();
+    if (checkout.state is NoHold) _say(const Notice(NoticeKind.payDropped));
+  }
+
+  Future<void> _working(Future<void> Function() step) async {
+    if (busy) return;
+    busy = true;
+    _say(null);
+    try {
+      await step();
+    } on ApiError catch (e) {
+      _say(
+        Notice(
+          e.code == ApiCode.tooManyCheckouts
+              ? NoticeKind.checkouts
+              : NoticeKind.network,
+        ),
+      );
+    } on NetworkFailure {
+      _say(const Notice(NoticeKind.network));
+    } finally {
+      busy = false;
+      if (!_disposed) notifyListeners();
+    }
+  }
+
+  Future<void> _remember(CheckoutState state) async {
+    final key = 'paying.$showId';
+    switch (state) {
+      case Paying() || AwaitingTicket():
+        await notes.write(key, '1');
+      case NoHold(notice: null):
+        if (await notes.read(key) == null) return;
+        await notes.delete(key);
+        _say(const Notice(NoticeKind.payDropped));
+      case NoHold() || Ticketed():
+        await notes.delete(key);
+      case CheckoutLoading() || CheckoutOffline() || Held():
+        break;
+    }
+  }
 
   SeatLook lookOf(String id) => map.lookOf(id, picked: picked, taking: taking);
 
@@ -260,6 +366,7 @@ class ShowSession extends ChangeNotifier {
   }
 
   void _onCheckout(CheckoutState state) {
+    unawaited(_remember(state));
     switch (state) {
       case Held(:final hold):
         picked.clear();
@@ -273,9 +380,12 @@ class ShowSession extends ChangeNotifier {
           notice = const Notice(NoticeKind.released);
         } else if (why == CheckoutNotice.expired) {
           notice = const Notice(NoticeKind.expired);
+        } else if (why == CheckoutNotice.dropped) {
+          notice = const Notice(NoticeKind.payDropped);
         }
-      case Ticketed():
+      case Ticketed(:final tickets):
         map.setOwn(const []);
+        unawaited(_keep(tickets));
       case CheckoutLoading() || CheckoutOffline() || AwaitingTicket():
         break;
     }

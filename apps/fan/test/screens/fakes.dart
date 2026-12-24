@@ -1,10 +1,17 @@
+import 'dart:typed_data';
+
 import 'package:fan/app/app.dart';
+import 'package:fan/app/card_sheet.dart';
+import 'package:fan/app/language.dart';
 import 'package:fan/app/providers.dart';
+import 'package:fan/app/screen_light.dart';
 import 'package:fan/core/server_clock.dart';
+import 'package:fan/core/wallet.dart';
 import 'package:fan/screens/seat_painter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
 
 import '../core/fakes.dart';
 
@@ -13,6 +20,9 @@ const seatsRoute = 'GET /shows/demo/seats';
 const holdRoute = 'POST /shows/demo/holds';
 const mineRoute = 'GET /holds/mine';
 const meRoute = 'GET /queue/demo/me';
+const ticketsRoute = 'GET /tickets/mine';
+const payRoute = 'POST /holds/h1/pay';
+const confirmedRoute = 'POST /holds/h1/confirmed';
 
 Map<String, Object?> showJson({String onSaleAt = '2000-01-01T00:00:00Z'}) => {
   'id': 'demo',
@@ -47,12 +57,40 @@ Map<String, Object?> seatsJson(int v, [Map<String, String> status = const {}]) {
   return {'v': v, 'seats': rows};
 }
 
+class FakeCardSheet implements CardSheet {
+  @override
+  bool ready = true;
+
+  final secrets = <String>[];
+
+  /// What the next sheet does: true paid, false closed. Complete it to close the sheet.
+  Future<bool> Function() answer = () async => true;
+
+  @override
+  Future<bool> pay(String clientSecret) {
+    secrets.add(clientSecret);
+    return answer();
+  }
+}
+
+class FakeScreenLight implements ScreenLight {
+  final calls = <String>[];
+
+  @override
+  Future<void> full() async => calls.add('full');
+
+  @override
+  Future<void> restore() async => calls.add('restore');
+}
+
+var _boxes = 0;
+
 class Phone {
   Phone(this.tester) {
     server
       ..on(showRoute, showJson())
       ..on(seatsRoute, seatsJson(1))
-      ..on('GET /tickets/mine', [])
+      ..on(ticketsRoute, [])
       ..on('POST /queue/demo/join', null, status: 202)
       ..on(meRoute, {'state': 'waiting', 'aheadOf': 40, 'etaSec': 120})
       ..fail(mineRoute, 404);
@@ -63,14 +101,39 @@ class Phone {
   final store = MemoryStore()..values['to_fan'] = 'first';
   final sockets = <FakeLiveSocket>[];
   final handshakes = <Map<String, String>>[];
+  final card = FakeCardSheet();
+  final light = FakeScreenLight();
+  late Wallet wallet;
+  late LanguageChoice language;
+  var _ready = false;
+
+  /// In memory, so no file is touched under the test's fake clock.
+  Future<void> prepare() async {
+    if (_ready) return;
+    _ready = true;
+    final n = _boxes++;
+    final tickets = await Hive.openBox<String>('wallet$n', bytes: Uint8List(0));
+    final settings = await Hive.openBox<String>(
+      'settings$n',
+      bytes: Uint8List(0),
+    );
+    wallet = Wallet(tickets);
+    language = LanguageChoice(settings);
+  }
 
   Future<void> open({Locale? locale, double textScale = 1}) async {
+    await prepare();
+    language.value = locale;
     tester.platformDispatcher.textScaleFactorTestValue = textScale;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           secretStoreProvider.overrideWithValue(store),
+          walletProvider.overrideWithValue(wallet),
+          languageProvider.overrideWithValue(language),
+          cardSheetProvider.overrideWithValue(card),
+          screenLightProvider.overrideWithValue(light),
           clockProvider.overrideWithValue(
             ServerClock(tester.binding.clock.now),
           ),
@@ -87,7 +150,7 @@ class Phone {
             return socket;
           }),
         ],
-        child: FanApp(locale: locale),
+        child: const FanApp(),
       ),
     );
     await settle();
@@ -100,6 +163,11 @@ class Phone {
     }
   }
 
+  Future<void> wait(Duration time) async {
+    await tester.pump(time);
+    await settle();
+  }
+
   Future<void> tap(Finder finder) async {
     await tester.ensureVisible(finder);
     await tester.pump();
@@ -107,12 +175,56 @@ class Phone {
     await settle();
   }
 
+  DateTime inTime(Duration d) => tester.binding.clock.now().add(d);
+
+  /// The API has a hold on these seats for this fan.
+  void holding(
+    List<String> seats, {
+    String status = 'held',
+    Duration left = const Duration(minutes: 5),
+  }) {
+    server.on(mineRoute, {
+      'holdId': 'h1',
+      'seatIds': seats,
+      'status': status,
+      'heldUntil': inTime(left).toIso8601String(),
+      'payingUntil': inTime(left).toIso8601String(),
+    });
+  }
+
+  /// `POST /pay` answers, and from then on the hold is in payment.
+  void payable({
+    String provider = 'stripe',
+    String status = 'requires_payment_method',
+    List<String> seats = const ['C-1-10'],
+  }) {
+    server.routes[payRoute] = (_) {
+      holding(seats, status: 'paying');
+      return reply({
+        'clientSecret': 'pi_1_secret_x',
+        'provider': provider,
+        'status': status,
+      });
+    };
+  }
+
+  /// The order goes through when the API is told the card was confirmed.
+  void sells() {
+    server.routes[confirmedRoute] = (_) {
+      sold();
+      return reply(null, status: 202);
+    };
+  }
+
+  void sold() {
+    server
+      ..fail(mineRoute, 404)
+      ..on(ticketsRoute, [ticketJson('t1')]);
+  }
+
   void admit() => server.on(meRoute, {
     'state': 'admitted',
-    'pass': passFor(
-      'demo',
-      tester.binding.clock.now().add(const Duration(minutes: 10)),
-    ),
+    'pass': passFor('demo', inTime(const Duration(minutes: 10))),
   });
 
   Future<void> toSeats() async {

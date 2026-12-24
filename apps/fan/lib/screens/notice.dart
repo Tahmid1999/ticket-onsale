@@ -18,6 +18,9 @@ String noticeText(AppLocalizations l, Notice notice) {
     NoticeKind.released => l.seatsReleased,
     NoticeKind.expired => l.holdExpired,
     NoticeKind.passExpired => l.passExpired,
+    NoticeKind.payDropped => l.payDropped,
+    NoticeKind.checkouts => l.checkouts,
+    NoticeKind.declined => l.declined(notice.reason ?? l.cardFailed),
   };
 }
 

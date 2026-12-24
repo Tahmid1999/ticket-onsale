@@ -9,6 +9,7 @@ import '../app/providers.dart';
 import '../app/routes.dart';
 import '../app/show_session.dart';
 import '../core/api_error.dart';
+import '../core/checkout.dart';
 import '../core/models.dart';
 import '../l10n/app_localizations.dart';
 
@@ -35,6 +36,8 @@ class _ShowScreenState extends ConsumerState<ShowScreen>
       showId: widget.showId,
       api: api,
       clock: ref.read(clockProvider),
+      wallet: ref.read(walletProvider),
+      notes: ref.read(secretStoreProvider),
       socket: GuestSocket(
         api: api,
         store: ref.read(guestStoreProvider),
@@ -50,7 +53,9 @@ class _ShowScreenState extends ConsumerState<ShowScreen>
     unawaited(_session.checkout.resume());
     try {
       final show = await ref.read(apiProvider).getShow(widget.showId);
-      if (mounted) setState(() => _show = show);
+      if (!mounted) return;
+      _session.about = show;
+      setState(() => _show = show);
     } on ApiFailure catch (e) {
       if (mounted) setState(() => _failure = e);
     }
@@ -79,6 +84,11 @@ class _ShowScreenState extends ConsumerState<ShowScreen>
             tooltip: l.ticketsHeading,
             icon: const Icon(Icons.confirmation_number_outlined),
             onPressed: () => openWallet(context),
+          ),
+          IconButton(
+            tooltip: l.settings,
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => openSettings(context),
           ),
         ],
       ),
@@ -111,6 +121,27 @@ class _ShowScreenState extends ConsumerState<ShowScreen>
     ];
   }
 
+  /// How an earlier purchase ended, above the way into the next one.
+  List<Widget> _news(AppLocalizations l) {
+    final notice = _session.notice;
+    if (_session.checkout.state is Ticketed) {
+      return [
+        Semantics(liveRegion: true, child: Text(l.ticketsReady)),
+        const SizedBox(height: 8),
+        OutlinedButton(
+          onPressed: () => openWallet(context),
+          child: Text(l.ticketsHeading),
+        ),
+        const SizedBox(height: 16),
+      ];
+    }
+    if (notice?.kind != NoticeKind.payDropped) return const [];
+    return [
+      Semantics(liveRegion: true, child: Text(l.payDropped)),
+      const SizedBox(height: 16),
+    ];
+  }
+
   List<Widget> _sale(AppLocalizations l, Show show) {
     final theme = Theme.of(context).textTheme;
     final locale = l.localeName;
@@ -126,13 +157,36 @@ class _ShowScreenState extends ConsumerState<ShowScreen>
       for (final tier in show.prices)
         Text('${tier.label} · ${euros(locale, tier.cents)}'),
       const SizedBox(height: 32),
+      ListenableBuilder(
+        listenable: _session,
+        builder: (context, _) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: _news(l),
+        ),
+      ),
       if (show.kind == 'race')
         Text(l.raceShow)
       else
         ListenableBuilder(
           listenable: _session,
           builder: (context, _) {
-            final straight = _session.hasSeats || _session.pass != null;
+            if (_session.hasSeats) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  FilledButton(
+                    onPressed: () => openBasket(context, _session),
+                    child: Text(l.yourSeats),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton(
+                    onPressed: () => openSeats(context, _session, show),
+                    child: Text(l.chooseSeats),
+                  ),
+                ],
+              );
+            }
+            final straight = _session.pass != null;
             return FilledButton(
               onPressed: () => straight
                   ? openSeats(context, _session, show)

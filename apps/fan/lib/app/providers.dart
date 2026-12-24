@@ -7,6 +7,10 @@ import '../core/live_socket.dart';
 import '../core/server_clock.dart';
 import '../core/session.dart';
 import '../core/socket_io_channel.dart';
+import '../core/wallet.dart';
+import 'card_sheet.dart';
+import 'language.dart';
+import 'screen_light.dart';
 
 const _apiUrl = String.fromEnvironment(
   'API_URL',
@@ -41,6 +45,23 @@ class GuestStore implements SecretStore {
 
 typedef SocketOpener =
     LiveSocket Function(Uri base, Map<String, String> headers);
+
+const _stripeKey = String.fromEnvironment('STRIPE_PK');
+
+/// Both are opened on disk before the app starts, so `main` hands them in.
+final walletProvider = Provider<Wallet>((ref) => throw UnimplementedError());
+
+final languageProvider = Provider<LanguageChoice>(
+  (ref) => throw UnimplementedError(),
+);
+
+final cardSheetProvider = Provider<CardSheet>(
+  (ref) => const StripeCardSheet(_stripeKey),
+);
+
+final screenLightProvider = Provider<ScreenLight>(
+  (ref) => const AppScreenLight(),
+);
 
 final secretStoreProvider = Provider<SecretStore>((ref) => const SecureStore());
 
