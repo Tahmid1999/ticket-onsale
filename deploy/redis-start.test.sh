@@ -71,5 +71,7 @@ size=$(in_volume "wc -c < $aof")
 start
 up && fail 'started on a badly damaged file'
 [ "$(in_volume "wc -c < $aof")" -eq "$size" ] || fail 'cut a badly damaged file'
-docker logs "$name" 2>&1 | grep -q 'not repairing' || fail 'did not say why it stayed down'
+# Read whole first: grep -q hangs up early and pipefail would report that as a failure.
+logs=$(docker logs "$name" 2>&1)
+[[ $logs == *'not repairing'* ]] || fail 'did not say why it stayed down'
 echo 'ok: heavy damage is left for a person'
