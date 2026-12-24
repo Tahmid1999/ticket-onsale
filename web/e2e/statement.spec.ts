@@ -24,6 +24,10 @@ async function mock(page: Page, role: string) {
       return reply({ memberId: 'm', workspaceId: WS, role, effectiveRole: role, viewAs: null });
     }
     if (path === '/org/statement') return reply({ shows });
+    if (path === '/org/shows') {
+      const startsAt = '2027-01-08T19:00:00.000Z';
+      return reply({ shows: shows.map((s) => ({ id: s.showId, title: s.title, startsAt, status: 'on_sale' })) });
+    }
     return route.fulfill({ status: 404, json: {}, headers: cors });
   });
 }

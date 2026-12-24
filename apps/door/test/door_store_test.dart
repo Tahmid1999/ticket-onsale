@@ -24,8 +24,8 @@ void main() {
     'hive': () => HiveDoorStore.open('token-a'),
   };
 
-  Future<ScanRecord> admit(DoorStore store, String id, {int door = 2}) => store
-      .add(ticketId: id, at: at, result: ScanResult.admitted, door: door);
+  Future<ScanRecord> admit(DoorStore store, String id, {int door = 2}) =>
+      store.add(ticketId: id, at: at, result: ScanResult.admitted, door: door);
 
   for (final MapEntry(key: name, value: open) in stores.entries) {
     group(name, () {

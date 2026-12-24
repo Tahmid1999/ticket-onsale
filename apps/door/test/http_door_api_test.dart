@@ -77,10 +77,7 @@ void main() {
     'rate limit': (() => reply({'code': 'slow_down'}, 429), isA<SlowDown>()),
     'bad code': (() => reply({'code': 'bad_code'}, 404), isA<BadCode>()),
     'server error': (() => reply({}, 502), isA<DoorOffline>()),
-    'html page': (
-      () async => http.Response('<html>', 200),
-      isA<DoorOffline>(),
-    ),
+    'html page': (() async => http.Response('<html>', 200), isA<DoorOffline>()),
     'wrong shape': (() => reply({'nope': 1}), isA<DoorOffline>()),
     'no socket': (
       () async => throw http.ClientException('refused'),

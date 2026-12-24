@@ -57,7 +57,9 @@ async function mock(page: Page, role: string, data: object = panel()) {
     if (path === '/org/me') {
       return reply({ memberId: 'm', workspaceId: WS, role, effectiveRole: role, viewAs: null });
     }
-    if (path === '/org/statement') return reply({ shows: [{ showId: 's', title: 'Mock show' }] });
+    if (path === '/org/shows') {
+      return reply({ shows: [{ id: 's', title: 'Mock show', startsAt: '2026-12-31T19:00:00Z', status: 'onsale' }] });
+    }
     if (path === '/org/shows/s/doors') return reply(data);
     if (path === '/org/shows/s/door-code') {
       return reply({ code: 'K7MPQ2XA', expiresAt: '2026-12-25T18:00:00Z' });
