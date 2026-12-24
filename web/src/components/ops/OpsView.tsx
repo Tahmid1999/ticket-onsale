@@ -13,14 +13,11 @@ import {
   type OpsWebhooks,
   usePoll,
 } from '@/ops-api';
+import { ANTD_THEME } from '@/antd-theme';
 import { Admin } from './Admin';
 import { Mono } from './Mono';
 import { OpsTable } from './OpsTable';
 import styles from './ops.module.css';
-
-// antd's stock blue is 4.1:1 on white, under the 4.5:1 the page is held to; this is the
-// next step darker in its own blue scale. The one token that is not the default.
-const PRIMARY = '#0958d9';
 
 type Panel = { active: boolean };
 
@@ -269,7 +266,7 @@ export function OpsView({ initialShow }: { initialShow?: string }) {
     children: panel(tab === key),
   });
   return (
-    <ConfigProvider theme={{ token: { colorPrimary: PRIMARY } }}>
+    <ConfigProvider theme={ANTD_THEME}>
       <div className={styles.page}>
         <div className={styles.bar}>
           <h1 className={styles.title}>{t('title')}</h1>

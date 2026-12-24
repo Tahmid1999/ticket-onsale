@@ -2,12 +2,10 @@
 
 import { Alert, Button, ConfigProvider } from 'antd';
 import { useTranslations } from 'next-intl';
+import { ANTD_THEME } from '@/antd-theme';
 import { Link } from '@/i18n';
 import { type Me, setViewAs } from '@/org-api';
 import styles from './org.module.css';
-
-// antd's stock blue is 4.1:1 on white, under the 4.5:1 the page is held to.
-const PRIMARY = '#0958d9';
 
 export function ViewAsBanner({ me, reload }: { me: Me; reload: () => Promise<void> }) {
   const t = useTranslations('org');
@@ -35,7 +33,7 @@ type ShellProps = {
 export function OrgShell({ me, reload, children }: ShellProps) {
   const t = useTranslations('org');
   return (
-    <ConfigProvider theme={{ token: { colorPrimary: PRIMARY } }}>
+    <ConfigProvider theme={ANTD_THEME}>
       <main className={styles.page}>
         <div className={styles.bar}>
           <h1 className={styles.title}>{t('title')}</h1>
