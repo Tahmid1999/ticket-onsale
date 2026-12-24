@@ -87,5 +87,17 @@
   "settings": "Einstellungen",
   "language": "Sprache",
   "systemLanguage": "Wie das Handy",
-  "licences": "Lizenzen"
+  "licences": "Lizenzen",
+  "dataTitle": "Deine Daten",
+  "dataDownload": "Meine Daten herunterladen",
+  "dataDelete": "Meine Daten löschen",
+  "dataAsk": "Deine Daten löschen?",
+  "dataWarning": "Unbenutzte Tickets werden ungültig und von diesem Handy entfernt. Bestelldaten bleiben unter einer zufälligen ID. Das lässt sich nicht rückgängig machen.",
+  "dataKeep": "Behalten",
+  "dataYes": "Ja, löschen",
+  "dataSaved": "Als my-ticket-data.json gespeichert.",
+  "dataDeleted": "Deine Daten sind gelöscht.",
+  "dataNothing": "Der Ticket-Server hat für dieses Handy nichts gespeichert.",
+  "dataPaying": "Eine Zahlung läuft. Versuche es in einer Minute erneut.",
+  "dataFailed": "Der Ticket-Server hat nicht geantwortet. Versuche es erneut."
 }

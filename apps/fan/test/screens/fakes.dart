@@ -1,7 +1,9 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:fan/app/app.dart';
 import 'package:fan/app/card_sheet.dart';
+import 'package:fan/app/export_share.dart';
 import 'package:fan/app/language.dart';
 import 'package:fan/app/providers.dart';
 import 'package:fan/app/screen_light.dart';
@@ -85,6 +87,28 @@ class FakeScreenLight implements ScreenLight {
   Future<void> restore() async => calls.add('restore');
 }
 
+class FakeShare implements ExportShare {
+  final files = <File>[];
+  final texts = <String>[];
+
+  /// False when the fan closes the sheet without choosing anything.
+  bool taken = true;
+
+  @override
+  Future<Directory> folder() {
+    final folder = Directory.systemTemp.createTempSync('fan-export');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    return Future.value(folder);
+  }
+
+  @override
+  Future<bool> share(File file) async {
+    files.add(file);
+    texts.add(file.readAsStringSync());
+    return taken;
+  }
+}
+
 var _boxes = 0;
 
 class Phone {
@@ -106,6 +130,7 @@ class Phone {
   final handshakes = <Map<String, String>>[];
   final card = FakeCardSheet();
   final light = FakeScreenLight();
+  var share = FakeShare();
   late Wallet wallet;
   late LanguageChoice language;
   var _ready = false;
@@ -137,6 +162,7 @@ class Phone {
           languageProvider.overrideWithValue(language),
           cardSheetProvider.overrideWithValue(card),
           screenLightProvider.overrideWithValue(light),
+          exportShareProvider.overrideWithValue(share),
           clockProvider.overrideWithValue(
             ServerClock(tester.binding.clock.now),
           ),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app/providers.dart';
 import '../l10n/app_localizations.dart';
+import 'my_data_section.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -43,6 +44,8 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ),
             ),
+            const Divider(),
+            const MyDataSection(),
             const Divider(),
             ListTile(
               title: Text(l.licences),

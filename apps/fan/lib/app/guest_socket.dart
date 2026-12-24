@@ -10,7 +10,9 @@ import 'providers.dart';
 /// after the guest exists and opened again when the guest changes.
 class GuestSocket implements LiveSocket {
   GuestSocket({required this.api, required this.store, required this.open}) {
-    _guest = store.changes.listen((_) {
+    _guest = store.changes.listen((_) async {
+      // A cookie that was removed must not bring a new guest into being.
+      if ((await Session(store).headers()).isEmpty) return;
       if (_watched.isNotEmpty) connect();
     });
   }

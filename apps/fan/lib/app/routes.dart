@@ -47,5 +47,5 @@ void openWallet(BuildContext context, {bool replace = false}) {
 void openTicket(BuildContext context, Ticket ticket, WalletShow? show) =>
     Navigator.of(context).push(_page(TicketScreen(ticket: ticket, show: show)));
 
-void openSettings(BuildContext context) =>
+Future<void> openSettings(BuildContext context) =>
     Navigator.of(context).push(_page(const SettingsScreen()));

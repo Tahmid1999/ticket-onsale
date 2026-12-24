@@ -18,8 +18,10 @@ dependencies:
   hive_ce_flutter: ^2.3.4
   http: ^1.7.0
   intl: any
+  path_provider: ^2.1.6
   qr_flutter: ^4.1.0
   screen_brightness: ^2.1.12
+  share_plus: ^13.3.1
   socket_io_client: ^3.1.6
 
 dev_dependencies:

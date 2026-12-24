@@ -26,6 +26,8 @@ class _ShowScreenState extends ConsumerState<ShowScreen>
   ShowSession? _opened;
   Show? _show;
   ApiFailure? _failure;
+  // The guest was deleted; a new session waits until the fan is back here.
+  bool _gone = false;
 
   // Only read once a show is on screen, and that needs an open session.
   ShowSession get _session => _opened!;
@@ -70,6 +72,23 @@ class _ShowScreenState extends ConsumerState<ShowScreen>
     }
   }
 
+  void _close() {
+    _opened?.dispose();
+    setState(() {
+      _opened = null;
+      _show = null;
+      _failure = null;
+      _gone = true;
+    });
+  }
+
+  Future<void> _settings() async {
+    await openSettings(context);
+    if (!mounted || !_gone) return;
+    _gone = false;
+    await _load();
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) _opened?.resume();
@@ -85,6 +104,7 @@ class _ShowScreenState extends ConsumerState<ShowScreen>
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    ref.listen(guestGoneProvider, (_, _) => _close());
     return Scaffold(
       appBar: AppBar(
         title: Text(l.appTitle),
@@ -97,7 +117,7 @@ class _ShowScreenState extends ConsumerState<ShowScreen>
           IconButton(
             tooltip: l.settings,
             icon: const Icon(Icons.settings_outlined),
-            onPressed: () => openSettings(context),
+            onPressed: _settings,
           ),
         ],
       ),
