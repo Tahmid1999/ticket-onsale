@@ -60,6 +60,8 @@ abstract interface class DoorStore {
 
   Future<int> pendingCount();
 
+  Future<int> admittedCount();
+
   Future<void> confirm(int lastSeq);
 }
 
@@ -99,6 +101,9 @@ class MemoryDoorStore implements DoorStore {
 
   @override
   Future<int> pendingCount() async => _pending.length;
+
+  @override
+  Future<int> admittedCount() async => _admissions.length;
 
   @override
   Future<void> confirm(int lastSeq) async =>
