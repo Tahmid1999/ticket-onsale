@@ -5,6 +5,7 @@ import { ConnectService } from '../src/connect/connect.service';
 import { LedgerService } from '../src/ledger/ledger.service';
 import { PurgeJob, PurgeSchedule } from '../src/purge/purge.job';
 import { makeQueue, QUEUES } from '../src/queues';
+import { RACE_SLUG } from '../src/race/race.service';
 import { ShowsService } from '../src/shows/shows.service';
 import { TicketsService } from '../src/tickets/tickets.service';
 import { bootWorker, flushRedis, resetDb } from './helpers';
@@ -205,6 +206,17 @@ describe('hourly purge of visitor workspaces', () => {
     ).toBe('Show of seeded');
     expect(await db.auditLog.count({ where: { workspaceId: ws.id } })).toBe(0);
     expect(closeAccount).not.toHaveBeenCalled();
+  });
+
+  it('never purges the workspace the seat races run in', async () => {
+    const ws = await workspace(RACE_SLUG, 90 * DAY);
+    await tick();
+    const row = await reload(ws.id);
+    expect(row.name).toBe(`Name ${RACE_SLUG}`);
+    expect(row.purgedAt).toBeNull();
+    expect(
+      (await db.show.findUniqueOrThrow({ where: { id: ws.showId } })).title,
+    ).toBe(`Show of ${RACE_SLUG}`);
   });
 
   it('turns a 25 h old workspace into a tombstone with one audit row', async () => {
