@@ -1,0 +1,143 @@
+import 'package:fan/app/app.dart';
+import 'package:fan/app/providers.dart';
+import 'package:fan/core/server_clock.dart';
+import 'package:fan/screens/seat_painter.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../core/fakes.dart';
+
+const showRoute = 'GET /shows/demo';
+const seatsRoute = 'GET /shows/demo/seats';
+const holdRoute = 'POST /shows/demo/holds';
+const mineRoute = 'GET /holds/mine';
+const meRoute = 'GET /queue/demo/me';
+
+Map<String, Object?> showJson({String onSaleAt = '2000-01-01T00:00:00Z'}) => {
+  'id': 'demo',
+  'title': 'Night of Strings',
+  'startsAt': '2027-07-02T18:00:00Z',
+  'onSaleAt': onSaleAt,
+  'kind': 'demo',
+  'venue': {'name': 'Stadthalle'},
+  'prices': [
+    {'label': 'A', 'cents': 4500},
+    {'label': 'B', 'cents': 3000},
+  ],
+  'holdMs': 480000,
+  'payingMs': 540000,
+};
+
+/// Seats by label; the id of `C-4-07` is `C-4-07` as well.
+Map<String, Object?> seatsJson(int v, [Map<String, String> status = const {}]) {
+  final rows = <List<Object>>[];
+  for (final (section, count, door) in [
+    ('L', 15, 1),
+    ('C', 20, 2),
+    ('R', 15, 3),
+  ]) {
+    for (var row = 1; row <= 10; row++) {
+      for (var n = 1; n <= count; n++) {
+        final label = '$section-$row-${'$n'.padLeft(2, '0')}';
+        rows.add([label, label, status[label] ?? 'free', 4500, door]);
+      }
+    }
+  }
+  return {'v': v, 'seats': rows};
+}
+
+class Phone {
+  Phone(this.tester) {
+    server
+      ..on(showRoute, showJson())
+      ..on(seatsRoute, seatsJson(1))
+      ..on('GET /tickets/mine', [])
+      ..on('POST /queue/demo/join', null, status: 202)
+      ..on(meRoute, {'state': 'waiting', 'aheadOf': 40, 'etaSec': 120})
+      ..fail(mineRoute, 404);
+  }
+
+  final WidgetTester tester;
+  final server = FakeServer();
+  final store = MemoryStore()..values['to_fan'] = 'first';
+  final sockets = <FakeLiveSocket>[];
+  final handshakes = <Map<String, String>>[];
+
+  Future<void> open({Locale? locale, double textScale = 1}) async {
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          secretStoreProvider.overrideWithValue(store),
+          clockProvider.overrideWithValue(
+            ServerClock(tester.binding.clock.now),
+          ),
+          apiProvider.overrideWith(
+            (ref) => server.api(
+              clock: ref.watch(clockProvider),
+              store: ref.watch(guestStoreProvider),
+            ),
+          ),
+          socketOpenerProvider.overrideWithValue((base, headers) {
+            handshakes.add(headers);
+            final socket = FakeLiveSocket();
+            sockets.add(socket);
+            return socket;
+          }),
+        ],
+        child: FanApp(locale: locale),
+      ),
+    );
+    await settle();
+  }
+
+  // The queue polls for ever and spinners never rest, so pumpAndSettle would hang.
+  Future<void> settle() async {
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<void> tap(Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.pump();
+    await tester.tap(finder);
+    await settle();
+  }
+
+  void admit() => server.on(meRoute, {
+    'state': 'admitted',
+    'pass': passFor(
+      'demo',
+      tester.binding.clock.now().add(const Duration(minutes: 10)),
+    ),
+  });
+
+  Future<void> toSeats() async {
+    admit();
+    await open();
+    await tap(find.text('Join the queue'));
+  }
+
+  Future<void> tapSeat(String label) async {
+    final hall = tester.renderObject<RenderBox>(find.byKey(const Key('hall')));
+    await tester.tapAt(
+      hall.localToGlobal(Hall.centreOf(SeatPlace.parse(label))),
+    );
+    await settle();
+  }
+
+  /// Ends the timers that belong to the screens.
+  Future<void> close() async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 20));
+  }
+}
+
+void phoneSize(WidgetTester tester, [Size size = const Size(360, 740)]) {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = size;
+  addTearDown(tester.view.reset);
+}

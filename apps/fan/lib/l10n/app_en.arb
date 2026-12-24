@@ -1,0 +1,185 @@
+{
+  "@@locale": "en",
+  "appTitle": "Ticket on-sale",
+  "loadingShow": "Loading the show…",
+  "serverDown": "The ticket server can't be reached.",
+  "retry": "Try again",
+  "notFound": "There's no show at this link.",
+  "raceShow": "This show is part of the race and isn't for sale.",
+  "showMeta": "{venue} · {date}",
+  "queueHeading": "Queue",
+  "ahead": "ahead of you",
+  "queueLine": "You're in line · {ahead} ahead · {eta}",
+  "queueLinePresale": "You're in line · {ahead} ahead",
+  "etaMin": "about {min} min",
+  "etaSoon": "under a minute",
+  "joining": "Joining the queue…",
+  "front": "You're at the front. Getting your admission pass…",
+  "presale": "The sale opens {time}. Until then places are drawn at random, so coming early doesn't help.",
+  "showEnded": "This show has ended.",
+  "rejoin": "Join again",
+  "passExpired": "Your admission pass ran out, so you're back in line.",
+  "admitted": "You're through. Your admission pass is good for 10 minutes.",
+  "seatMap": "Seat map",
+  "stage": "STAGE",
+  "rowName": "Row {row}",
+  "sectionName": "{section} · Door {door}",
+  "seatFull": "{section}, row {row}, seat {number}, {price}, {state}",
+  "seatShort": "{section}, row {row}, seat {number}",
+  "wholeHall": "Whole hall",
+  "prices": "Prices incl. VAT",
+  "stateFree": "free",
+  "statePicked": "picked",
+  "stateHeld": "held by someone",
+  "stateYours": "yours",
+  "statePaying": "yours, paying",
+  "stateSold": "sold",
+  "holdSeats": "Hold {count, plural, one {{count} seat} other {{count} seats}} · {total}",
+  "clear": "Clear",
+  "holding": "Holding…",
+  "limit": "6 seats is the most one fan can hold.",
+  "unavailable": "{seat} is {state}.",
+  "lost": "Someone just took {seat}.",
+  "hasHold": "You already hold seats. Let them go to pick others.",
+  "yourSeats": "Your seats",
+  "release": "Let these seats go",
+  "seatsReleased": "Seats let go.",
+  "holdExpired": "Your hold ran out and the seats went back on sale.",
+  "taken": "Someone got {count, plural, one {that seat} other {{count} of those seats}} first: {seats}. Pick again.",
+  "activeHold": "You already hold seats for this show. Here they are.",
+  "network": "The ticket server didn't answer. Try again.",
+  "guests": "Too many new guests from your network this hour. Try again later.",
+  "ticketsHeading": "Your tickets",
+  "joinQueue": "Join the queue",
+  "chooseSeats": "Go to the seats",
+  "seatList": "List",
+  "keepOpen": "Keep this app open. At the front you get an admission pass that's good for 10 minutes.",
+  "dropped": "You lost your place: this phone stopped checking in for two minutes.",
+  "@showMeta": {
+    "placeholders": {
+      "venue": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@queueLine": {
+    "placeholders": {
+      "ahead": {
+        "type": "int"
+      },
+      "eta": {
+        "type": "String"
+      }
+    }
+  },
+  "@queueLinePresale": {
+    "placeholders": {
+      "ahead": {
+        "type": "int"
+      }
+    }
+  },
+  "@etaMin": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "@presale": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@rowName": {
+    "placeholders": {
+      "row": {
+        "type": "String"
+      }
+    }
+  },
+  "@sectionName": {
+    "placeholders": {
+      "section": {
+        "type": "String"
+      },
+      "door": {
+        "type": "int"
+      }
+    }
+  },
+  "@seatFull": {
+    "placeholders": {
+      "section": {
+        "type": "String"
+      },
+      "row": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "@seatShort": {
+    "placeholders": {
+      "section": {
+        "type": "String"
+      },
+      "row": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "@holdSeats": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "@unavailable": {
+    "placeholders": {
+      "seat": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "@lost": {
+    "placeholders": {
+      "seat": {
+        "type": "String"
+      }
+    }
+  },
+  "@taken": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "seats": {
+        "type": "String"
+      }
+    }
+  }
+}
