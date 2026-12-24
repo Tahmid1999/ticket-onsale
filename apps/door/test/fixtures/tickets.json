@@ -1,0 +1,9 @@
+{
+  "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEALA7Hxg5niFLHWPU0qEDF+TC5jJME/Ex2BNVCFxGNpl8=\n-----END PUBLIC KEY-----\n",
+  "good": "eyJ0IjoidC0xIiwicyI6InNob3ctMSIsImQiOjIsInNlYXQiOiJDLTQtMDciLCJ2IjoxfQ.7e8Jd0fpPyAr0HgbNZNkTOL0AXxfF80kTKlI-ByvkA431--F82-l-Oo6yG4dQzNXzvtxqGetUa5XqumrMSBsAg",
+  "otherDoor": "eyJ0IjoidC0yIiwicyI6InNob3ctMSIsImQiOjEsInNlYXQiOiJMLTEtMDMiLCJ2IjoxfQ.WZAYuefQyIfPf5XImx-pKAuVlzfsroKjl42TgL9iqAMgvYqLCmi0PKax_lIwkHjP49wJ5PxIl3XLceqJeokfBg",
+  "refunded": "eyJ0IjoidC0zIiwicyI6InNob3ctMSIsImQiOjIsInNlYXQiOiJDLTQtMDgiLCJ2IjoxfQ.ioZZr09H2po6DESNFJax6dZNCtd2VZn7RDxada9ixMzKtnnXot_g1yrEPhu6ZbVok2yKlfiqTbs6nUtTMTIJAQ",
+  "otherShow": "eyJ0IjoidC00IiwicyI6InNob3ctMiIsImQiOjIsInNlYXQiOiJDLTQtMDciLCJ2IjoxfQ.CEd6arLMWKhKhji6ReZv2i8Xc6J1EFpF3r9PHjoM6HjslnrmDClVwpt3RpYXgiz2IwQybXt5unv8S5JKj8t4Dg",
+  "soldLater": "eyJ0IjoidC01IiwicyI6InNob3ctMSIsImQiOjIsInNlYXQiOiJDLTktMjAiLCJ2IjoxfQ.IljqeccgBeNzUANw0YBou9ZK7dyQUyb7exsXwMk-5cwvo2Ne33vIhWRR9ndDMiFqSrjgKRyoUBUg0sUOHssRDg",
+  "newerFormat": "eyJ0IjoidC02IiwicyI6InNob3ctMSIsImQiOjIsInNlYXQiOiJDLTktMjAiLCJ2IjoyfQ.1OFz76PTW7YuGSqxtdh62_uZ3N4Se3Y-OsZqN0BiniR_BtEgSB-K_-AfifZEiibGbYO1IzNICxKIpO-_jYR2Aw"
+}

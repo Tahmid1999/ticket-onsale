@@ -82,6 +82,10 @@ export class PurgeJob {
       const invites = await tx.invite.deleteMany({
         where: { workspaceId: id },
       });
+      const ours = { where: { workspaceId: id } };
+      const scans = await tx.doorScan.deleteMany(ours);
+      const devices = await tx.doorDevice.deleteMany(ours);
+      const codes = await tx.doorCode.deleteMany(ours);
       const shows = await tx.show.updateMany({
         where: { workspaceId: id },
         data: { title: 'purged show' },
@@ -97,6 +101,9 @@ export class PurgeJob {
           name,
           membersDeleted: members.count,
           invitesDeleted: invites.count,
+          doorScansDeleted: scans.count,
+          doorDevicesDeleted: devices.count,
+          doorCodesDeleted: codes.count,
           showsRenamed: shows.count,
         },
       });

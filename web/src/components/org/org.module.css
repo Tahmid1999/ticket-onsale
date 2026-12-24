@@ -87,3 +87,54 @@
   min-width: 320px;
   flex: 1;
 }
+
+.sub {
+  margin: 12px 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.list > li {
+  padding: 3px 0;
+}
+
+.device {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 0;
+  padding-left: 16px;
+}
+
+.code {
+  margin: 8px 0 0;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 32px;
+  letter-spacing: 4px;
+}
+
+.samples {
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+.samples summary {
+  cursor: pointer;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}

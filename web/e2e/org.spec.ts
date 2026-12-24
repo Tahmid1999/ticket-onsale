@@ -158,18 +158,18 @@ test("invites per role, what each role sees, recon buttons", async ({
     await guest.goto(url);
     await guest.getByRole("button", { name: "Join the workspace" }).click();
     await expect(guest).toHaveURL(new RegExp(`/en/org/${ws}$`));
-    const door = guest.getByText("The door role sees the door panel only.");
-    await expect(
-      guest.getByRole("heading", { name: "Orders" }).or(door),
-    ).toBeVisible();
+    const orders = guest.getByRole("heading", { name: "Orders" });
+    const doors = guest.getByRole("heading", { name: "Doors" });
+    await expect(role === "door" ? doors : orders).toBeVisible();
     // Payout renders with the summary tiles, so wait for them before counting.
-    if (!(await door.count())) {
+    if (role !== "door") {
       await expect(guest.getByText("Sold", { exact: true })).toBeVisible();
     }
     const has = async (n: string) =>
       (await guest.getByRole("heading", { name: n, exact: true }).count()) > 0;
     seen[role] = [
-      (await door.count()) ? "door-only" : "money",
+      (await orders.count()) ? "orders" : "no-orders",
+      (await doors.count()) ? "doors" : "no-doors",
       (await has("Audit log")) ? "audit" : "no-audit",
       (await has("Payout")) ? "payout" : "no-payout",
       (await guest.getByRole("link", { name: "Team" }).count())
@@ -183,14 +183,27 @@ test("invites per role, what each role sees, recon buttons", async ({
     ).toBeVisible();
     await ctx.close();
   }
-  expect(seen.door).toEqual(["door-only", "no-audit", "no-payout", "no-team"]);
-  expect(seen["box office"]).toEqual([
-    "money",
+  expect(seen.door).toEqual([
+    "no-orders",
+    "doors",
     "no-audit",
     "no-payout",
     "no-team",
   ]);
-  expect(seen.manager).toEqual(["money", "audit", "payout", "no-team"]);
+  expect(seen["box office"]).toEqual([
+    "orders",
+    "no-doors",
+    "no-audit",
+    "no-payout",
+    "no-team",
+  ]);
+  expect(seen.manager).toEqual([
+    "orders",
+    "doors",
+    "audit",
+    "payout",
+    "no-team",
+  ]);
   await pick(page, "Role of owner 1", "manager");
   await expect(
     page.getByText("A workspace needs at least one owner."),

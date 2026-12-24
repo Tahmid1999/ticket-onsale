@@ -303,11 +303,61 @@
     "loading": "Lädt…",
     "signedOut": "Du bist nicht angemeldet. Erstelle einen Arbeitsbereich oder öffne einen Einladungslink.",
     "otherWorkspace": "Das ist nicht dein Arbeitsbereich.",
-    "doorOnly": "Die Rolle Einlass sieht nur das Einlass-Panel.",
     "down": "Die API antwortet nicht. Neuer Versuch folgt.",
     "show": "Show",
     "fanPage": "Fan-Seite öffnen",
     "noShows": "Noch keine Shows.",
+    "doors": {
+      "title": "Türen",
+      "down": "Die API antwortet nicht. Neuer Versuch folgt.",
+      "getCode": "Einlass-Code holen",
+      "codeHelp": "Gib diesen Code in der Scanner-App ein. Er gilt bis {at}.",
+      "codeFailed": "Der Einlass-Code konnte nicht erstellt werden.",
+      "door": "Tür {door, number}",
+      "in": "{in, number} von {sold, number} drin",
+      "noScanner": "Noch kein Scanner",
+      "online": "online",
+      "offline": "offline seit {min, plural, =0 {unter 1} other {#}} Min. · {pending, number} ausstehend beim letzten Kontakt",
+      "revoke": "Sperren",
+      "revokeOf": "Sperren: {label}",
+      "confirm": "{label} sperren? Das Gerät synchronisiert nicht mehr und muss neu beitreten.",
+      "cancel": "Abbrechen",
+      "revokeFailed": "Der Scanner konnte nicht gesperrt werden.",
+      "flags": "Auffälligkeiten",
+      "noFlags": "Nichts auffällig",
+      "flagCount": "{n, plural, one {# Auffälligkeit} other {# Auffälligkeiten}}",
+      "scan": "Tür {door, number} \"{label}\" {time}",
+      "flag": {
+        "twice": "{seat} · zweimal eingelassen: {first} und {second}",
+        "duplicate": "{seat} · zweimal eingelassen: {scan}",
+        "override": "{seat} · an einer anderen Tür als auf dem Ticket eingelassen: {scan}",
+        "revoked": "{seat} · nach Rückerstattung eingelassen: {scan}"
+      },
+      "samples": {
+        "title": "Scanner ausprobieren",
+        "help": "Melde die Scanner-App an Tür {door, number} an und scanne dann diese simulierten Tickets oder füge ihren Text ein.",
+        "none": "Keine Beispieltickets für diese Show.",
+        "failed": "Die Beispieltickets konnten nicht geladen werden.",
+        "seat": "{seat} · Tür {door, number}",
+        "qr": "QR-Code: {name}",
+        "kind": {
+          "good": "Gültiges Ticket",
+          "other_door": "Andere Tür",
+          "refunded": "Rückerstattetes Ticket",
+          "forged": "Gefälschtes Ticket"
+        },
+        "expect": {
+          "good": "Grün, erster Scan. Beim nächsten Scan wird es rot: schon gescannt.",
+          "other_door": "Gelb: Das Ticket gilt für Tür {door, number}, und der Scanner fragt, ob er es einlassen soll.",
+          "refunded": "Rot: rückerstattet.",
+          "forged": "Rot: kein gültiges Ticket."
+        },
+        "copy": "Ticket-Text kopieren",
+        "copyOf": "Ticket-Text kopieren: {name}",
+        "copied": "Kopiert.",
+        "copyFailed": "Das Kopieren hat nicht geklappt."
+      }
+    },
     "nav": {
       "label": "Veranstalter",
       "dashboard": "Übersicht",
