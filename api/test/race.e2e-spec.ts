@@ -347,7 +347,8 @@ describe('the two race stores, forced interleavings', () => {
 
   it('deletes race shows older than 7 days with every row they own and every ledger txn of their charges', async () => {
     const day = 86_400_000;
-    const now = new Date('2026-12-30T12:00:00Z');
+    // The bots are created at the real time, so the cleanup runs eight days after that.
+    const now = new Date(Date.now() + 8 * day);
     const old = new Date(now.getTime() - 8 * day);
     const recent = new Date(now.getTime() - 1 * day);
 
