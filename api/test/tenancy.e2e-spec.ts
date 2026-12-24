@@ -56,6 +56,38 @@ export const ROUTE_TABLE: Route[] = [
     method: 'get',
     path: async (b, db) => `/org/shows/${await showOf(b, db)}/orders`,
   },
+  {
+    name: 'make a door code',
+    method: 'post',
+    path: async (b, db) => `/org/shows/${await showOf(b, db)}/door-code`,
+  },
+  {
+    name: 'read the door panel',
+    method: 'get',
+    path: async (b, db) => `/org/shows/${await showOf(b, db)}/doors`,
+  },
+  {
+    name: 'read sample tickets',
+    method: 'get',
+    path: async (b, db) => `/org/shows/${await showOf(b, db)}/sample-tickets`,
+  },
+  {
+    name: 'revoke a door device',
+    method: 'post',
+    path: async (b, db) => {
+      const showId = await showOf(b, db);
+      const device = await db.doorDevice.create({
+        data: {
+          workspaceId: b.id,
+          showId,
+          door: 1,
+          label: 'B phone',
+          tokenHash: showId,
+        },
+      });
+      return `/org/shows/${showId}/devices/${device.id}/revoke`;
+    },
+  },
 ];
 
 // A show in B's workspace, made straight in the database.
@@ -145,7 +177,7 @@ describe('tenant scoping', () => {
 
   // Row counts of every table a route could touch, so a refused call is proven to change nothing.
   async function snapshot() {
-    const [members, owners, audits, invites, refunds, ledger] =
+    const [members, owners, audits, invites, refunds, ledger, codes, dropped] =
       await Promise.all([
         db.member.count(),
         db.member.count({ where: { role: 'owner' } }),
@@ -153,8 +185,19 @@ describe('tenant scoping', () => {
         db.invite.count(),
         db.order.count({ where: { refundState: { not: 'none' } } }),
         db.ledgerEntry.count(),
+        db.doorCode.count(),
+        db.doorDevice.count({ where: { revokedAt: { not: null } } }),
       ]);
-    return { members, owners, audits, invites, refunds, ledger };
+    return {
+      members,
+      owners,
+      audits,
+      invites,
+      refunds,
+      ledger,
+      codes,
+      dropped,
+    };
   }
 
   beforeAll(async () => {
@@ -182,6 +225,18 @@ describe('tenant scoping', () => {
       expect(await snapshot()).toEqual(before);
     },
   );
+
+  // This route takes no id to point at B, so it is asked for B's workspace instead.
+  it("the show list holds A's shows only, whatever the query asks for", async () => {
+    const mine = await showOf(a, db);
+    await showOf(b, db);
+    const res = await http()
+      .get(`/org/shows?ws=${b.id}`)
+      .set('Cookie', a.cookie)
+      .expect(200);
+    const { shows } = res.body as { shows: { id: string }[] };
+    expect(shows.map((s) => s.id)).toEqual([mine]);
+  });
 
   it('forTenant() outside a tenant context throws no_tenant', async () => {
     await expect(prisma.forTenant().member.findMany()).rejects.toThrow(

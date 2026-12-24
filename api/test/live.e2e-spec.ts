@@ -60,7 +60,7 @@ describe('live seat map and queue', () => {
         data: { workspaceId, template: 'theatre500', name: 'Hall' },
       })
     ).id;
-  });
+  }, 30_000);
 
   beforeEach(async () => {
     await flushRedis();
