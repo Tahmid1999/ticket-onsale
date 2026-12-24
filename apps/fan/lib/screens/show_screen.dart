@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app/dates.dart';
+import '../app/guest_socket.dart';
 import '../app/money.dart';
 import '../app/providers.dart';
 import '../app/routes.dart';
