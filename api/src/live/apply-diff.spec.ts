@@ -10,6 +10,7 @@ const state = (v: number): SeatState => ({
 
 const msg = (from: number, v: number, changed: SeatsMsg['changed']) => ({
   showId: 's',
+  at: 0,
   from,
   v,
   changed,

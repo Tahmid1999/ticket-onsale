@@ -42,8 +42,9 @@ k6 reads `BOT_KEY` from the environment; do not pass it with `-e`, and do not us
 - `queue_wait`: join to admission.
 - `hold_ms`: each hold request, refused ones included. `hold_conflicts` counts lost races.
 - `pay_ms`: pay to ticket, including the card typing pause and the stub's bank delay.
-- `diff_lag`: age of a seat update on arrival. It stays empty until the event carries a
-  server time (`at`).
+- `diff_lag`: from the commit of the oldest change in a seat update to its arrival, so the
+  250 ms batching is included. Run k6 on a clock synced with the server, or it is off by
+  the difference.
 - `sold_out_at`: when a fan first found no free seat. Abandoned seats stay held for 8 minutes.
 - `errors`, by step. The run fails if they exceed 1% of fans.
 - After the run, `check.mjs` reads the database: seats sold twice, payments with no ticket,

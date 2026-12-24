@@ -6,7 +6,7 @@ import { PrismaService } from '../prisma.service';
 import { admittedKey, qhbKey, qKey } from '../queue/keys';
 import { KEEP_JOBS, makeQueue, makeWorker, QUEUES } from '../queues';
 import { REDIS } from '../redis';
-import { diffKey } from '../seats/seat-events';
+import { diffAtKey, diffKey } from '../seats/seat-events';
 import { botsKey, CURRENT_KEY, VIEW_KEY } from './race.service';
 
 const DAY = 86_400_000;
@@ -90,6 +90,7 @@ export class RaceCleanupJob {
         qhbKey(id),
         admittedKey(id),
         diffKey(id),
+        diffAtKey(id),
         diffVersionKey(id),
         botsKey(id),
       ]),

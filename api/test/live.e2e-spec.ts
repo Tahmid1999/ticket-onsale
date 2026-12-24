@@ -153,11 +153,18 @@ describe('live seat map and queue', () => {
     const a = await connect(0);
     const b = await connect(1);
     const f = await fan();
+    const before = Date.now();
     expect((await hold(f, seatIds.slice(0, 2))).status).toBe(201);
+    const after = Date.now();
     await tick();
     await until(() => a.got.seats.length > 0 && b.got.seats.length > 0);
+    const { at } = a.got.seats[0];
+    expect(at).toBeGreaterThanOrEqual(before);
+    expect(at).toBeLessThanOrEqual(after);
+    expect(await redis.get(`diffat:${showId}`)).toBeNull();
     const want = {
       showId,
+      at,
       from: 0,
       v: 1,
       changed: [
