@@ -243,16 +243,17 @@ test('a 200-bot race: this store sells no seat twice, the naive store does', asy
     })
     .toBeGreaterThanOrEqual(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
-  // The hall scales to its column; every seat is drawn inside its frame.
+  // The hall scales to its column a frame after the columns stack, so this waits for it.
   for (const map of [naive, real]) {
-    const outside = await map.getByTestId('hall-frame').evaluate((frame) => {
-      const f = frame.getBoundingClientRect();
-      return [...frame.querySelectorAll('[role="gridcell"]')]
-        .map((c) => c.getBoundingClientRect())
-        .filter((r) => r.left < f.left || r.right > f.right || r.top < f.top || r.bottom > f.bottom)
-        .length;
-    });
-    expect(outside).toBe(0);
+    const outside = () =>
+      map.getByTestId('hall-frame').evaluate((frame) => {
+        const f = frame.getBoundingClientRect();
+        return [...frame.querySelectorAll('[role="gridcell"]')]
+          .map((c) => c.getBoundingClientRect())
+          .filter((r) => r.left < f.left || r.right > f.right || r.top < f.top || r.bottom > f.bottom)
+          .length;
+      });
+    await expect.poll(outside, { message: 'every seat is drawn inside its frame' }).toBe(0);
   }
   await page.screenshot({ path: 'e2e/__shots__/race-phone.png', fullPage: true });
   console.log(
