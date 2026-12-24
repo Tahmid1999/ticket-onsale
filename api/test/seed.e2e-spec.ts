@@ -95,6 +95,11 @@ describe('seed and weekly rollover', () => {
     else process.env.STRIPE_SECRET_KEY = savedKey;
   });
 
+  it('has nothing to catch up on before the first seed', async () => {
+    await worker.get(RolloverJob).catchUp(new Date());
+    expect(await db.show.count()).toBe(0);
+  });
+
   it('refuses to seed when a workspace already exists', async () => {
     await db.workspace.create({
       data: { slug: 'x', name: 'X', isSeeded: false },
@@ -261,6 +266,42 @@ describe('seed and weekly rollover', () => {
     });
   }, 240_000);
 
+  it('leaves the show alone when this week already had its rollover', async () => {
+    const current = await open();
+    const seats = await sold(current.id);
+    await worker.get(RolloverJob).catchUp(current.onSaleAt);
+    expect((await open()).id).toBe(current.id);
+    expect(await sold(current.id)).toBe(seats);
+    expect(await db.show.count()).toBe(3);
+  });
+
+  it('makes up a missed rollover once, even when the API comes back after the worker', async () => {
+    const job = worker.get(RolloverJob);
+    const old = await open();
+    // Still two days to go, so only the missed Monday gives it away.
+    await db.show.update({
+      where: { id: old.id },
+      data: {
+        onSaleAt: new Date(Date.now() - 8 * 24 * HOUR),
+        startsAt: new Date(Date.now() + 48 * HOUR),
+      },
+    });
+    process.env.PUBLIC_API_URL = 'http://127.0.0.1:9';
+    try {
+      await expect(job.catchUp(new Date())).rejects.toThrow(/no bot bought/);
+    } finally {
+      process.env.PUBLIC_API_URL = API;
+    }
+    const fresh = await open();
+    expect(fresh.id).not.toBe(old.id);
+    expect(await sold(fresh.id)).toBe(0);
+
+    await job.catchUp(new Date());
+    expect((await open()).id).toBe(fresh.id);
+    expect(await db.show.count()).toBe(4);
+    expect(await sold(fresh.id)).toBeGreaterThanOrEqual(TARGET - 10);
+  }, 240_000);
+
   it('answers 404 on /shows/demo once every show has ended', async () => {
     await db.show.updateMany({ data: { endedAt: new Date() } });
     expect((await fetch(`${API}/shows/demo`)).status).toBe(404);
@@ -293,15 +334,24 @@ describe('seed and weekly rollover', () => {
     }
   });
 
-  it('registers the weekly job: Monday 03:00 UTC', async () => {
+  it('registers the weekly job, Monday 03:00 UTC, and catches up on start', async () => {
+    const before = await db.show.count();
     await worker.get(RolloverSchedule).start();
     const queue = makeQueue(QUEUES.rollover);
     try {
       const schedulers = await queue.getJobSchedulers();
       expect(schedulers).toHaveLength(1);
       expect(schedulers[0]).toMatchObject({ pattern: '0 3 * * 1', tz: 'UTC' });
+      // Every show has ended by now, so the start has one to make.
+      const end = Date.now() + 200_000;
+      while ((await queue.getCompletedCount()) < 1) {
+        if (Date.now() > end) throw new Error('no catch-up ran');
+        await new Promise((r) => setTimeout(r, 250));
+      }
+      expect(await db.show.count()).toBe(before + 1);
+      expect(await sold((await open()).id)).toBeGreaterThanOrEqual(TARGET - 10);
     } finally {
       await queue.close();
     }
-  });
+  }, 240_000);
 });
