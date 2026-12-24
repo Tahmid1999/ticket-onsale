@@ -287,8 +287,12 @@ test('the hall fits the page at phone, tablet and desktop widths', async ({ page
     // or the near rows.
     for (const view of ['3D hall', 'Flat']) {
       await page.getByRole('button', { name: view }).click();
-      await page.waitForTimeout(700);
-      const outside = await page.evaluate(() => {
+      const outside = await page.evaluate(async () => {
+        // A fixed sleep measured the hall mid-tilt on a busy machine.
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        const frame = document.querySelector('[data-testid="hall-frame"]')!;
+        const moving = frame.getAnimations({ subtree: true }).filter((a) => a instanceof CSSTransition);
+        await Promise.allSettled(moving.map((a) => a.finished));
         const hall = document.querySelector('[data-testid="hall-frame"]')!.getBoundingClientRect();
         return [...document.querySelectorAll('[role="gridcell"]')]
           .map((c) => c.getBoundingClientRect())

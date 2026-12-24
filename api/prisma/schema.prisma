@@ -53,6 +53,15 @@ enum Role {
   door
 }
 
+enum ScanResult {
+  admitted
+  duplicate
+  revoked
+  wrong_door
+  other_show
+  forged
+}
+
 enum MoneyState {
   none
   sending
@@ -78,6 +87,10 @@ model Workspace {
   ledger  LedgerEntry[]
   members Member[]
   invites Invite[]
+
+  doorCodes   DoorCode[]
+  doorDevices DoorDevice[]
+  doorScans   DoorScan[]
 }
 
 model Member {
@@ -138,6 +151,9 @@ model Show {
   holds        Hold[]
   orders       Order[]
   naiveTickets NaiveTicket[]
+  doorCodes    DoorCode[]
+  doorDevices  DoorDevice[]
+  doorScans    DoorScan[]
 }
 
 model Seat {
@@ -252,8 +268,9 @@ model Ticket {
   createdAt DateTime  @default(now())
   revokedAt DateTime?
 
-  order Order @relation(fields: [orderId], references: [id])
-  seat  Seat  @relation(fields: [seatId], references: [id])
+  order Order      @relation(fields: [orderId], references: [id])
+  seat  Seat       @relation(fields: [seatId], references: [id])
+  scans DoorScan[]
 
   @@index([seatId])
   @@index([orderId])
@@ -336,6 +353,74 @@ model AuditLog {
   at          DateTime @default(now())
 
   @@index([workspaceId, at])
+}
+
+// One code lets any number of phones join for a day, so it is kept as a hash like a password.
+model DoorCode {
+  id          String   @id @default(cuid())
+  workspaceId String
+  showId      String
+  codeHash    String   @unique
+  createdBy   String
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id])
+  show      Show      @relation(fields: [showId], references: [id])
+
+  @@index([workspaceId])
+}
+
+model DoorDevice {
+  id            String    @id @default(cuid())
+  workspaceId   String
+  showId        String
+  door          Int
+  label         String
+  tokenHash     String    @unique
+  createdAt     DateTime  @default(now())
+  lastSeenAt    DateTime?
+  // BigInt: a phone whose clock fell back to 1970 is further off than 32 bits of ms.
+  clockOffsetMs BigInt?
+  pending       Int       @default(0)
+  revokedAt     DateTime?
+
+  workspace Workspace  @relation(fields: [workspaceId], references: [id])
+  show      Show       @relation(fields: [showId], references: [id])
+  scans     DoorScan[]
+
+  @@index([workspaceId])
+  @@index([showId])
+}
+
+model DoorScan {
+  id          String     @id @default(cuid())
+  deviceId    String
+  seq         Int
+  workspaceId String
+  showId      String
+  // Null when the id is not a ticket of this show, or the ticket went with a failed capture.
+  ticketId    String?
+  door        Int
+  scannedAt   DateTime
+  correctedAt DateTime
+  receivedAt  DateTime
+  result      ScanResult
+  override    Boolean
+  // The scan that let this ticket in first; null on that scan itself.
+  duplicateOf String?
+  revokedFlag Boolean    @default(false)
+
+  // Cascade, so a purge also takes the scans of a batch that lands while it runs.
+  device    DoorDevice @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  workspace Workspace  @relation(fields: [workspaceId], references: [id])
+  show      Show       @relation(fields: [showId], references: [id])
+  ticket    Ticket?    @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+
+  @@unique([deviceId, seq])
+  @@index([ticketId])
+  @@index([showId, door])
+  @@index([workspaceId])
 }
 
 model ReconRun {

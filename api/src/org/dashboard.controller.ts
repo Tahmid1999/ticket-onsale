@@ -11,6 +11,12 @@ type OrgRequest = Request & { org: OrgCtx };
 export class DashboardController {
   constructor(private readonly dashboard: DashboardService) {}
 
+  // Open to every role, so it must never carry money; the statement does that.
+  @Get('shows')
+  shows() {
+    return this.dashboard.shows();
+  }
+
   @Get('shows/:id/summary')
   @Roles('owner', 'manager', 'box_office')
   summary(@Req() req: OrgRequest, @Param('id') id: string) {

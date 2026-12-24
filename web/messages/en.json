@@ -303,11 +303,61 @@
     "loading": "Loading…",
     "signedOut": "You are not signed in. Create a workspace or open an invite link.",
     "otherWorkspace": "This is not your workspace.",
-    "doorOnly": "The door role sees the door panel only.",
     "down": "The API did not answer. Trying again.",
     "show": "Show",
     "fanPage": "Open the fan page",
     "noShows": "No shows yet.",
+    "doors": {
+      "title": "Doors",
+      "down": "The API did not answer. Trying again.",
+      "getCode": "Get a door code",
+      "codeHelp": "Enter this code in the scanner app. It works until {at}.",
+      "codeFailed": "The door code could not be made.",
+      "door": "Door {door, number}",
+      "in": "{in, number} of {sold, number} in",
+      "noScanner": "No scanner yet",
+      "online": "online",
+      "offline": "offline {min, plural, =0 {under 1} other {#}} min · {pending, number} pending when last seen",
+      "revoke": "Revoke",
+      "revokeOf": "Revoke {label}",
+      "confirm": "Revoke {label}? It stops syncing and has to join again.",
+      "cancel": "Cancel",
+      "revokeFailed": "The scanner could not be revoked.",
+      "flags": "Flags",
+      "noFlags": "Nothing flagged",
+      "flagCount": "{n, plural, one {# flag} other {# flags}}",
+      "scan": "Door {door, number} \"{label}\" {time}",
+      "flag": {
+        "twice": "{seat} · let in twice: {first} and {second}",
+        "duplicate": "{seat} · let in twice: {scan}",
+        "override": "{seat} · let in at another door than the ticket says: {scan}",
+        "revoked": "{seat} · let in after a refund: {scan}"
+      },
+      "samples": {
+        "title": "Try the scanner",
+        "help": "Join the scanner app as Door {door, number}, then scan these simulated tickets or paste their text.",
+        "none": "No sample tickets for this show.",
+        "failed": "The sample tickets could not be loaded.",
+        "seat": "{seat} · Door {door, number}",
+        "qr": "QR code: {name}",
+        "kind": {
+          "good": "Good ticket",
+          "other_door": "Other door",
+          "refunded": "Refunded ticket",
+          "forged": "Forged ticket"
+        },
+        "expect": {
+          "good": "Green, first scan. Scan it again and it turns red: already scanned.",
+          "other_door": "Amber: the ticket is for Door {door, number}, and the scanner asks whether to let it in.",
+          "refunded": "Red: refunded.",
+          "forged": "Red: not a valid ticket."
+        },
+        "copy": "Copy ticket text",
+        "copyOf": "Copy ticket text: {name}",
+        "copied": "Copied.",
+        "copyFailed": "Copying did not work."
+      }
+    },
     "nav": {
       "label": "Organizer",
       "dashboard": "Dashboard",

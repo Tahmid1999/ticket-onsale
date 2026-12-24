@@ -14,6 +14,9 @@ const DETAIL_KEYS = new Set([
   'sim',
   'result',
   'ms',
+  'door',
+  'scans',
+  'admitted',
 ]);
 
 export function redact(raw: string): HoodEvent | null {

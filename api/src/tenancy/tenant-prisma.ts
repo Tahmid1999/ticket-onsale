@@ -9,6 +9,9 @@ const DIRECT = new Set([
   'Invite',
   'AuditLog',
   'LedgerEntry',
+  'DoorCode',
+  'DoorDevice',
+  'DoorScan',
 ]);
 const VIA_SHOW = new Set(['Seat', 'Hold']);
 const VIA_ORDER = new Set(['OrderLine', 'Ticket']);

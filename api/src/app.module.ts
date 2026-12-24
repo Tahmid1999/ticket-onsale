@@ -52,6 +52,12 @@ import { StripeLister } from './recon/stripe-lister';
 import { PayoutsService } from './money/payouts.service';
 import { DashboardController } from './org/dashboard.controller';
 import { DashboardService } from './org/dashboard.service';
+import { DoorBatchService } from './door/door-batch.service';
+import { DoorController } from './door/door.controller';
+import { DoorGuard } from './door/door.guard';
+import { DoorOrgController } from './door/door-org.controller';
+import { DoorPanelService } from './door/door-panel.service';
+import { DoorService } from './door/door.service';
 
 @Module({
   controllers: [
@@ -74,6 +80,8 @@ import { DashboardService } from './org/dashboard.service';
     PayoutsController,
     ReconController,
     DashboardController,
+    DoorController,
+    DoorOrgController,
   ],
   providers: [
     PrismaService,
@@ -87,6 +95,10 @@ import { DashboardService } from './org/dashboard.service';
     RefundsService,
     PayoutsService,
     DashboardService,
+    DoorService,
+    DoorBatchService,
+    DoorPanelService,
+    DoorGuard,
     OrgGuard,
     SeatEvents,
     HoodBus,

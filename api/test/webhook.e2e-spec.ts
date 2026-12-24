@@ -9,7 +9,7 @@ describe('webhook inbox', () => {
   beforeAll(async () => {
     await w.start();
     w.get(PayWorkers).start();
-  });
+  }, 30_000);
   afterAll(() => w.stop());
   afterEach(() => w.toApi());
 

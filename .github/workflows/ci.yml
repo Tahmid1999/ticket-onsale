@@ -115,6 +115,23 @@ jobs:
           path: web/test-results
           retention-days: 7
 
+  door:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/door
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Flutter
+        working-directory: .
+        run: |
+          git clone --depth 1 -b 3.41.9 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter pub get --enforce-lockfile
+      - run: dart analyze --fatal-infos lib test
+      - run: flutter test
+
   terraform:
     runs-on: ubuntu-24.04
     timeout-minutes: 10

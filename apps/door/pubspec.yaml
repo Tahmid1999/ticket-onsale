@@ -1,0 +1,26 @@
+name: door
+description: "Offline ticket scanner for the door of a show."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.11.5
+
+dependencies:
+  cryptography: ^2.9.0
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^2.6.1
+  hive_ce: ^2.26.2
+  hive_ce_flutter: ^2.3.4
+  http: ^1.7.0
+  mobile_scanner: ^7.5.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  fake_async: ^1.3.3
+
+flutter:
+  uses-material-design: true
