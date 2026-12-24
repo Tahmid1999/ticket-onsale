@@ -1,0 +1,28 @@
+name: uptime
+
+# A failed run is the alert: GitHub emails me. The site itself keeps answering 200 when the
+# API is down, so this asks the API.
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+env:
+  API: https://tickets-api.tahmidalavi.com
+
+jobs:
+  api:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # Retries for about three minutes, so a deploy or a reboot is not an alert.
+      - name: Postgres and Redis answer
+        run: curl -fsS -m 20 --retry 6 --retry-delay 30 --retry-all-errors "$API/health"
+      - name: The demo show has not started yet
+        run: |
+          id=$(curl -fsS -m 20 "$API/shows/demo" | jq -er .id)
+          starts=$(curl -fsS -m 20 "$API/shows/$id" | jq -er .startsAt)
+          echo "starts $starts"
+          [ "$(date -d "$starts" +%s)" -gt "$(date +%s)" ]
