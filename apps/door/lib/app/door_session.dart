@@ -56,6 +56,13 @@ class DoorSession extends ChangeNotifier {
     _timer = Timer(next, tick);
   }
 
+  /// Whether the scan was taken; false while an earlier verdict is open.
+  bool offer(String text) {
+    if (_scanning || verdict != null) return false;
+    unawaited(scan(text));
+    return true;
+  }
+
   /// Ignored while an earlier verdict is still on the screen.
   Future<void> scan(String text) async {
     if (_scanning || verdict != null) return;

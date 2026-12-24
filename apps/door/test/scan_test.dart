@@ -120,9 +120,11 @@ void main() {
   test('a code held in view is read once until it has been gone 2 s', () {
     var now = DateTime(2026);
     final filter = ReadFilter(now: () => now);
-    bool after(int ms, String code) {
+    bool after(int ms, String code, {bool taken = true}) {
       now = now.add(Duration(milliseconds: ms));
-      return filter.accept(code);
+      var read = false;
+      filter.read(code, (_) => read = taken);
+      return read;
     }
 
     expect(after(0, 'a'), isTrue);
@@ -130,5 +132,19 @@ void main() {
     expect(after(1900, 'a'), isFalse);
     expect(after(100, 'b'), isTrue);
     expect(after(2100, 'b'), isTrue);
+
+    expect(after(100, 'c', taken: false), isFalse);
+    expect(after(100, 'c'), isTrue);
+  });
+
+  testWidgets('the camera is told when a code was not taken', (tester) async {
+    final app = await start(tester);
+    expect(app.camera!(qr('good')), isTrue);
+    await app.settle(tester);
+    expect(app.camera!(qr('refunded')), isFalse);
+    await tester.pump(const Duration(seconds: 2));
+    expect(app.camera!(qr('refunded')), isTrue);
+    await app.settle(tester);
+    expect(find.text('Refunded'), findsOneWidget);
   });
 }

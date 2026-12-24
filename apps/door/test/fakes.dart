@@ -96,7 +96,7 @@ class Harness {
   final api = FakeApi();
   final sessions = MemorySessionStore();
   final store = MemoryDoorStore();
-  void Function(String)? camera;
+  bool Function(String)? camera;
 
   void joined() => sessions.saved = Session(
     token: 'token-a',

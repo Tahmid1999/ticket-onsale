@@ -86,9 +86,7 @@ class ScanScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       StatusBar(session: session),
-                      Expanded(
-                        child: camera((code) => unawaited(session.scan(code))),
-                      ),
+                      Expanded(child: camera(session.offer)),
                       Padding(
                         padding: const EdgeInsets.all(12),
                         child: SizedBox(

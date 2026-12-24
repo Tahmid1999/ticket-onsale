@@ -15,7 +15,7 @@ const _apiUrl = String.fromEnvironment(
 );
 
 typedef ApiFor = DoorClient Function(String? token);
-typedef CameraBuilder = Widget Function(void Function(String) onCode);
+typedef CameraBuilder = Widget Function(bool Function(String) onCode);
 
 final apiProvider = Provider<ApiFor>((ref) {
   final client = http.Client();
