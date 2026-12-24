@@ -145,9 +145,13 @@ export class RefundsService {
           sim: order.isSimulated,
         }),
       });
+      // The door batch locks tickets in this order too; any other order can deadlock with it.
+      await tx.$queryRaw`
+        SELECT "id" FROM "Ticket" WHERE "orderId" = ${orderId} ORDER BY "id" FOR UPDATE`;
+      // Read after the wait, so a scan stored in the meantime is older than the refund.
       await tx.ticket.updateMany({
         where: { orderId, revokedAt: null },
-        data: { revokedAt: now },
+        data: { revokedAt: this.clock.now() },
       });
       let freed = 0;
       // A seat freed after the start would go back on sale for a show already running.

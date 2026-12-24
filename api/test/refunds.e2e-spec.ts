@@ -2,7 +2,7 @@
 import { createHash, createHmac, randomBytes } from 'node:crypto';
 import type { Server } from 'http';
 import { INestApplication } from '@nestjs/common';
-import { PrismaClient, type Order, type Role } from '@prisma/client';
+import { Prisma, PrismaClient, type Order, type Role } from '@prisma/client';
 import Redis from 'ioredis';
 import request from 'supertest';
 import { FixedClock } from '../src/clock';
@@ -292,6 +292,36 @@ describe('organizer refunds', () => {
     expect(
       (await db.show.findUniqueOrThrow({ where: { id: started } })).seatVersion,
     ).toBe(v0);
+  });
+
+  it('waits for a door batch holding the same tickets, then revokes after its scans', async () => {
+    const order = await sell();
+    const [high, last] = await db.ticket.findMany({
+      where: { orderId: order.id },
+      orderBy: { id: 'asc' },
+    });
+    // The row stored last gets the lowest id, so storage order and id order differ.
+    const low = `00000000${last.id.slice(8)}`;
+    await db.ticket.update({ where: { id: last.id }, data: { id: low } });
+    const lock = (tx: Prisma.TransactionClient, id: string) =>
+      tx.$queryRaw`SELECT "id" FROM "Ticket" WHERE "id" = ${id} FOR UPDATE`;
+    let refunded!: Promise<request.Response>;
+    await db.$transaction(
+      async (tx) => {
+        await lock(tx, low);
+        refunded = refund(order.id).then((r) => r);
+        for (let waiting = 0; !waiting;) {
+          [{ waiting }] = await db.$queryRaw<{ waiting: number }[]>`
+            SELECT count(*)::int AS waiting FROM pg_locks WHERE NOT granted`;
+        }
+        clock.advance(5000);
+        await lock(tx, high.id);
+      },
+      { timeout: 15_000 },
+    );
+    expect((await refunded).status).toBe(200);
+    const { tickets } = await reload(order.id);
+    expect(tickets.map((t) => t.revokedAt)).toEqual([clock.now(), clock.now()]);
   });
 
   it('a crash between the provider and the commit is finished by the repair job', async () => {
