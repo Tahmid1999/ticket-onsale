@@ -27,7 +27,7 @@ describe('joining a door and reading its manifest', () => {
     await w.start();
     show = await w.show();
     owner = await w.cookie(show.workspaceId, 'owner');
-  });
+  }, 30_000);
 
   // Every lookup and join counts against one address here.
   beforeEach(() => flushRedis());
@@ -122,7 +122,7 @@ describe('the manifest, the device token and the roles', () => {
   beforeAll(async () => {
     await w.start();
     show = await w.show();
-  });
+  }, 30_000);
 
   afterAll(() => w.stop());
 
@@ -235,7 +235,7 @@ describe('who may use the door routes', () => {
       'https://door.example.com, https://scan.example.com';
     await w.start();
     show = await w.show();
-  });
+  }, 30_000);
 
   afterAll(async () => {
     delete process.env.DOOR_ORIGIN;

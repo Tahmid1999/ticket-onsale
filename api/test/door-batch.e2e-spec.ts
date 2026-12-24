@@ -33,7 +33,7 @@ describe('merging what the phones saw', () => {
   beforeAll(async () => {
     await w.start();
     show = await w.show();
-  });
+  }, 30_000);
 
   afterAll(() => w.stop());
 

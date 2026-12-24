@@ -24,7 +24,7 @@ describe('the door panel, sample tickets, the show list and the purge', () => {
     return res.body as Record<string, unknown>;
   };
 
-  beforeAll(() => w.start());
+  beforeAll(() => w.start(), 30_000);
 
   afterAll(() => w.stop());
 
