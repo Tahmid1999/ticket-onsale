@@ -90,8 +90,10 @@ class Wallet {
     final Fan fan;
     final List<Ticket> tickets;
     try {
-      fan = await api.ensureFan();
+      await api.ensureFan();
       tickets = await api.myTickets(showId);
+      // Asked afterwards: the guest may have expired and been replaced just now.
+      fan = await api.ensureFan();
     } on ApiFailure {
       return false;
     }

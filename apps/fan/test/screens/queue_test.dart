@@ -90,4 +90,23 @@ void main() {
     expect(phone.sockets.last.watched, ['demo']);
     await phone.close();
   });
+
+  testWidgets('an expired guest gets a new live socket', (tester) async {
+    phoneSize(tester);
+    final phone = Phone(tester);
+    await phone.open();
+    await phone.tap(find.text('Join the queue'));
+    phone.server.routes['POST /fans/me'] = (_) => reply(
+      {'id': 'fan-2', 'displayName': 'Guest 0002'},
+      headers: {'set-cookie': 'to_fan=second; Path=/'},
+    );
+    phone.server.fail(meRoute, 401);
+
+    await tester.pump(const Duration(seconds: 3));
+    await phone.settle();
+
+    expect(phone.handshakes.last['cookie'], 'to_fan=second');
+    expect(phone.sockets.last.watched, ['demo']);
+    await phone.close();
+  });
 }

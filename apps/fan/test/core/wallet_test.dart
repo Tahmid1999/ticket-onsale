@@ -81,6 +81,19 @@ void main() {
     expect(wallet.entry('show')!.tickets.single.id, 't1');
   });
 
+  test('keeps tickets of a guest that expired during the refresh', () async {
+    var guests = 0;
+    server.routes['POST /fans/me'] = (_) =>
+        reply({'id': 'fan-${++guests}', 'displayName': 'Guest'});
+    var asked = 0;
+    server.routes[route] = (_) =>
+        asked++ == 0 ? reply({}, status: 401) : reply([]);
+
+    await wallet.refresh(api, 'show');
+
+    expect(wallet.entry('show')!.tickets.single.id, 't1');
+  });
+
   test('is emptied when the fan deletes their data', () async {
     await wallet.clear();
 

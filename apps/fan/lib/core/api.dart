@@ -22,6 +22,9 @@ class Api {
   final Duration timeout;
   final http.Client _client;
   Future<Fan>? _fan;
+  // Counts the guests given up, and holds the request for the next one.
+  int _given = 0;
+  Future<void>? _renewal;
 
   // Two calls before the cookie exists would make two guests, and the second wins.
   Future<Fan> ensureFan() => _fan ??= _createFan();
@@ -91,7 +94,38 @@ class Api {
     return [for (final t in list) Ticket.fromJson(t as Json)];
   }
 
+  // The guest cookie lasts a day, so a 401 means it is time for a new guest.
   Future<Object?> _call(
+    String method,
+    String path, {
+    Map<String, String>? query,
+    Object? body,
+    Map<String, String> headers = const {},
+  }) async {
+    Future<Object?> send() =>
+        _send(method, path, query: query, body: body, headers: headers);
+    if (path == '/fans/me') return send();
+    // Sent now, it would still carry the old cookie.
+    await _renewal;
+    final given = _given;
+    try {
+      return await send();
+    } on ApiError catch (e) {
+      if (e.status != 401) rethrow;
+    }
+    // Only the first call to find out gives the guest up.
+    if (given == _given) {
+      _given++;
+      _fan = null;
+      _renewal = ensureFan()
+          .then<void>((_) {}, onError: (_) {})
+          .whenComplete(() => _renewal = null);
+    }
+    await ensureFan();
+    return send();
+  }
+
+  Future<Object?> _send(
     String method,
     String path, {
     Map<String, String>? query,

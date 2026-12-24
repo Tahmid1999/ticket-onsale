@@ -188,4 +188,60 @@ void main() {
 
     expect(clock.now().hour, 10);
   });
+
+  group('an expired guest', () {
+    late MemoryStore store;
+    var guests = 0;
+
+    // The server knows only the guest it made last.
+    setUp(() {
+      store = MemoryStore()..values['to_fan'] = 'old';
+      guests = 0;
+      api = server.api(store: store);
+      server.routes['POST /fans/me'] = (_) {
+        guests++;
+        return reply({
+          'id': 'fan-$guests',
+          'displayName': 'Guest',
+        }, headers: guests > 1 ? {'set-cookie': 'to_fan=new; Path=/'} : {});
+      };
+      server.routes['GET /tickets/mine'] = (request) =>
+          request.headers['cookie'] == 'to_fan=new'
+          ? reply([])
+          : reply({'statusCode': 401}, status: 401);
+    });
+
+    test('is replaced and the call repeated', () async {
+      await api.ensureFan();
+
+      expect(await api.myTickets('show'), isEmpty);
+      expect(server.count('GET /tickets/mine'), 2);
+      expect((await api.ensureFan()).id, 'fan-2');
+      expect(guests, 2);
+    });
+
+    test('is replaced once however many calls find out', () async {
+      await api.ensureFan();
+
+      await Future.wait([api.myTickets('a'), api.myTickets('b')]);
+
+      expect(guests, 2);
+    });
+
+    test('is not replaced twice for one call', () async {
+      server.fail('GET /tickets/mine', 401);
+      await api.ensureFan();
+
+      await expectLater(api.myTickets('show'), throwsA(isA<ApiError>()));
+      expect(guests, 2);
+      expect(server.count('GET /tickets/mine'), 2);
+    });
+
+    test('a refused new guest is not retried', () async {
+      server.fail('POST /fans/me', 401);
+
+      await expectLater(api.ensureFan(), throwsA(isA<ApiError>()));
+      expect(server.count('POST /fans/me'), 1);
+    });
+  });
 }
