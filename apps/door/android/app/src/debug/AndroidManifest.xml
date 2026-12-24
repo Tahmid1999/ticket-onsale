@@ -4,4 +4,6 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Lets a debug build talk to an API on the development machine. -->
+    <application android:usesCleartextTraffic="true"/>
 </manifest>

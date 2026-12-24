@@ -1,5 +1,5 @@
 name: door
-description: "A new Flutter project."
+description: "Offline ticket scanner for the door of a show."
 publish_to: 'none'
 version: 0.1.0+1
 

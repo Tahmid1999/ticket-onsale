@@ -61,9 +61,8 @@ class HiveDoorStore implements DoorStore {
   Iterable<String> _keys(String prefix) =>
       _box.keys.cast<String>().where((key) => key.startsWith(prefix));
 
-  List<int> _queued() => [
-    for (final key in _keys('scan:')) int.parse(key.substring(5)),
-  ]..sort();
+  List<int> _queued() =>
+      [for (final key in _keys('scan:')) int.parse(key.substring(5))]..sort();
 
   @override
   Future<List<ScanRecord>> pending({int limit = 200}) async => [
