@@ -158,6 +158,8 @@ export const changeRole = (id: string, role: Role) => call<unknown>('PATCH', `/o
 
 export const setViewAs = (role: Role | null) => call<unknown>('POST', '/org/view-as', { role });
 
+export const sendBots = (showId: string) => call<{ count: number }>('POST', `/org/shows/${showId}/bots`);
+
 export const loseNextWebhook = () => call<unknown>('POST', '/org/demo/lose-next-webhook');
 
 export const runRecon = () => call<unknown>('POST', '/org/recon/run');

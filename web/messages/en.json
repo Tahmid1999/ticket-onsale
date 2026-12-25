@@ -336,7 +336,7 @@
       "samples": {
         "title": "Try the scanner",
         "help": "Join the scanner app as Door {door, number}, then scan these simulated tickets or paste their text.",
-        "none": "No sample tickets for this show.",
+        "none": "No sample tickets yet. They appear once bots have bought tickets for this show.",
         "failed": "The sample tickets could not be loaded.",
         "seat": "{seat} · Door {door, number}",
         "qr": "QR code: {name}",
@@ -376,6 +376,12 @@
       "title": "View as",
       "help": "Lowers what you can see and do in this session. The API enforces it too.",
       "pick": "View as role"
+    },
+    "bots": {
+      "send": "Send 2,000 bots",
+      "sent": "{count, number} bots are on the way. They queue, pick seats and pay with simulated payments, so the totals fill up over the next minutes.",
+      "cooldown": "Bots can be sent once a minute. Try again shortly.",
+      "failed": "The bots could not be sent."
     },
     "tiles": {
       "label": "Totals for this show",
