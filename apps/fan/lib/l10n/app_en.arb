@@ -1,0 +1,241 @@
+{
+  "@@locale": "en",
+  "appTitle": "Ticket on-sale",
+  "loadingShow": "Loading the show…",
+  "serverDown": "The ticket server can't be reached.",
+  "retry": "Try again",
+  "notFound": "There's no show at this link.",
+  "raceShow": "This show is part of the race and isn't for sale.",
+  "showMeta": "{venue} · {date}",
+  "queueHeading": "Queue",
+  "ahead": "ahead of you",
+  "queueLine": "You're in line · {ahead} ahead · {eta}",
+  "queueLinePresale": "You're in line · {ahead} ahead",
+  "etaMin": "about {min} min",
+  "etaSoon": "under a minute",
+  "joining": "Joining the queue…",
+  "front": "You're at the front. Getting your admission pass…",
+  "presale": "The sale opens {time}. Until then places are drawn at random, so coming early doesn't help.",
+  "showEnded": "This show has ended.",
+  "rejoin": "Join again",
+  "passExpired": "Your admission pass ran out, so you're back in line.",
+  "admitted": "You're through. Your admission pass is good for 10 minutes.",
+  "seatMap": "Seat map",
+  "stage": "STAGE",
+  "rowName": "Row {row}",
+  "sectionName": "{section} · Door {door}",
+  "seatFull": "{section}, row {row}, seat {number}, {price}, {state}",
+  "seatShort": "{section}, row {row}, seat {number}",
+  "wholeHall": "Whole hall",
+  "prices": "Prices incl. VAT",
+  "stateFree": "free",
+  "statePicked": "picked",
+  "stateHeld": "held by someone",
+  "stateYours": "yours",
+  "statePaying": "yours, paying",
+  "stateSold": "sold",
+  "holdSeats": "Hold {count, plural, one {{count} seat} other {{count} seats}} · {total}",
+  "clear": "Clear",
+  "holding": "Holding…",
+  "limit": "6 seats is the most one fan can hold.",
+  "unavailable": "{seat} is {state}.",
+  "lost": "Someone just took {seat}.",
+  "hasHold": "You already hold seats. Let them go to pick others.",
+  "yourSeats": "Your seats",
+  "release": "Let these seats go",
+  "seatsReleased": "Seats let go.",
+  "holdExpired": "Your hold ran out and the seats went back on sale.",
+  "taken": "Someone got {count, plural, one {that seat} other {{count} of those seats}} first: {seats}. Pick again.",
+  "activeHold": "You already hold seats for this show. Here they are.",
+  "network": "The ticket server didn't answer. Try again.",
+  "guests": "Too many new guests from your network this hour. Try again later.",
+  "checkouts": "Too many card checkouts from your network this hour. Try again later.",
+  "ticketsHeading": "Your tickets",
+  "joinQueue": "Join the queue",
+  "chooseSeats": "Go to the seats",
+  "seatList": "List",
+  "keepOpen": "Keep this app open. At the front you get an admission pass that's good for 10 minutes.",
+  "dropped": "You lost your place: this phone stopped checking in for two minutes.",
+  "yoursLeft": "Yours · {time} left",
+  "payingLeft": "Paying · {time} left",
+  "oneMinute": "1 minute left.",
+  "total": "Total {total}",
+  "vat": "incl. {vat} VAT (7%)",
+  "payTotalVat": "Pay {total} incl. VAT",
+  "payHeading": "Payment",
+  "stubNote": "This server pays with the test stub: no card form, nothing charged. The bank answers in 1 to 15 seconds and drops 1 payment in 20.",
+  "stubButton": "Pay with the test stub",
+  "cardHint": "Test card 4242 4242 4242 4242, any future date, any CVC. For the 3-D Secure screen use 4000 0027 6000 3184.",
+  "cardButton": "Pay {total}",
+  "noKey": "Card payment is not set up in this build",
+  "declined": "{reason} Your seats stay yours until the timer runs out, so you can try another card.",
+  "cardFailed": "The card payment didn't work.",
+  "waiting": "Waiting for the bank. Your tickets show here as soon as it says yes.",
+  "payDropped": "The payment didn't go through and nothing was charged. The seats are back on sale.",
+  "again": "Pick seats again",
+  "lookingUp": "Looking up your seats…",
+  "noHold": "You don't hold any seats.",
+  "ticketsReady": "Your tickets are ready.",
+  "noTickets": "No tickets on this phone yet.",
+  "saved": "Saved on this phone, so they still show when the ticket server can't be reached.",
+  "walletOffline": "Can't reach the ticket server. This is the copy saved on this phone.",
+  "seatBig": "{section} · Row {row} · Seat {number}",
+  "showAt": "Show this at Door {door}",
+  "ticketId": "Ticket {id}",
+  "qrFor": "QR code for {seat}",
+  "signed": "Signed by the box office. The door checks the signature, not this screen.",
+  "settings": "Settings",
+  "language": "Language",
+  "systemLanguage": "Same as the phone",
+  "licences": "Licences",
+  "dataTitle": "Your data",
+  "dataDownload": "Download my data",
+  "dataDelete": "Delete my data",
+  "dataAsk": "Delete your data?",
+  "dataWarning": "Unused tickets stop working and are removed from this phone. Order records stay under a random id. You cannot undo this.",
+  "dataKeep": "Keep it",
+  "dataYes": "Yes, delete it",
+  "dataSaved": "Saved as my-ticket-data.json.",
+  "dataDeleted": "Your data is deleted.",
+  "dataNothing": "The ticket server has nothing stored for this phone.",
+  "dataPaying": "A payment is running. Try again in a minute.",
+  "dataFailed": "The ticket server did not answer. Try again.",
+  "@yoursLeft": {"placeholders": {"time": {"type": "String"}}},
+  "@payingLeft": {"placeholders": {"time": {"type": "String"}}},
+  "@total": {"placeholders": {"total": {"type": "String"}}},
+  "@vat": {"placeholders": {"vat": {"type": "String"}}},
+  "@payTotalVat": {"placeholders": {"total": {"type": "String"}}},
+  "@cardButton": {"placeholders": {"total": {"type": "String"}}},
+  "@declined": {"placeholders": {"reason": {"type": "String"}}},
+  "@seatBig": {"placeholders": {"section": {"type": "String"}, "row": {"type": "String"}, "number": {"type": "String"}}},
+  "@showAt": {"placeholders": {"door": {"type": "int"}}},
+  "@ticketId": {"placeholders": {"id": {"type": "String"}}},
+  "@qrFor": {"placeholders": {"seat": {"type": "String"}}},
+  "@showMeta": {
+    "placeholders": {
+      "venue": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@queueLine": {
+    "placeholders": {
+      "ahead": {
+        "type": "int"
+      },
+      "eta": {
+        "type": "String"
+      }
+    }
+  },
+  "@queueLinePresale": {
+    "placeholders": {
+      "ahead": {
+        "type": "int"
+      }
+    }
+  },
+  "@etaMin": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "@presale": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@rowName": {
+    "placeholders": {
+      "row": {
+        "type": "String"
+      }
+    }
+  },
+  "@sectionName": {
+    "placeholders": {
+      "section": {
+        "type": "String"
+      },
+      "door": {
+        "type": "int"
+      }
+    }
+  },
+  "@seatFull": {
+    "placeholders": {
+      "section": {
+        "type": "String"
+      },
+      "row": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "@seatShort": {
+    "placeholders": {
+      "section": {
+        "type": "String"
+      },
+      "row": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "@holdSeats": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "@unavailable": {
+    "placeholders": {
+      "seat": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "@lost": {
+    "placeholders": {
+      "seat": {
+        "type": "String"
+      }
+    }
+  },
+  "@taken": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "seats": {
+        "type": "String"
+      }
+    }
+  }
+}
