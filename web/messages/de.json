@@ -336,7 +336,7 @@
       "samples": {
         "title": "Scanner ausprobieren",
         "help": "Melde die Scanner-App an Tür {door, number} an und scanne dann diese simulierten Tickets oder füge ihren Text ein.",
-        "none": "Keine Beispieltickets für diese Show.",
+        "none": "Noch keine Beispieltickets. Sie erscheinen, sobald Bots Tickets für diese Show gekauft haben.",
         "failed": "Die Beispieltickets konnten nicht geladen werden.",
         "seat": "{seat} · Tür {door, number}",
         "qr": "QR-Code: {name}",
@@ -376,6 +376,12 @@
       "title": "Ansicht als",
       "help": "Schränkt ein, was du in dieser Sitzung siehst und tun kannst. Die API setzt es ebenfalls durch.",
       "pick": "Ansicht als Rolle"
+    },
+    "bots": {
+      "send": "2.000 Bots schicken",
+      "sent": "{count, number} Bots sind unterwegs. Sie stellen sich an, wählen Plätze und zahlen mit simulierten Zahlungen; die Summen füllen sich in den nächsten Minuten.",
+      "cooldown": "Bots lassen sich einmal pro Minute schicken. Versuche es gleich noch einmal.",
+      "failed": "Die Bots konnten nicht geschickt werden."
     },
     "tiles": {
       "label": "Summen für diese Show",

@@ -209,3 +209,36 @@ test("invites per role, what each role sees, recon buttons", async ({
     page.getByText("A workspace needs at least one owner."),
   ).toBeVisible();
 });
+
+test("send bots: the show fills with sim orders, one run a minute, not for box office", async ({
+  page,
+}) => {
+  const { ws } = await createWorkspace(page, "Org bots show");
+  const send = page.getByRole("button", { name: "Send 2,000 bots" });
+  await send.click();
+  // ORG_BOTS is 200 here, so the notice has to carry the count the API sent back.
+  await expect(page.getByText(/^200 bots are on the way\./)).toBeVisible();
+  await scan(page);
+  await send.click();
+  await expect(
+    page.getByText("Bots can be sent once a minute. Try again shortly."),
+  ).toBeVisible();
+  const orders = page.getByRole("table", { name: "Orders" });
+  await expect(orders.getByRole("row").nth(1)).toContainText("sim", {
+    timeout: 45_000,
+  });
+  await expect(page.getByText(/^Simulated payments: \d+ orders?,/)).toBeVisible();
+
+  await page.getByRole("link", { name: "Team" }).click();
+  await pick(page, "View as role", "box office");
+  await expect(page.getByText("Viewing as box office")).toBeVisible();
+  await page.getByRole("link", { name: "Dashboard" }).click();
+  await expect(orders.getByRole("row").nth(1)).toContainText("sim");
+  await expect(send).toHaveCount(0);
+
+  await page.goto(`/de/org/${ws}`);
+  await page.getByRole("button", { name: "Zurückwechseln" }).click();
+  await expect(
+    page.getByRole("button", { name: "2.000 Bots schicken" }),
+  ).toBeVisible();
+});
