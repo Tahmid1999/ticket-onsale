@@ -1,9 +1,8 @@
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:fan/app/app.dart';
 import 'package:fan/app/card_sheet.dart';
-import 'package:fan/app/export_share.dart';
+import 'package:fan/app/file_saver.dart';
 import 'package:fan/app/language.dart';
 import 'package:fan/app/providers.dart';
 import 'package:fan/app/screen_light.dart';
@@ -66,13 +65,15 @@ class FakeCardSheet implements CardSheet {
   bool ready = true;
 
   final secrets = <String>[];
+  final closings = <Duration>[];
 
   /// What the next sheet does: true paid, false closed. Complete it to close the sheet.
   Future<bool> Function() answer = () async => true;
 
   @override
-  Future<bool> pay(String clientSecret) {
+  Future<bool> pay(String clientSecret, {required Duration closesIn}) {
     secrets.add(clientSecret);
+    closings.add(closesIn);
     return answer();
   }
 }
@@ -87,24 +88,15 @@ class FakeScreenLight implements ScreenLight {
   Future<void> restore() async => calls.add('restore');
 }
 
-class FakeShare implements ExportShare {
-  final files = <File>[];
-  final texts = <String>[];
+class FakeSaver implements FileSaver {
+  final saved = <String, String>{};
 
-  /// False when the fan closes the sheet without choosing anything.
+  /// False when the fan closes the window without saving.
   bool taken = true;
 
   @override
-  Future<Directory> folder() {
-    final folder = Directory.systemTemp.createTempSync('fan-export');
-    addTearDown(() => folder.deleteSync(recursive: true));
-    return Future.value(folder);
-  }
-
-  @override
-  Future<bool> share(File file) async {
-    files.add(file);
-    texts.add(file.readAsStringSync());
+  Future<bool> save(String name, String text) async {
+    if (taken) saved[name] = text;
     return taken;
   }
 }
@@ -130,7 +122,7 @@ class Phone {
   final handshakes = <Map<String, String>>[];
   final card = FakeCardSheet();
   final light = FakeScreenLight();
-  var share = FakeShare();
+  final saver = FakeSaver();
   late Wallet wallet;
   late LanguageChoice language;
   var _ready = false;
@@ -162,7 +154,7 @@ class Phone {
           languageProvider.overrideWithValue(language),
           cardSheetProvider.overrideWithValue(card),
           screenLightProvider.overrideWithValue(light),
-          exportShareProvider.overrideWithValue(share),
+          fileSaverProvider.overrideWithValue(saver),
           clockProvider.overrideWithValue(
             ServerClock(tester.binding.clock.now),
           ),

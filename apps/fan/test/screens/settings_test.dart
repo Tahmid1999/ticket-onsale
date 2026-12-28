@@ -142,30 +142,26 @@ void main() {
     await phone.close();
   });
 
-  testWidgets('the export is handed over as a file and then removed', (
-    tester,
-  ) async {
+  testWidgets('the export is saved where the fan chooses', (tester) async {
     final phone = await _settings(tester);
     phone.server.on(exportRoute, {'id': 'fan-1'});
 
     await phone.tap(find.text('Download my data'));
 
-    expect(phone.share.files.single.path, endsWith('my-ticket-data.json'));
-    expect(phone.share.texts.single, '{"id":"fan-1"}');
-    expect(phone.share.files.single.existsSync(), isFalse);
-    expect(find.text('Saved as my-ticket-data.json.'), findsOneWidget);
+    expect(phone.saver.saved, {'my-ticket-data.json': '{"id":"fan-1"}'});
+    expect(find.text('Your data is saved.'), findsOneWidget);
     await phone.close();
   });
 
-  testWidgets('a closed share sheet says nothing', (tester) async {
+  testWidgets('a closed save window says nothing', (tester) async {
     final phone = await _settings(tester);
-    phone.share.taken = false;
+    phone.saver.taken = false;
     phone.server.on(exportRoute, {'id': 'fan-1'});
 
     await phone.tap(find.text('Download my data'));
 
-    expect(phone.share.files.single.existsSync(), isFalse);
-    expect(find.textContaining('Saved as'), findsNothing);
+    expect(phone.server.count(exportRoute), 1);
+    expect(find.textContaining('is saved'), findsNothing);
     await phone.close();
   });
 

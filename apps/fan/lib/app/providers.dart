@@ -9,7 +9,7 @@ import '../core/session.dart';
 import '../core/socket_io_channel.dart';
 import '../core/wallet.dart';
 import 'card_sheet.dart';
-import 'export_share.dart';
+import 'file_saver.dart';
 import 'language.dart';
 import 'screen_light.dart';
 
@@ -64,9 +64,7 @@ final screenLightProvider = Provider<ScreenLight>(
   (ref) => const AppScreenLight(),
 );
 
-final exportShareProvider = Provider<ExportShare>(
-  (ref) => const SystemExportShare(),
-);
+final fileSaverProvider = Provider<FileSaver>((ref) => const SystemFileSaver());
 
 /// Goes up when a guest is deleted, so whatever still belongs to them is closed.
 final guestGoneProvider = StateProvider<int>((ref) => 0);

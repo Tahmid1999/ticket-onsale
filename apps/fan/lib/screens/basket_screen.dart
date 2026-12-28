@@ -21,6 +21,7 @@ const _kinds = {
   NoticeKind.payDropped,
   NoticeKind.checkouts,
   NoticeKind.declined,
+  NoticeKind.cardOffline,
 };
 
 class BasketScreen extends StatefulWidget {

@@ -91,7 +91,33 @@ class _ShowScreenState extends ConsumerState<ShowScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _opened?.resume();
+    if (state != AppLifecycleState.resumed) return;
+    _opened?.resume();
+    unawaited(_renew());
+  }
+
+  // The demo gets a new show every week, and the app may sleep through the change.
+  Future<void> _renew() async {
+    final session = _opened;
+    if (session == null) return;
+    try {
+      final id = await ref.read(apiProvider).demoShowId();
+      if (!mounted || id == session.showId) return;
+      await session.checkout.resume();
+    } on ApiFailure {
+      return;
+    }
+    if (!mounted || _opened != session) return;
+    // Other screens are built on this session, and held seats belong to its show.
+    final onTop = ModalRoute.of(context)?.isCurrent ?? false;
+    final state = session.checkout.state;
+    if (!onTop || (state is! NoHold && state is! Ticketed)) return;
+    session.dispose();
+    setState(() {
+      _opened = null;
+      _show = null;
+    });
+    await _load();
   }
 
   @override
