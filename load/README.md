@@ -43,6 +43,10 @@ in front of Caddy, and keeps what it measured as an artifact:
 gh workflow run load.yml --ref slice-5 -f fans=500
 ```
 
+Add `-f limits="caddy=1:1536m redis=0.5:256m"` to try other CPU and memory limits than the
+server's. `machine.txt` of a run names the limits it had. Runs that count are kept in
+[results/](results/README.md).
+
 | variable | default | meaning |
 | --- | --- | --- |
 | `FANS` | 50 | fans, one iteration and one socket each |

@@ -11,6 +11,9 @@ on:
       fans:
         description: Number of fans
         default: "50"
+      limits:
+        description: Other CPU and memory limits than the server's, like caddy=1:1536m redis=0.5:256m
+        default: ""
   # GitHub starts a workflow by hand only once it knows the file, and this one is not on main.
   push:
     branches: [slice-5]
@@ -91,6 +94,21 @@ jobs:
           sudo nginx -t -c "$RUNNER_TEMP/nginx.conf"
           sudo nginx -c "$RUNNER_TEMP/nginx.conf"
 
+      # To see what a container would do with more room before the server gives it any.
+      - name: Try other limits
+        if: inputs.limits
+        env:
+          LIMITS: ${{ inputs.limits }}
+        run: |
+          {
+            echo "services:"
+            for l in $LIMITS; do
+              [[ $l =~ ^([a-z0-9]+)=([0-9.]+):([0-9]+[mg])$ ]] || { echo "not a limit: $l" >&2; exit 1; }
+              printf '  %s:\n    cpus: %s\n    mem_limit: %s\n' "${BASH_REMATCH[@]:1}"
+            done
+          } > "$RUNNER_TEMP/limits.yml"
+          echo "COMPOSE_FILE=$COMPOSE_FILE:$RUNNER_TEMP/limits.yml" >> "$GITHUB_ENV"
+
       # The order of deploy/deploy.sh.
       - name: Start the stack
         run: |
@@ -113,6 +131,9 @@ jobs:
             k6 version
             nginx -v 2>&1
             echo "open files: here $(ulimit -n), in a container $(docker compose exec -T api1 sh -c 'ulimit -n; ulimit -Hn' | xargs)"
+            echo "limits, in billionths of a core and bytes:"
+            docker compose ps -q | xargs docker inspect \
+              -f '{{index .Config.Labels "com.docker.compose.service"}} {{.HostConfig.NanoCpus}} {{.HostConfig.Memory}}' | sort
           } | tee out/machine.txt
 
       - name: Run the fans
