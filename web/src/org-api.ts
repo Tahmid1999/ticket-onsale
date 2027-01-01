@@ -34,7 +34,15 @@ export type Summary = {
 
 export type OrgShow = { id: string; title: string; startsAt: string; status: string };
 
-export type StatementShow = { showId: string; title: string; grossCents: number; paidOutCents: number };
+export type StatementShow = {
+  showId: string;
+  title: string;
+  grossCents: number;
+  vatCents: number;
+  platformFeeCents: number;
+  netCents: number;
+  paidOutCents: number;
+};
 
 export type OrderRow = {
   id: string;

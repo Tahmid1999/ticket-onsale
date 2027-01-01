@@ -15,16 +15,11 @@ export const CONNECT_REFRESH = 'connect.refresh';
 const REFRESH_EVERY_MS = 5000;
 const REFRESH_FOR_MS = 10 * 60_000;
 
-export type CreateData = { workspaceId: string; ip?: string };
+export type CreateData = { workspaceId: string };
 type RefreshData = { workspaceId: string; until: number };
 
-// The ip goes to Stripe as the terms acceptance, so the job is not kept once it ends.
-export function addConnectCreate(
-  queue: Queue,
-  workspaceId: string,
-  ip?: string,
-) {
-  const data: CreateData = { workspaceId, ip };
+export function addConnectCreate(queue: Queue, workspaceId: string) {
+  const data: CreateData = { workspaceId };
   return queue.add(CONNECT_CREATE, data, {
     // BullMQ refuses ':' in custom ids.
     jobId: `connect-create-${workspaceId}`,
@@ -48,7 +43,7 @@ export class ConnectJob implements OnApplicationShutdown {
 
   start() {
     this.worker = makeWorker(QUEUES.connect, (j) => this.run(j));
-    // Failed jobs are not kept (see above), so this line is the record.
+    // Failed jobs are not kept, so this line is the record.
     this.worker.on('failed', (j, e) =>
       this.log.warn(
         `${j?.name} ${(j?.data as CreateData | undefined)?.workspaceId} try ${j?.attemptsMade}: ${e.message}`,
@@ -58,8 +53,8 @@ export class ConnectJob implements OnApplicationShutdown {
 
   async run(job: Job) {
     if (job.name === CONNECT_CREATE) {
-      const { workspaceId, ip } = job.data as CreateData;
-      await this.connect.create(workspaceId, ip);
+      const { workspaceId } = job.data as CreateData;
+      await this.connect.create(workspaceId);
       const now = this.clock.now().getTime();
       return this.refreshLater(workspaceId, now + REFRESH_FOR_MS);
     }

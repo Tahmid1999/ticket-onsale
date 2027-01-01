@@ -171,8 +171,9 @@ describe('merging what the phones saw', () => {
       workspaceId: show.workspaceId,
       role: 'door',
       entity: 'door_scan',
-      after: { ticketId: id, door: 2 },
     });
+    // Not the phone's name: staff can type one, and this row outlives the daily purge.
+    expect(row.after).toEqual({ ticketId: id, door: 2 });
   });
 
   it('stores refused scans without counting them as duplicates', async () => {
