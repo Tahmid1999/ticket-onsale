@@ -129,7 +129,7 @@ export class DoorBatchService {
           action: 'door.override',
           entity: 'door_scan',
           entityId: s.id,
-          after: { ticketId: s.ticketId, door: s.door, device: device.label },
+          after: { ticketId: s.ticketId, door: s.door },
         });
       }
       const last = await tx.doorScan.aggregate({
