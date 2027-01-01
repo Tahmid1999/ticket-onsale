@@ -21,6 +21,9 @@ type QueueShow = {
 const SHOW_CACHE_MS = 1000;
 const SHOW_CACHE_MAX = 500;
 
+export type Place =
+  { admittedAt: number } | { position: number; etaSec: number };
+
 @Injectable()
 export class QueueService {
   private readonly shows = new Map<string, { show: QueueShow; at: number }>();
@@ -122,5 +125,36 @@ export class QueueService {
       aheadOf: rank,
       etaSec: Math.ceil(rank / show.admitPerSecond),
     };
+  }
+
+  // Every fan of one replica in a single round trip. A push pass runs each second, and one
+  // read per socket filled the thread. It reads the whole line, which is why a poll for one
+  // fan stays on ZRANK. Fans with no place are left out.
+  async places(showId: string, fanIds: string[]) {
+    const show = await this.loadShow(showId);
+    const now = this.clock.now().getTime();
+    const res = await this.redis
+      .multi()
+      .zmscore(admittedKey(showId), ...fanIds)
+      .zadd(qhbKey(showId), 'XX', ...fanIds.flatMap((id) => [now, id]))
+      .zrange(qKey(showId), 0, -1)
+      .exec();
+    const admitted = res![0][1] as (string | null)[];
+    const ranks = new Map((res![2][1] as string[]).map((id, i) => [id, i]));
+    const places = new Map<string, Place>();
+    fanIds.forEach((id, i) => {
+      const at = admitted[i];
+      const rank = ranks.get(id);
+      if (at !== null) {
+        if (now < Number(at) + PASS_MS)
+          places.set(id, { admittedAt: Number(at) });
+      } else if (rank !== undefined) {
+        places.set(id, {
+          position: rank + 1,
+          etaSec: Math.ceil(rank / show.admitPerSecond),
+        });
+      }
+    });
+    return places;
   }
 }

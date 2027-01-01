@@ -16,6 +16,7 @@ import {
 } from '../src/live/apply-diff';
 import { AdmissionService } from '../src/queue/admission.service';
 import { QueueService } from '../src/queue/queue.service';
+import { REDIS } from '../src/redis';
 import { ShowsService } from '../src/shows/shows.service';
 import { bootApi, bootWorker, flushRedis, resetDb } from './helpers';
 
@@ -307,37 +308,127 @@ describe('live seat map and queue', () => {
     expect(c.got.seats[0].changed).toEqual([[seatIds[0], 'held']]);
   });
 
-  it('keeps pushing to other fans when the queue read fails for one', async () => {
-    const bad = await fan();
-    const good = await fan();
-    const a = await connect(0, bad);
-    const b = await connect(0, good);
-    for (const f of [bad, good]) {
-      await redis.zadd(`admitted:${showId}`, clock.now().getTime(), f.id);
-    }
+  const moved = () => redis.publish('queue:moved', JSON.stringify({ showId }));
+
+  it('asks Redis as often for many fans as for one', async () => {
     const q = apps[0].get(QueueService);
-    const real = q.me.bind(q);
-    const me = jest
-      .spyOn(q, 'me')
-      .mockImplementation((id, fanId) =>
-        fanId === bad.id ? Promise.reject(new Error('boom')) : real(id, fanId),
-      );
+    const asked = jest.spyOn(apps[0].get<Redis>(REDIS), 'sendCommand');
+    const line: Got[] = [];
+    const commands: number[] = [];
+    try {
+      for (const more of [1, 3]) {
+        for (let i = 0; i < more; i++) {
+          clock.advance(1);
+          const f = await fan();
+          await q.join(showId, f.id);
+          line.push((await connect(0, f)).got);
+        }
+        for (const got of line) got.queue.length = 0;
+        asked.mockClear();
+        await moved();
+        await until(() => line.every((got) => got.queue.length > 0));
+        commands.push(asked.mock.calls.length);
+      }
+    } finally {
+      asked.mockRestore();
+    }
+    expect(line.map((got) => got.queue[0].position)).toEqual([1, 2, 3, 4]);
+    expect(commands[1]).toBe(commands[0]);
+  });
+
+  it('sends the pass once per admission, not on every move', async () => {
+    const [inside, waiting] = [await fan(), await fan()];
+    const at = clock.now().getTime();
+    await redis.zadd(`admitted:${showId}`, at, inside.id);
+    await apps[0].get(QueueService).join(showId, waiting.id);
+    const a = await connect(0, inside);
+    const b = await connect(0, waiting);
+    const move = async () => {
+      const seen = b.got.queue.length;
+      await moved();
+      await until(() => b.got.queue.length > seen);
+      await quiet();
+    };
+    await move();
+    await move();
+    expect(a.got.admitted).toHaveLength(1);
+
+    // A later admission ends later, so it is a new pass.
+    await redis.zadd(`admitted:${showId}`, at + 1000, inside.id);
+    await move();
+    expect(a.got.admitted).toHaveLength(2);
+
+    // A second tab, or the same one after a reconnect, has not seen it yet.
+    const tab = await connect(0, inside);
+    await move();
+    expect(tab.got.admitted).toHaveLength(1);
+    expect(a.got.admitted).toHaveLength(2);
+  });
+
+  // The admit job drops a fan who gives no sign of life for two minutes.
+  it('counts a push as a sign of life, but revives nobody', async () => {
+    const [waiting, dropped] = [await fan(), await fan()];
+    const q = apps[0].get(QueueService);
+    for (const f of [waiting, dropped]) await q.join(showId, f.id);
+    await redis.zrem(`qhb:${showId}`, dropped.id);
+    const { got } = await connect(0, waiting);
+    await connect(0, dropped);
+    clock.advance(60_000);
+    await moved();
+    await until(() => got.queue.length > 0);
+    expect(await redis.zrange(`qhb:${showId}`, 0, -1, 'WITHSCORES')).toEqual([
+      waiting.id,
+      String(clock.now().getTime()),
+    ]);
+  });
+
+  it('survives a failed queue read and pushes on the next move', async () => {
+    const f = await fan();
+    const { got } = await connect(0, f);
+    await redis.zadd(`admitted:${showId}`, clock.now().getTime(), f.id);
+    const read = jest
+      .spyOn(apps[0].get<Redis>(REDIS), 'multi')
+      .mockImplementationOnce(() => {
+        // ioredis hangs the refused command on its error, arguments included.
+        throw Object.assign(new Error('boom'), { command: { args: [f.id] } });
+      });
     const logged = jest
       .spyOn(Logger.prototype, 'error')
       .mockImplementation(() => undefined);
     try {
-      await redis.publish('queue:moved', JSON.stringify({ showId }));
-      await until(() => b.got.admitted.length > 0);
-      expect(a.got.admitted).toEqual([]);
-      expect(logged).toHaveBeenCalled();
+      await moved();
+      await until(() => logged.mock.calls.length > 0);
+      expect(got.admitted).toEqual([]);
+      expect(JSON.stringify(logged.mock.calls)).toContain('boom');
       // A fan id in a log line ties a guest to their traffic; the log says what broke only.
-      expect(JSON.stringify(logged.mock.calls)).not.toContain(bad.id);
+      expect(JSON.stringify(logged.mock.calls)).not.toContain(f.id);
       // The replica is still alive and answers the next move.
       await redis.publish('queue:moved', 'not json');
-      await redis.publish('queue:moved', JSON.stringify({ showId }));
-      await until(() => b.got.admitted.length > 1);
+      await moved();
+      await until(() => got.admitted.length > 0);
     } finally {
-      me.mockRestore();
+      read.mockRestore();
+      logged.mockRestore();
+    }
+  });
+
+  it('stays quiet when the show ended before the push', async () => {
+    const f = await fan();
+    await redis.zadd(`admitted:${showId}`, clock.now().getTime(), f.id);
+    const { got } = await connect(0, f);
+    await db.show.update({
+      where: { id: showId },
+      data: { endedAt: clock.now() },
+    });
+    const logged = jest
+      .spyOn(Logger.prototype, 'error')
+      .mockImplementation(() => undefined);
+    try {
+      await moved();
+      await quiet();
+      expect(got.admitted).toEqual([]);
+      expect(logged).not.toHaveBeenCalled();
+    } finally {
       logged.mockRestore();
     }
   });
