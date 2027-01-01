@@ -44,8 +44,8 @@ gh workflow run load.yml --ref slice-5 -f fans=500
 ```
 
 Add `-f limits="caddy=0.25:128m redis=0.5:256m"` to try other CPU and memory limits than the
-server's. `machine.txt` of a run names the limits it had. Runs that count are kept in
-[results/](results/README.md).
+server's, and `-f api_ref=<full commit id>` to run the API of an older commit. `machine.txt` of a
+run names both. Runs that count are kept in [results/](results/README.md).
 
 | variable | default | meaning |
 | --- | --- | --- |

@@ -14,6 +14,9 @@ on:
       limits:
         description: Other CPU and memory limits than the server's, like caddy=0.25:128m redis=0.5:256m
         default: ""
+      api_ref:
+        description: Full id of an older commit to take the API from
+        default: ""
   # GitHub starts a workflow by hand only once it knows the file, and this one is not on main.
   push:
     branches: [slice-5]
@@ -28,6 +31,7 @@ defaults:
 
 env:
   FANS: ${{ inputs.fans || '50' }}
+  API_REF: ${{ inputs.api_ref }}
   COMPOSE_PROJECT_NAME: tonsale-local
   COMPOSE_FILE: deploy/docker-compose.prod.yml:deploy/docker-compose.local.yml
   K6_NO_USAGE_REPORT: "true"
@@ -41,6 +45,15 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
+
+      # An older API under today's limits, to tell a fix in the code from more room for a container.
+      - name: Take the API from another commit
+        if: inputs.api_ref
+        run: |
+          [[ $API_REF =~ ^[0-9a-f]{40}$ ]] || { echo "not a full commit id: $API_REF" >&2; exit 1; }
+          git fetch --depth 1 origin "$API_REF"
+          git restore --source "$API_REF" -- api
+
       - name: Get k6
         working-directory: ${{ runner.temp }}
         run: |
@@ -122,6 +135,7 @@ jobs:
         run: |
           {
             echo "commit $(git rev-parse HEAD)"
+            echo "api from ${API_REF:-the same commit}"
             echo "fans $FANS"
             echo "started $(date -u +%FT%TZ)"
             lscpu | grep -E 'Model name|^CPU\(s\)|Thread'
