@@ -1,0 +1,13 @@
+commit 28d565f1dcd8c3317637beeef4a1a679579aea8e
+fans 10000
+started 2027-01-01T20:38:54Z
+CPU(s):                                  4
+Model name:                              AMD EPYC 9V45 96-Core Processor
+Thread(s) per core:                      2
+               total        used        free      shared  buff/cache   available
+Mem:           15983        1469       11499          63        3424       14514
+7.0.0-1020-azure
+docker 28.0.4
+k6 v2.4.0 (commit/dd9395906d, go1.26.11, linux/amd64)
+nginx version: nginx/1.24.0 (Ubuntu)
+open files: here 65536, in a container 65536 65536

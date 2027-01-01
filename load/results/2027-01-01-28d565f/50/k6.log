@@ -1,0 +1,87 @@
+
+
+  █ THRESHOLDS 
+
+    errors
+    ✗ 'count<=0' count=2
+
+      {step:authorize}
+      ✓ 'count>=0' count=0
+
+      {step:confirm}
+      ✓ 'count>=0' count=0
+
+      {step:guest}
+      ✓ 'count>=0' count=0
+
+      {step:hold}
+      ✓ 'count>=0' count=0
+
+      {step:join}
+      ✓ 'count>=0' count=0
+
+      {step:map}
+      ✓ 'count>=0' count=0
+
+      {step:page}
+      ✓ 'count>=0' count=0
+
+      {step:pay}
+      ✓ 'count>=0' count=0
+
+      {step:queue}
+      ✓ 'count>=0' count=2
+
+      {step:socket}
+      ✓ 'count>=0' count=0
+
+
+  █ TOTAL RESULTS 
+
+    CUSTOM
+    abandoned......................: 11     0.061516/s
+    bought.........................: 34     0.190141/s
+    declined.......................: 3      0.016777/s
+    diff_lag.......................: avg=159.37ms med=213ms   p(95)=306ms    p(99)=332ms   min=4ms    max=333ms  
+    errors.........................: 2      0.011185/s
+      { step:authorize }...........: 0      0/s
+      { step:confirm }.............: 0      0/s
+      { step:guest }...............: 0      0/s
+      { step:hold }................: 0      0/s
+      { step:join }................: 0      0/s
+      { step:map }.................: 0      0/s
+      { step:page }................: 0      0/s
+      { step:pay }.................: 0      0/s
+      { step:queue }...............: 2      0.011185/s
+      { step:socket }..............: 0      0/s
+    hold_ms........................: avg=11.53ms  med=9.6ms   p(95)=23ms     p(99)=25.46ms min=8ms    max=26.19ms
+    not_admitted...................: 2      0.011185/s
+    pay_ms.........................: avg=5.97s    med=4.07s   p(95)=15.73s   p(99)=16.15s  min=2.29s  max=16.15s 
+    queue_wait.....................: avg=499.35ms med=465.5ms p(95)=953.14ms p(99)=1.01s   min=7ms    max=1.01s  
+
+    HTTP
+    http_req_duration..............: avg=5.14ms   med=3.51ms  p(95)=12.46ms  p(99)=20.68ms min=1.45ms max=28.83ms
+      { expected_response:true }...: avg=5.14ms   med=3.51ms  p(95)=12.46ms  p(99)=20.68ms min=1.45ms max=28.83ms
+    http_req_failed................: 0.00%  0 out of 733
+    http_reqs......................: 733    4.099217/s
+
+    EXECUTION
+    iteration_duration.............: avg=2m0s     med=2m0s    p(95)=2m0s     p(99)=2m0s    min=2m0s   max=2m0s   
+    iterations.....................: 50     0.279619/s
+    vus............................: 1      min=1        max=50
+    vus_max........................: 50     min=50       max=50
+
+    NETWORK
+    data_received..................: 2.4 MB 14 kB/s
+    data_sent......................: 242 kB 1.4 kB/s
+
+    WEBSOCKET
+    ws_connecting..................: avg=2.58ms   med=2.18ms  p(95)=4.33ms   p(99)=5.73ms  min=1.72ms max=6.45ms 
+    ws_msgs_received...............: 3591   20.082247/s
+    ws_msgs_sent...................: 400    2.236953/s
+    ws_session_duration............: avg=1m59s    med=1m59s   p(95)=1m59s    p(99)=1m59s   min=1m59s  max=1m59s  
+    ws_sessions....................: 50     0.279619/s
+
+
+
+time="2027-01-01T20:28:10Z" level=error msg="thresholds on metrics 'errors' have been crossed"
