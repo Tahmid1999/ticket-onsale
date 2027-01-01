@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -49,16 +47,11 @@ class _MyDataSectionState extends ConsumerState<MyDataSection> {
   }
 
   Future<_Outcome?> _download() async {
-    final sharing = ref.read(exportShareProvider);
+    final saver = ref.read(fileSaverProvider);
     final text = await ref.read(apiProvider).exportMe();
-    final folder = await sharing.folder();
-    final file = File('${folder.path}/my-ticket-data.json')
-      ..writeAsStringSync(text);
-    try {
-      return await sharing.share(file) ? _Outcome.saved : null;
-    } finally {
-      file.deleteSync();
-    }
+    return await saver.save('my-ticket-data.json', text)
+        ? _Outcome.saved
+        : null;
   }
 
   Future<_Outcome?> _delete() async {
