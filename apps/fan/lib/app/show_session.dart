@@ -17,6 +17,10 @@ import 'guest_socket.dart';
 
 const maxSeats = 6;
 
+// The server adds two minutes to a hold whose bank screen is still open; the rest is for
+// its sweep to run. A sheet closed sooner could cut off a payment that still counts.
+const _sheetGrace = Duration(minutes: 2, seconds: 30);
+
 enum NoticeKind {
   limit,
   unavailable,
@@ -31,6 +35,7 @@ enum NoticeKind {
   payDropped,
   checkouts,
   declined,
+  cardOffline,
 }
 
 class Notice {
@@ -136,9 +141,22 @@ class ShowSession extends ChangeNotifier {
     final state = checkout.state;
     if (state is! Paying) return;
     try {
-      if (await sheet.pay(state.payment.clientSecret)) await _cardDone();
+      final paid = await sheet.pay(
+        state.payment.clientSecret,
+        closesIn: checkout.remaining + _sheetGrace,
+      );
+      if (paid) await _cardDone();
     } on CardRefused catch (e) {
-      _say(Notice(NoticeKind.declined, reason: e.reason));
+      // Without a hold there is nothing left to try another card for.
+      _say(
+        checkout.state is NoHold
+            ? const Notice(NoticeKind.payDropped)
+            : Notice(NoticeKind.declined, reason: e.reason),
+      );
+    } on CardUnreachable {
+      if (checkout.state is! NoHold) {
+        _say(const Notice(NoticeKind.cardOffline));
+      }
     }
   });
 

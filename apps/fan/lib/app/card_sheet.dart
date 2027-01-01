@@ -8,12 +8,27 @@ class CardRefused implements Exception {
   final String? reason;
 }
 
+/// Stripe never answered, so nobody refused the card.
+class CardUnreachable implements Exception {
+  const CardUnreachable();
+}
+
+Exception cardFailure(LocalizedErrorMessage error) {
+  // The plugin gives a lost connection no code of its own. Only its raw message, which
+  // names the address it could not reach, sets it apart from a failed bank check.
+  if (error.message?.contains('api.stripe.com') ?? false) {
+    return const CardUnreachable();
+  }
+  return CardRefused(error.localizedMessage);
+}
+
 abstract interface class CardSheet {
   /// False in a build without a publishable key.
   bool get ready;
 
-  /// True when the card went through, false when the fan closed the sheet.
-  Future<bool> pay(String clientSecret);
+  /// True when the card went through, false when the sheet closed without a payment: by
+  /// the fan, or by itself after [closesIn].
+  Future<bool> pay(String clientSecret, {required Duration closesIn});
 }
 
 class StripeCardSheet implements CardSheet {
@@ -26,7 +41,7 @@ class StripeCardSheet implements CardSheet {
   bool get ready => publishableKey.startsWith('pk_test_');
 
   @override
-  Future<bool> pay(String clientSecret) async {
+  Future<bool> pay(String clientSecret, {required Duration closesIn}) async {
     try {
       Stripe.publishableKey = publishableKey;
       await Stripe.instance.applySettings();
@@ -36,11 +51,17 @@ class StripeCardSheet implements CardSheet {
           merchantDisplayName: 'Ticket on-sale',
         ),
       );
-      await Stripe.instance.presentPaymentSheet();
+      await Stripe.instance.presentPaymentSheet(
+        options: PaymentSheetPresentOptions(timeout: closesIn.inMilliseconds),
+      );
       return true;
     } on StripeException catch (e) {
-      if (e.error.code == FailureCode.Canceled) return false;
-      throw CardRefused(e.error.localizedMessage);
+      final error = e.error;
+      if (error.code == FailureCode.Canceled ||
+          error.code == FailureCode.Timeout) {
+        return false;
+      }
+      throw cardFailure(error);
     } on PlatformException catch (e) {
       throw CardRefused(e.message);
     }

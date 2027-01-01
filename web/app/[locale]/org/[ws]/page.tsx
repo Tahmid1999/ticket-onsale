@@ -9,6 +9,7 @@ import { DoorPanel } from '@/components/org/DoorPanel';
 import { OrdersTable } from '@/components/org/OrdersTable';
 import { PayoutPanel } from '@/components/org/PayoutPanel';
 import { ReconPanel } from '@/components/org/ReconPanel';
+import { SendBots } from '@/components/org/SendBots';
 import { StatementTable } from '@/components/org/StatementTable';
 import { SummaryTiles } from '@/components/org/SummaryTiles';
 import { OrgShell } from '@/components/org/ViewAsBanner';
@@ -44,6 +45,7 @@ function Body({ me }: { me: Me }) {
           <Link href={`/shows/${show.id}`}>
             {t('fanPage')}
           </Link>
+          {manages && show.status !== 'ended' && <SendBots key={show.id} showId={show.id} />}
         </div>
       )}
       {!show && !list.down && <p>{t('noShows')}</p>}

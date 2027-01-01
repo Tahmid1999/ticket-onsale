@@ -20,6 +20,7 @@ String noticeText(AppLocalizations l, Notice notice) {
     NoticeKind.passExpired => l.passExpired,
     NoticeKind.payDropped => l.payDropped,
     NoticeKind.checkouts => l.checkouts,
+    NoticeKind.cardOffline => l.cardOffline,
     NoticeKind.declined => l.declined(notice.reason ?? l.cardFailed),
   };
 }

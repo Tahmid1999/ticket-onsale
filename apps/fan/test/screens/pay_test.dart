@@ -75,6 +75,45 @@ void main() {
     await phone.close();
   });
 
+  testWidgets('a sheet that fails after the hold ran out is not a refusal', (
+    tester,
+  ) async {
+    final phone = await _paying(tester);
+    final sheet = Completer<bool>();
+    phone.card.answer = () => sheet.future;
+    await phone.tap(find.text('Pay €45.00'));
+    phone.server.fail(mineRoute, 404);
+    await phone.wait(const Duration(minutes: 6));
+    sheet.completeError(const CardRefused('Something went wrong.'));
+    await phone.settle();
+    expect(find.text(_dropped), findsOneWidget);
+    expect(find.textContaining('Something went wrong'), findsNothing);
+    await phone.close();
+  });
+
+  testWidgets('the sheet closes once even an extended hold is over', (
+    tester,
+  ) async {
+    final phone = await _paying(tester);
+    await phone.tap(find.text('Pay €45.00'));
+    final closesIn = phone.card.closings.single;
+    // Five minutes to pay, plus the two the server adds for a slow bank screen.
+    expect(closesIn, greaterThan(const Duration(minutes: 7)));
+    expect(closesIn, lessThan(const Duration(minutes: 8)));
+    await phone.close();
+  });
+
+  testWidgets('a lost connection in the sheet is said in the app language', (
+    tester,
+  ) async {
+    final phone = await _paying(tester);
+    phone.card.answer = () async => throw const CardUnreachable();
+    await phone.tap(find.text('Pay €45.00'));
+    expect(find.textContaining("didn't reach the payment"), findsOneWidget);
+    expect(find.text('Pay €45.00'), findsOneWidget);
+    await phone.close();
+  });
+
   testWidgets('coming back from the sheet does not lose the payment', (
     tester,
   ) async {
