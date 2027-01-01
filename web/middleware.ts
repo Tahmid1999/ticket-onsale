@@ -4,5 +4,6 @@ import { routing } from './src/i18n';
 export default createMiddleware(routing);
 
 export const config = {
-  matcher: '/((?!_next|.*\..*).*)',
+  // Two backslashes: JavaScript drops a single one, and then only "/" matches.
+  matcher: '/((?!_next|.*\\..*).*)',
 };
