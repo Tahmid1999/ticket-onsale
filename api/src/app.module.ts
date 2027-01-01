@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { APP_INTERCEPTOR } from '@nestjs/core';
-import { JwtService } from '@nestjs/jwt';
 import { CLOCK, SystemClock } from './clock';
 import { HealthController } from './health.controller';
 import { ShowsController } from './shows/shows.controller';
@@ -119,7 +118,6 @@ import { DoorService } from './door/door.service';
     LiveGateway,
     NaiveService,
     RaceService,
-    JwtService,
     { provide: RNG, useValue: Math.random },
     { provide: REDIS, useClass: AppRedis },
     { provide: CLOCK, useClass: SystemClock },
