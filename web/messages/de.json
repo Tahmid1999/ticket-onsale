@@ -196,7 +196,7 @@
       "download": "Meine Daten herunterladen",
       "delete": "Meine Daten löschen",
       "ask": "Deine Daten löschen?",
-      "warning": "Unbenutzte Tickets werden ungültig und aus diesem Browser entfernt. Bestelldaten bleiben unter einer zufälligen ID. Das lässt sich nicht rückgängig machen.",
+      "warning": "Unbenutzte Tickets werden ungültig und aus diesem Browser entfernt. Bestelldaten bleiben unter einer zufälligen ID. Ein Arbeitsbereich, den du erstellt hast, bleibt, bis seine 24 Stunden um sind. Das lässt sich nicht rückgängig machen.",
       "keep": "Behalten",
       "yes": "Ja, löschen",
       "saved": "Als my-ticket-data.json gespeichert.",

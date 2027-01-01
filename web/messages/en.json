@@ -196,7 +196,7 @@
       "download": "Download my data",
       "delete": "Delete my data",
       "ask": "Delete your data?",
-      "warning": "Unused tickets stop working and are removed from this browser. Order records stay under a random id. You cannot undo this.",
+      "warning": "Unused tickets stop working and are removed from this browser. Order records stay under a random id. A workspace you created stays until its 24 hours are over. You cannot undo this.",
       "keep": "Keep it",
       "yes": "Yes, delete it",
       "saved": "Saved as my-ticket-data.json.",
