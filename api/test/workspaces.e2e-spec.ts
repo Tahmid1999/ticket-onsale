@@ -7,6 +7,7 @@ import request from 'supertest';
 import { SweepSchedule } from '../src/holds/sweep.job';
 import { PayWorkers } from '../src/pay/pay-workers';
 import { StubTickerSchedule } from '../src/pay/stub-ticker.job';
+import { PurgeJob } from '../src/purge/purge.job';
 import { AdmitSchedule } from '../src/queue/admit.job';
 import { BotsWorker } from '../src/race/bots.job';
 import { bootApi, bootWorker, flushRedis, resetDb } from './helpers';
@@ -31,6 +32,21 @@ describe('visitor workspaces, shows and bots', () => {
   };
   const sold = (showId: string) =>
     db.seat.count({ where: { showId, status: 'sold' } });
+  // Every table with this text anywhere in one of its rows.
+  const tablesHolding = async (text: string) => {
+    const tables = await db.$queryRaw<{ name: string }[]>`
+      SELECT table_name AS name FROM information_schema.tables
+      WHERE table_schema = 'public' AND table_type = 'BASE TABLE'`;
+    const holding: string[] = [];
+    for (const { name } of tables) {
+      const [{ found }] = await db.$queryRawUnsafe<{ found: boolean }[]>(
+        `SELECT EXISTS (SELECT 1 FROM "${name}" t WHERE strpos(t::text, $1) > 0) AS found`,
+        text,
+      );
+      if (found) holding.push(name);
+    }
+    return holding.sort();
+  };
 
   beforeAll(async () => {
     process.env.PUBLIC_API_URL = API;
@@ -123,6 +139,25 @@ describe('visitor workspaces, shows and bots', () => {
     const res = await create({ template: 'club', title: 'W4' }).expect(429);
     expect(res.body.code).toBe('workspace_limit');
     await clearLimit();
+  });
+
+  it('keeps nothing the visitor typed, nor the hash of their address, after a day', async () => {
+    await clearLimit();
+    const res = await create({
+      template: 'club',
+      title: 'Ana marries Tom',
+    }).expect(201);
+    const where = { id: res.body.workspaceId as string };
+    expect(await tablesHolding('Ana marries Tom')).toContain('Show');
+    await db.workspace.update({
+      where,
+      data: { createdAt: new Date(Date.now() - 25 * 60 * MIN) },
+    });
+    await worker.get(PurgeJob).tick();
+    expect(await tablesHolding('Ana marries Tom')).toEqual([]);
+    const ws = await db.workspace.findUniqueOrThrow({ where });
+    expect(ws.purgedAt).not.toBeNull();
+    expect(ws.createdIpHash).toBeNull();
   });
 
   it('changes a tier price, bots fill only this workspace show, then sold tiers are locked', async () => {

@@ -63,7 +63,6 @@ export class PurgeJob {
   private purge(id: string, cutoff: Date) {
     const now = this.clock.now();
     return this.prisma.$transaction(async (tx) => {
-      const ws = await tx.workspace.findUniqueOrThrow({ where: { id } });
       const name = `purged-ws-${id.slice(-4)}`;
       // Checked again inside the transaction, so a row that changed since the scan is skipped.
       const moved = await tx.workspace.updateMany({
@@ -73,7 +72,7 @@ export class PurgeJob {
           purgedAt: null,
           createdAt: { lte: cutoff },
         },
-        data: { name, purgedAt: now },
+        data: { name, createdIpHash: null, purgedAt: now },
       });
       if (!moved.count) return false;
       const members = await tx.member.deleteMany({
@@ -86,6 +85,7 @@ export class PurgeJob {
       const scans = await tx.doorScan.deleteMany(ours);
       const devices = await tx.doorDevice.deleteMany(ours);
       const codes = await tx.doorCode.deleteMany(ours);
+      await tx.venue.updateMany({ ...ours, data: { name: 'purged venue' } });
       const shows = await tx.show.updateMany({
         where: { workspaceId: id },
         data: { title: 'purged show' },
@@ -96,7 +96,6 @@ export class PurgeJob {
         action: 'workspace.purge',
         entity: 'workspace',
         entityId: id,
-        before: { name: ws.name },
         after: {
           name,
           membersDeleted: members.count,

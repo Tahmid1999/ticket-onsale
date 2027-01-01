@@ -133,7 +133,8 @@ export class WorkspacesService implements OnApplicationShutdown {
         action: 'show.create',
         entity: 'show',
         entityId: show.id,
-        after: { template, title, startsAt },
+        // No title: nobody can edit this log, so the purge couldn't take it out again.
+        after: { template, startsAt },
       });
       return { workspaceId: ws.id, showId: show.id, memberId: member.id };
     }, TX_OPTIONS);
