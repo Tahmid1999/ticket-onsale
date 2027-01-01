@@ -3,6 +3,12 @@
 Many fans, one 500-seat show. Each fan is a guest who joins the queue, keeps a socket on the
 seat map, holds 1 to 4 seats, and either pays through the stub or walks away.
 
+A fan asks the API for what a browser tab asks for: the page's three reads, then the socket and
+the join together, then its place in the queue every 3 s until a push or a poll brings the pass.
+Two things differ. The socket opens as a WebSocket, where a browser starts with long polling and
+upgrades, which is a few requests more per fan. And a dropped socket counts as an error and is
+not opened again.
+
 ## Run it locally
 
 Needs k6 2.x, Docker and Node 22. Start the stack as described at the top of

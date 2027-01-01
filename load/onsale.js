@@ -12,6 +12,7 @@ import {
   PONG,
   socketUrl,
 } from './lib/socketio.js';
+import { waitForPass, within } from './lib/wait.js';
 
 const API_URL = (__ENV.API_URL || '').replace(/\/+$/, '');
 const SHOW_ID = __ENV.SHOW_ID;
@@ -22,7 +23,18 @@ const ABANDON = Number(__ENV.ABANDON || 0.1);
 // Long enough for the last fan to get through a queue that admits 50 a second.
 const WATCH = Number(__ENV.WATCH || Math.max(120, Math.ceil(FANS / 50) + 60));
 const NSP = '/live';
-const STEPS = ['guest', 'join', 'socket', 'queue', 'map', 'hold', 'pay', 'authorize', 'confirm'];
+const STEPS = [
+  'guest',
+  'page',
+  'socket',
+  'join',
+  'queue',
+  'map',
+  'hold',
+  'pay',
+  'authorize',
+  'confirm',
+];
 
 const queueWait = new Trend('queue_wait', true);
 const holdMs = new Trend('hold_ms', true);
@@ -69,16 +81,6 @@ export function setup() {
 const fail = (step, res) => errors.add(1, { step, status: String(res ? res.status : 0) });
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 
-function within(promise, ms) {
-  return new Promise((done) => {
-    const timer = setTimeout(done, ms);
-    promise.then((value) => {
-      clearTimeout(timer);
-      done(value);
-    });
-  });
-}
-
 // One guest's cookies. k6's own jar would not send the Secure cookie over local HTTP, so
 // each request gets an empty jar and the header is written here.
 function client() {
@@ -106,12 +108,29 @@ function client() {
   return { call, cookie };
 }
 
+// What the page asks for before it joins the queue (ShowFlow.tsx). 404 is "no hold yet".
+async function openPage(api) {
+  const answers = await Promise.all(
+    [`/shows/${SHOW_ID}`, `/tickets/mine?show=${SHOW_ID}`, `/holds/mine?show=${SHOW_ID}`].map(
+      (path) => api.call('GET', path, 'page'),
+    ),
+  );
+  const bad = answers.find((res) => res.status !== 200 && res.status !== 404);
+  if (bad) fail('page', bad);
+  return !bad;
+}
+
 function watchShow(cookie) {
   let ready;
   let admit;
-  let leaving = false;
+  let over = false;
   const joined = new Promise((done) => (ready = done));
   const admitted = new Promise((done) => (admit = done));
+  // One error per socket, whether it was refused, never got into the room or was dropped.
+  const lost = () => {
+    if (!over) fail('socket');
+    over = true;
+  };
   const ws = new WebSocket(socketUrl(API_URL), null, {
     headers: { Cookie: cookie },
     tags: { name: 'socket' },
@@ -122,35 +141,27 @@ function watchShow(cookie) {
     else if (f.type === 'open') ws.send(connectFrame(NSP));
     else if (f.type === 'connect') ws.send(eventFrame(NSP, 'watch', { showId: SHOW_ID }, 0));
     else if (f.type === 'ack') ready(true);
-    else if (f.type === 'error') fail('socket');
+    else if (f.type === 'error') lost();
     else if (f.type === 'event' && f.name === 'admitted') admit(f.data.pass);
     else if (f.type === 'event' && f.name === 'seats' && f.data.at !== undefined) {
       diffLag.add(Date.now() - new Date(f.data.at).getTime());
     }
   };
-  ws.onclose = () => {
-    if (!leaving) fail('socket');
-  };
+  ws.onclose = lost;
   ws.onerror = () => {};
+  within(joined, 15_000).then((ok) => ok || lost());
   const close = () => {
-    leaving = true;
+    over = true;
     if (ws.readyState === 1) ws.send(disconnectFrame(NSP));
     ws.close();
   };
-  return { joined, admitted, close };
+  return { admitted, close };
 }
 
-// The socket push is the normal way in; the poll covers a push that never came.
-async function waitForPass(api, socket, deadline) {
-  while (Date.now() < deadline) {
-    const pushed = await within(socket.admitted, Math.min(10_000, deadline - Date.now()));
-    if (pushed) return pushed;
-    const me = await api.call('GET', `/queue/${SHOW_ID}/me`, 'queue');
-    if (me.body.state === 'admitted') return me.body.pass;
-    if (me.status !== 200) fail('queue', me);
-    if (me.status === 404) return null;
-  }
-  return null;
+async function askQueue(api) {
+  const me = await api.call('GET', `/queue/${SHOW_ID}/me`, 'queue');
+  if (me.status !== 200) fail('queue', me);
+  return me;
 }
 
 async function holdSeats(api, pass) {
@@ -200,11 +211,14 @@ async function pay(api, holdId) {
 }
 
 async function buy(api, socket) {
-  if (!(await within(socket.joined, 15_000))) fail('socket');
   const joinedAt = Date.now();
   const join = await api.call('POST', `/queue/${SHOW_ID}/join`, 'join');
   if (join.status !== 201) return fail('join', join);
-  const pass = await waitForPass(api, socket, joinedAt + WATCH * 1000);
+  const pass = await waitForPass({
+    pushed: socket.admitted,
+    poll: () => askQueue(api),
+    deadline: joinedAt + WATCH * 1000,
+  });
   if (!pass) return notAdmitted.add(1);
   queueWait.add(Date.now() - joinedAt);
   const holdId = await holdSeats(api, pass);
@@ -220,6 +234,7 @@ export default async function () {
   const api = client();
   const guest = await api.call('POST', '/fans/me', 'guest', null, { 'x-bot-key': BOT_KEY });
   if (guest.status !== 201) return fail('guest', guest);
+  if (!(await openPage(api))) return;
   const socket = watchShow(api.cookie());
   try {
     await buy(api, socket);
