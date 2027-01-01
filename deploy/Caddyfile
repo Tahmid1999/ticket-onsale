@@ -1,4 +1,14 @@
 {
+	# Caddy logs the whole request with every error. Without the address and the headers that
+	# repeat it, the log still says what failed, but not who asked.
+	log {
+		format filter {
+			request>remote_ip delete
+			request>client_ip delete
+			request>headers delete
+		}
+	}
+
 	servers {
 		# Only the host's nginx reaches this port (127.0.0.1:8180 on the box) and it has
 		# already ended TLS. Trusting it keeps its X-Forwarded-For and -Proto, so the API
