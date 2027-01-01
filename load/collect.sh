@@ -39,6 +39,22 @@ machine() {
 }
 
 echo 'time,source,metric,value' > "$out"
+
+# One client per container for the whole run, asked through a pipe. Starting one counts against
+# the container's own CPU limit, and Redis has only 25 ms in every 100. Both clients end when the
+# pipe closes, so they stop with this script.
+trap : PIPE # a client that dies must not end the collector
+exec 3> >(docker exec -i "$pg" psql -U postgres -d tickets -At -F, >> "$out")
+exec 4> >(docker exec -i "$redis" redis-cli |
+  while IFS=: read -r key value; do
+    value=${value%$'\r'}
+    case $key in
+      at) at=$value ;;
+      instantaneous_ops_per_sec) echo "$at,redis,ops_per_sec,$value" ;;
+      connected_clients) echo "$at,redis,clients,$value" ;;
+    esac
+  done >> "$out")
+
 while true; do
   started=$SECONDS
   now=$(date +%s)
@@ -53,14 +69,11 @@ while true; do
       if ($3 ~ /KiB/) mem /= 1024
       printf "%s,%s,cpu_pct,%s\n%s,%s,mem_mib,%.1f\n", t, name, cpu, t, name, mem
     }' >> "$out"
-  docker exec "$pg" psql -U postgres -d tickets -At -F' ' -c \
-    "select count(*), count(*) filter (where wait_event_type = 'Lock')
-     from pg_stat_activity where datname = 'tickets'" |
-    awk -v t="$now" '{ printf "%s,postgres,connections,%s\n%s,postgres,lock_waits,%s\n", t, $1, t, $2 }' >> "$out"
-  docker exec "$redis" redis-cli info | tr -d '\r' |
-    awk -F: -v t="$now" '
-      $1 == "instantaneous_ops_per_sec" { print t ",redis,ops_per_sec," $2 }
-      $1 == "connected_clients" { print t ",redis,clients," $2 }' >> "$out"
+  echo "select $now, 'postgres', 'connections', count(*)
+    from pg_stat_activity where datname = 'tickets'
+    union all select $now, 'postgres', 'lock_waits', count(*)
+    from pg_stat_activity where datname = 'tickets' and wait_event_type = 'Lock';" >&3
+  printf 'echo at:%s\ninfo clients stats\n' "$now" >&4
   # docker stats itself takes a second or two.
   left=$((2 - (SECONDS - started)))
   if [ "$left" -gt 0 ]; then sleep "$left"; fi
