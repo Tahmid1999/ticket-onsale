@@ -9,6 +9,7 @@ import { PrismaService } from './prisma.service';
 import { AppRedis, REDIS } from './redis';
 import { FansController } from './fans/fans.controller';
 import { FansService } from './fans/fans.service';
+import { MyDataService } from './fans/my-data.service';
 import { AdmissionGuard } from './queue/admission.guard';
 import { AdmissionService } from './queue/admission.service';
 import { QueueController } from './queue/queue.controller';
@@ -87,6 +88,7 @@ import { DoorService } from './door/door.service';
     PrismaService,
     ShowsService,
     FansService,
+    MyDataService,
     QueueService,
     LedgerService,
     AuditService,

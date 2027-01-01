@@ -46,6 +46,12 @@ export function liveSocket() {
   return socket;
 }
 
+// The handshake tied the socket to a guest; once that guest is gone the next one reconnects.
+export function dropSocket() {
+  socket?.disconnect();
+  socket = undefined;
+}
+
 // A socket of the caller's own, closed with `disconnect()`. The race page opens one for both
 // of its maps instead of the tab's: a race viewer has no fan cookie yet, and the tab's socket
 // must be opened after POST /fans/me or a show page reached from there gets no queue pushes.

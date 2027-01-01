@@ -15,6 +15,9 @@ compose=(docker compose --env-file /srv/ticket-onsale/db.env -f "$root/deploy/do
 "${compose[@]}" run --rm --no-deps migrate
 "${compose[@]}" up -d --wait
 
+# git writes a changed Caddyfile as a new file, and a running container keeps the old one.
+"${compose[@]}" up -d --wait --force-recreate --no-deps caddy
+
 # The seed sells through the public URL, so it waits until that answers: nginx on the host,
 # then Caddy, then a replica. On a first deploy the A record may still be propagating.
 "${compose[@]}" run --rm --no-deps --entrypoint node seed -e '

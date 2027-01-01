@@ -183,12 +183,28 @@
   },
   "privacy": {
     "title": "Privacy",
-    "cookie": "One cookie of mine, <code>to_fan</code>. It holds a random guest id so your place in the queue, your seats and your tickets stay yours across reloads. It's strictly necessary, so there's no cookie banner.",
+    "cookie": "At most three cookies of mine. <code>to_fan</code> holds a random guest id for 24 hours, so your place in the queue, your seats and your tickets stay yours across reloads. <code>lb</code> keeps you on the same one of the two copies of my API. <code>to_org</code> comes only if you create or join a workspace: it remembers for 24 hours which member you are. All three are strictly necessary, so there's no cookie banner.",
     "identity": "No name, no email, no account. You show up as something like Guest 4821.",
-    "payments": "Payments run in Stripe test mode only, and no real card is ever charged. With the test stub there are no card details at all. Stripe processes card payments.",
+    "payments": "Payments run in Stripe test mode only, and no real card is ever charged. With the test stub there are no card details at all.",
     "stripeCookies": "When the card form opens, and only then, Stripe's own script loads and sets its cookies (such as __stripe_mid) for fraud checks. With the test stub it never loads.",
-    "device": "Your tickets are also kept in this browser's local storage, so they show when the ticket server can't be reached. Clearing site data removes them.",
-    "retention": "Not built yet: deleting guest data after 24 hours, and Download my data and Delete my data. They come in the next version (slice 2). Until then guest rows stay in the database."
+    "device": "Your tickets are also kept in this browser's local storage, so they show when the ticket server can't be reached. So is your choice of 3D or flat hall view. Clearing site data removes both. The admission pass from the queue stays in its tab until you close it.",
+    "retention": "After 24 hours an hourly job overwrites a guest's display name and the hash of their IP address. If you created a workspace, it wipes that too: its name, show title, venue, members, invite links and door scans. Orders, tickets and ledger rows stay under a random id, because sales records have to be kept.",
+    "rateLimit": "I store a hash of your IP address to limit what one address can do: 10 new guests an hour and 3 workspaces a day, for example. On my server the full address is only in the web server's log, which is deleted after about two weeks.",
+    "hosting": "The data is on one server in India that I run. Stripe processes card payments, in test mode. Vercel serves the website.",
+    "myData": {
+      "title": "Your data",
+      "download": "Download my data",
+      "delete": "Delete my data",
+      "ask": "Delete your data?",
+      "warning": "Unused tickets stop working and are removed from this browser. Order records stay under a random id. A workspace you created stays until its 24 hours are over. You cannot undo this.",
+      "keep": "Keep it",
+      "yes": "Yes, delete it",
+      "saved": "Saved as my-ticket-data.json.",
+      "deleted": "Your data is deleted.",
+      "nothing": "The ticket server has nothing stored for this browser.",
+      "paying": "A payment is running. Try again in a minute.",
+      "failed": "The ticket server did not answer. Try again."
+    }
   },
   "ops": {
     "title": "Ops view",
@@ -336,7 +352,7 @@
       "samples": {
         "title": "Try the scanner",
         "help": "Join the scanner app as Door {door, number}, then scan these simulated tickets or paste their text.",
-        "none": "No sample tickets for this show.",
+        "none": "No sample tickets yet. They appear once bots have bought tickets for this show.",
         "failed": "The sample tickets could not be loaded.",
         "seat": "{seat} · Door {door, number}",
         "qr": "QR code: {name}",
@@ -376,6 +392,12 @@
       "title": "View as",
       "help": "Lowers what you can see and do in this session. The API enforces it too.",
       "pick": "View as role"
+    },
+    "bots": {
+      "send": "Send 2,000 bots",
+      "sent": "{count, number} bots are on the way. They queue, pick seats and pay with simulated payments, so the totals fill up over the next minutes.",
+      "cooldown": "Bots can be sent once a minute. Try again shortly.",
+      "failed": "The bots could not be sent."
     },
     "tiles": {
       "label": "Totals for this show",
@@ -430,6 +452,21 @@
       "down": "The API did not answer. Trying again.",
       "empty": "No orders yet.",
       "more": "Show older orders"
+    },
+    "statement": {
+      "title": "Statement: real sales only",
+      "total": "Total",
+      "col": {
+        "show": "Show",
+        "gross": "Gross",
+        "vat": "VAT",
+        "noVat": "Sales without VAT",
+        "fee": "Fee",
+        "net": "Net",
+        "paidOut": "Paid out"
+      },
+      "down": "The API did not answer. Trying again.",
+      "empty": "No shows yet."
     },
     "audit": {
       "title": "Audit log",

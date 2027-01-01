@@ -5,9 +5,10 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Prisma, Provider } from '@prisma/client';
+import { type Hold, Prisma, Provider } from '@prisma/client';
 import { CLOCK, type Clock } from '../clock';
 import { PrismaService } from '../prisma.service';
+import { PURGED_FAN } from '../purge/purge.job';
 import { HoodBus } from '../seats/hood-bus';
 import { SeatEvents } from '../seats/seat-events';
 
@@ -78,9 +79,12 @@ export class HoldsService {
         // CLOCK, not SQL now(): a FixedClock test must control when the hold lapses.
         const heldUntil = new Date(this.clock.now().getTime() + show.holdMs);
         // The only thing that decides who gets a seat: status = 'free' in the WHERE.
+        // The share lock on the fan waits for an erase that is running and then sees it, so
+        // no hold outlives its guest.
         const won = await tx.$queryRaw<{ id: string }[]>`
           UPDATE "Seat" SET status = 'held', "holdId" = ${hold.id}, "heldUntil" = ${heldUntil}
           WHERE "showId" = ${showId} AND id = ANY(${seatIds}) AND status = 'free'
+            AND (SELECT "ipHash" FROM "Fan" WHERE id = ${fanId} FOR SHARE) <> ${PURGED_FAN.ipHash}
           RETURNING id`;
         if (won.length < seatIds.length) throw new SeatsTaken();
         await mark(showId, seatIds);
@@ -163,22 +167,33 @@ export class HoldsService {
       throw new ConflictException({ error: 'not_active' });
     }
     await this.events.run(async (tx, mark) => {
-      // Conditional on status so a hold that moved to paying meanwhile is not yanked back.
-      const moved = await tx.hold.updateMany({
-        where: { id: holdId, status: 'held' },
-        data: { status: 'released' },
-      });
-      if (moved.count === 0) throw new ConflictException({ error: 'paying' });
-      await tx.seat.updateMany({
-        where: { holdId, status: 'held' },
-        data: { status: 'free', holdId: null, heldUntil: null },
-      });
+      if (!(await this.free(tx, holdId))) {
+        throw new ConflictException({ error: 'paying' });
+      }
       await mark(hold.showId, hold.seatIds);
     });
-    await this.hood.emit({
+    await this.announceRelease(hold, hold.fan.displayName);
+  }
+
+  // Conditional on status so a hold that moved to paying meanwhile is not yanked back.
+  async free(tx: Prisma.TransactionClient, holdId: string) {
+    const moved = await tx.hold.updateMany({
+      where: { id: holdId, status: 'held' },
+      data: { status: 'released' },
+    });
+    if (moved.count === 0) return false;
+    await tx.seat.updateMany({
+      where: { holdId, status: 'held' },
+      data: { status: 'free', holdId: null, heldUntil: null },
+    });
+    return true;
+  }
+
+  announceRelease(hold: Hold, fan: string) {
+    return this.hood.emit({
       kind: 'hold.released',
       show: hold.showId,
-      detail: { fan: hold.fan.displayName, seats: hold.seatIds.length },
+      detail: { fan, seats: hold.seatIds.length },
     });
   }
 }

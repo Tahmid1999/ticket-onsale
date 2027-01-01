@@ -34,7 +34,15 @@ export type Summary = {
 
 export type OrgShow = { id: string; title: string; startsAt: string; status: string };
 
-export type StatementShow = { showId: string; title: string; grossCents: number; paidOutCents: number };
+export type StatementShow = {
+  showId: string;
+  title: string;
+  grossCents: number;
+  vatCents: number;
+  platformFeeCents: number;
+  netCents: number;
+  paidOutCents: number;
+};
 
 export type OrderRow = {
   id: string;
@@ -157,6 +165,8 @@ export const createInvite = (role: Role) => call<{ url: string }>('POST', '/org/
 export const changeRole = (id: string, role: Role) => call<unknown>('PATCH', `/org/members/${id}`, { role });
 
 export const setViewAs = (role: Role | null) => call<unknown>('POST', '/org/view-as', { role });
+
+export const sendBots = (showId: string) => call<{ count: number }>('POST', `/org/shows/${showId}/bots`);
 
 export const loseNextWebhook = () => call<unknown>('POST', '/org/demo/lose-next-webhook');
 
