@@ -1,4 +1,4 @@
-// k6 run -e API_URL=... -e SHOW_ID=... -e BOT_KEY=... load/onsale.js   (see README.md)
+// BOT_KEY=... k6 run -e API_URL=... -e SHOW_ID=... load/onsale.js   (see README.md)
 import exec from 'k6/execution';
 import http from 'k6/http';
 import { Counter, Trend } from 'k6/metrics';

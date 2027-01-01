@@ -5,7 +5,7 @@ seat map, holds 1 to 4 seats, and either pays through the stub or walks away.
 
 ## Run it locally
 
-Needs k6 1.x, Docker and Node 22. Start the stack as described at the top of
+Needs k6 2.x, Docker and Node 22. Start the stack as described at the top of
 `deploy/docker-compose.local.yml`, then, from the repo root:
 
 ```sh
@@ -52,4 +52,6 @@ k6 reads `BOT_KEY` from the environment; do not pass it with `-e`, and do not us
 - `collect.sh`: CPU and memory per container, Postgres connections and lock waits, Redis
   operations and clients.
 
-The queue entries of a removed show stay in Redis until the stack's volumes are dropped.
+`setup.mjs --clean` removes the show, its keys in Redis, and every bot guest made since the show
+went on sale from the address the run came from. Do not clean one show while another run from
+the same address is going: its waiting guests would go too.

@@ -15,10 +15,11 @@ export function assertSafeDatabase(url, iMeanIt) {
   }
 }
 
-// The API's own client, so this runs both from the repo and inside the API image.
+// The API's own packages, so this runs both from the repo and inside the API image.
+const fromApi = createRequire(new URL('../api/package.json', import.meta.url));
+
 export function openDb(url) {
-  const require = createRequire(new URL('../api/package.json', import.meta.url));
-  const { PrismaClient } = require('@prisma/client');
+  const { PrismaClient } = fromApi('@prisma/client');
   return new PrismaClient({ datasourceUrl: url });
 }
 
@@ -79,7 +80,13 @@ function clean(db, showId) {
       }
       const where = { showId };
       const intents = await tx.stubIntent.findMany({ where, select: { id: true } });
-      const fans = await tx.hold.findMany({ where, select: { fanId: true } });
+      // Most guests never get a seat, so only the address they share with those who did ties
+      // them to this run. A race's bots come from the worker's address and are left alone.
+      const addresses = await tx.fan.findMany({
+        where: { isBot: true, holds: { some: where } },
+        select: { ipHash: true },
+        distinct: ['ipHash'],
+      });
       const txns = await tx.ledgerEntry.findMany({
         where: { workspaceId: show.workspaceId },
         select: { txnId: true },
@@ -97,10 +104,12 @@ function clean(db, showId) {
       await tx.workspace.delete({ where: { id: show.workspaceId } });
       await tx.fan.deleteMany({
         where: {
-          id: { in: fans.map((f) => f.fanId) },
+          ipHash: { in: addresses.map((f) => f.ipHash) },
+          createdAt: { gte: show.onSaleAt },
           isBot: true,
           holds: { none: {} },
           orders: { none: {} },
+          naiveTickets: { none: {} },
         },
       });
     },
@@ -108,19 +117,38 @@ function clean(db, showId) {
   );
 }
 
+// The names are those in the API's queue/keys.ts, seats/seat-events.ts and live/diff.job.ts.
+async function forget(redis, showId) {
+  const keys = ['q', 'qhb', 'admitted', 'diff', 'diffat', 'diffv'];
+  await redis.del(keys.map((k) => `${k}:${showId}`));
+  await redis.srem('diff:shows', showId);
+}
+
+function envUrl(name, iMeanIt) {
+  const url = process.env[name];
+  if (!url) throw new Error(`${name} is not set`);
+  assertSafeDatabase(url, iMeanIt);
+  return url;
+}
+
 async function main(args) {
-  const url = process.env.DATABASE_URL;
-  if (!url) throw new Error('DATABASE_URL is not set');
-  assertSafeDatabase(url, args.includes('--i-mean-it'));
+  const iMeanIt = args.includes('--i-mean-it');
   const at = args.indexOf('--clean');
   const target = at < 0 ? null : args[at + 1];
   if (at >= 0 && !target) throw new Error('--clean needs the show id');
-  const db = openDb(url);
+  const db = openDb(envUrl('DATABASE_URL', iMeanIt));
+  const redis = target && new (fromApi('ioredis'))(envUrl('REDIS_URL', iMeanIt));
   try {
-    if (target) await clean(db, target);
-    else console.log(await create(db));
+    if (target) {
+      // Database first: a seat change committed after the keys went would bring them back.
+      await clean(db, target);
+      await forget(redis, target);
+    } else {
+      console.log(await create(db));
+    }
   } finally {
     await db.$disconnect();
+    redis?.disconnect();
   }
 }
 
