@@ -33,6 +33,16 @@ export const DEFAULT_TIMINGS: Record<ShowKind, Timings> = {
   },
 };
 
+export interface SeatMap {
+  v: number;
+  seats: (string | number)[][];
+}
+
+interface MapReads {
+  running: Promise<SeatMap>;
+  next?: Promise<SeatMap>;
+}
+
 export interface CreateShowInput {
   workspaceId: string;
   venueId: string;
@@ -63,6 +73,8 @@ export async function createShowIn(
 
 @Injectable()
 export class ShowsService {
+  private readonly mapReads = new Map<string, MapReads>();
+
   constructor(private readonly prisma: PrismaService) {}
 
   async createShow(input: CreateShowInput): Promise<Show> {
@@ -122,7 +134,27 @@ export class ShowsService {
     };
   }
 
-  async seatMap(id: string) {
+  // Everybody who is let in asks for the map at once, and each read keeps a database
+  // connection for a whole transaction, so fans share reads. Never one that is already
+  // running, though: it can be older than a change the fan's socket has just told about.
+  seatMap(id: string): Promise<SeatMap> {
+    const reads = this.mapReads.get(id);
+    if (!reads) return this.startMapRead(id);
+    const start = () => this.startMapRead(id);
+    return (reads.next ??= reads.running.then(start, start));
+  }
+
+  private startMapRead(id: string) {
+    const reads: MapReads = { running: this.readSeatMap(id) };
+    this.mapReads.set(id, reads);
+    const done = () => {
+      if (!reads.next) this.mapReads.delete(id);
+    };
+    void reads.running.then(done, done);
+    return reads.running;
+  }
+
+  private async readSeatMap(id: string): Promise<SeatMap> {
     // A snapshot read: under read committed a hold could commit between the two reads and
     // the client would get a version that does not match its seats.
     // Interactive, not the array form: only an interactive transaction takes a maxWait, and
