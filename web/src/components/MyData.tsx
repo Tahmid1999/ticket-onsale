@@ -48,7 +48,8 @@ export function MyData() {
     link.href = url;
     link.download = 'my-ticket-data.json';
     link.click();
-    URL.revokeObjectURL(url);
+    // Safari opens the file only after the click is over, so the address has to live on for a bit.
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
     return 'saved';
   }
 

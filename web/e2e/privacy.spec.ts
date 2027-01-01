@@ -45,6 +45,8 @@ test('download saves the JSON', async ({ page }) => {
   expect(file.suggestedFilename()).toBe('my-ticket-data.json');
   expect(JSON.parse(await readFile(await file.path(), 'utf8'))).toEqual(stored);
   await expect(page.getByRole('status')).toHaveText('Saved as my-ticket-data.json.');
+  // Safari opens the file only after the click is over, so its address has to work until then.
+  expect(await page.evaluate(async (url) => (await fetch(url)).ok, file.url())).toBe(true);
 });
 
 test('download with no guest says nothing is stored', async ({ page }) => {
