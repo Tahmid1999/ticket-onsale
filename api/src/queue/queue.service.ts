@@ -95,19 +95,26 @@ export class QueueService {
   async me(showId: string, fanId: string) {
     const show = await this.loadShow(showId);
     const now = this.clock.now().getTime();
-    const at = await this.admittedAt(showId, fanId);
+    // One MULTI: read one by one, a tick that moves the fan in between makes both the
+    // admission and the place come back empty, and a fan just let in is told to rejoin.
+    // XX: a member the job already dropped must rejoin, not be revived by a late poll.
+    const res = await this.redis
+      .multi()
+      .zscore(admittedKey(showId), fanId)
+      .zadd(qhbKey(showId), 'XX', now, fanId)
+      .zrank(qKey(showId), fanId)
+      .exec();
+    const at = res![0][1] as string | null;
+    const rank = res![2][1] as number | null;
     if (at !== null) {
-      if (now >= at + PASS_MS) {
+      if (now >= Number(at) + PASS_MS) {
         throw new NotFoundException('admission ended, join again');
       }
       return {
         state: 'admitted' as const,
-        pass: this.admission.sign(fanId, showId, new Date(at)),
+        pass: this.admission.sign(fanId, showId, new Date(Number(at))),
       };
     }
-    // XX: a member the job already dropped must rejoin, not be revived by a late poll.
-    await this.redis.zadd(qhbKey(showId), 'XX', now, fanId);
-    const rank = await this.redis.zrank(qKey(showId), fanId);
     if (rank === null) throw new NotFoundException('not in the queue');
     return {
       state: 'waiting' as const,
