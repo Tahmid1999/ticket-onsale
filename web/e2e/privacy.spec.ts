@@ -24,7 +24,7 @@ async function mock(page: Page, path: string, reply: Reply) {
 const saveTickets = (page: Page) =>
   page.evaluate(() => {
     localStorage.setItem('tickets:s1', '{"show":null,"tickets":[]}');
-    localStorage.setItem('seat-view', 'flat');
+    localStorage.setItem('hall:view', 'flat');
     sessionStorage.setItem('pass:s1', 'x');
   });
 
@@ -69,7 +69,7 @@ test('delete asks first, then clears the saved tickets', async ({ page }) => {
   await expect(page.getByRole('status')).toHaveText('Your data is deleted.');
   await expect(button).toBeFocused();
   expect(calls).toEqual(['DELETE']);
-  expect(await kept(page)).toEqual(['seat-view']);
+  expect(await kept(page)).toEqual(['hall:view']);
 });
 
 const failures: [string, Reply, 'alert' | 'status', string][] = [
@@ -86,7 +86,7 @@ for (const [name, reply, role, text] of failures) {
     await confirmDelete(page);
     // Next's route announcer is an alert too.
     await expect(page.getByRole(role).filter({ hasText: text })).toBeVisible();
-    expect(await kept(page)).toEqual(['pass:s1', 'seat-view', 'tickets:s1']);
+    expect(await kept(page)).toEqual(['hall:view', 'pass:s1', 'tickets:s1']);
   });
 }
 
