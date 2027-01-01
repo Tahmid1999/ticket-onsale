@@ -7,6 +7,7 @@ const TRENDS = [
   ['hold_ms', 'hold request (ms)'],
   ['pay_ms', 'pay to ticket (ms)'],
   ['diff_lag', 'socket diff lag (ms)'],
+  ['push_gap', 'between two queue pushes (ms)'],
 ];
 const COUNTS = [
   ['bought', 'fans who got tickets'],

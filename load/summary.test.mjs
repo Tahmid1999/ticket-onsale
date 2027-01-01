@@ -8,6 +8,7 @@ const k6 = {
   metrics: {
     queue_wait: { avg: 900, med: 800, 'p(95)': 2000, 'p(99)': 2500, max: 3000 },
     hold_ms: { values: { avg: 20, med: 15.4, 'p(95)': 60, 'p(99)': 90, max: 120 } },
+    push_gap: { avg: 1100, med: 1000, 'p(95)': 1800, 'p(99)': 2600, max: 4000 },
     sold_out_at: { min: 41250, max: 50000 },
     bought: { count: 44 },
     errors: { count: 2 },
@@ -34,6 +35,7 @@ test('keeps the highest sample of each source and metric', () => {
 test('builds the tables from the three inputs', () => {
   const out = summarize(k6, csv, check);
   assert.match(out, /\| hold request \(ms\) \| 15 \| 60 \| 90 \| 120 \|/);
+  assert.match(out, /\| between two queue pushes \(ms\) \| 1000 \| 1800 \| 2600 \| 4000 \|/);
   assert.match(out, /\| socket diff lag \(ms\) \| - \| - \| - \| - \|/);
   assert.match(out, /\| first sold out after \(s\) \| 41\.3 \|/);
   assert.match(out, /\| errors at hold \| 2 \|/);

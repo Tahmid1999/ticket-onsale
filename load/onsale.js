@@ -40,6 +40,7 @@ const queueWait = new Trend('queue_wait', true);
 const holdMs = new Trend('hold_ms', true);
 const payMs = new Trend('pay_ms', true);
 const diffLag = new Trend('diff_lag', true);
+const pushGap = new Trend('push_gap', true);
 const soldOutAt = new Trend('sold_out_at', true);
 const holdConflicts = new Counter('hold_conflicts');
 const bought = new Counter('bought');
@@ -124,6 +125,7 @@ function watchShow(cookie) {
   let ready;
   let admit;
   let over = false;
+  let pushedAt = 0;
   const joined = new Promise((done) => (ready = done));
   const admitted = new Promise((done) => (admit = done));
   // One error per socket, whether it was refused, never got into the room or was dropped.
@@ -143,7 +145,10 @@ function watchShow(cookie) {
     else if (f.type === 'ack') ready(true);
     else if (f.type === 'error') lost();
     else if (f.type === 'event' && f.name === 'admitted') admit(f.data.pass);
-    else if (f.type === 'event' && f.name === 'seats' && f.data.at !== undefined) {
+    else if (f.type === 'event' && f.name === 'queue') {
+      if (pushedAt) pushGap.add(Date.now() - pushedAt);
+      pushedAt = Date.now();
+    } else if (f.type === 'event' && f.name === 'seats' && f.data.at !== undefined) {
       diffLag.add(Date.now() - new Date(f.data.at).getTime());
     }
   };

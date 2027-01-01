@@ -17,10 +17,32 @@ if [ -z "$ids" ] || [ -z "$pg" ] || [ -z "$redis" ]; then
   exit 1
 fi
 
+cores=$(nproc)
+last=
+# The whole machine, and k6 if it runs here. /proc counts clock ticks since boot, so CPU is
+# the difference of two samples.
+machine() {
+  local pid this
+  pid=$(pgrep -xo k6)
+  this=$(awk -v cores="$cores" '
+    $1 == "cpu" { for (i = 2; i <= 9; i++) all += $i; busy = all - $5 - $6 }
+    $1 == "MemTotal:" { used = $2 }
+    $1 == "MemAvailable:" { used -= $2 }
+    $2 == "(k6)" { k6 = $14 + $15; rss = $24 * 4 }
+    END { printf "%.2f %.0f %.0f %.1f %.1f", all / cores, busy, k6, used / 1024, rss / 1024 }' \
+    /proc/stat /proc/meminfo ${pid:+"/proc/$pid/stat"})
+  echo "${last:-$this} $this" | awk -v t="$1" '$6 > $1 {
+    printf "%s,host,cpu_pct,%.1f\n%s,host,mem_mib,%s\n", t, ($7 - $2) / ($6 - $1) * 100, t, $9
+    if ($10 > 0) printf "%s,k6,cpu_pct,%.1f\n%s,k6,mem_mib,%s\n", t, ($8 - $3) / ($6 - $1) * 100, t, $10
+  }'
+  last=$this
+}
+
 echo 'time,source,metric,value' > "$out"
 while true; do
   started=$SECONDS
   now=$(date +%s)
+  machine "$now" >> "$out"
   # CPU is percent of one core; memory is turned into MiB.
   docker stats --no-stream --format '{{.Name}} {{.CPUPerc}} {{.MemUsage}}' $ids |
     awk -v t="$now" -v p="$project-" '{

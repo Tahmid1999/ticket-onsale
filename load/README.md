@@ -36,6 +36,13 @@ In Git Bash, put `MSYS_NO_PATHCONV=1` in front of the `$tool` commands.
 k6 reads `BOT_KEY` from the environment; do not pass it with `-e`, and do not use
 `--http-debug`, which would print it.
 
+`.github/workflows/load.yml` does all of this on a GitHub machine, with the server's nginx site
+in front of Caddy, and keeps what it measured as an artifact:
+
+```sh
+gh workflow run load.yml --ref slice-5 -f fans=500
+```
+
 | variable | default | meaning |
 | --- | --- | --- |
 | `FANS` | 50 | fans, one iteration and one socket each |
@@ -51,12 +58,16 @@ k6 reads `BOT_KEY` from the environment; do not pass it with `-e`, and do not us
 - `diff_lag`: from the commit of the oldest change in a seat update to its arrival, so the
   250 ms batching is included. Run k6 on a clock synced with the server, or it is off by
   the difference.
+- `push_gap`: between two queue positions pushed to the same waiting fan. The queue moves once
+  a second, so gaps well over 1 s, and short ones right after them, mean the API cannot keep up
+  with its sockets.
 - `sold_out_at`: when a fan first found no free seat. Abandoned seats stay held for 8 minutes.
 - `errors`, by step. The run fails if they exceed 1% of fans.
 - After the run, `check.mjs` reads the database: seats sold twice, payments with no ticket,
   sold seats with no ticket and the ledger sum must all be zero. Wait until `in_flight` is 0.
 - `collect.sh`: CPU and memory per container, Postgres connections and lock waits, Redis
-  operations and clients.
+  operations and clients. Also the whole machine, and k6 when it runs on the same one: if
+  either is full, the run says nothing about the app.
 
 `setup.mjs --clean` removes the show, its keys in Redis, and every bot guest made since the show
 went on sale from the address the run came from. Do not clean one show while another run from
