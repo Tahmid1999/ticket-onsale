@@ -12,7 +12,7 @@ on:
         description: Number of fans
         default: "50"
       limits:
-        description: Other CPU and memory limits than the server's, like caddy=1:1536m redis=0.5:256m
+        description: Other CPU and memory limits than the server's, like caddy=0.25:128m redis=0.5:256m
         default: ""
   # GitHub starts a workflow by hand only once it knows the file, and this one is not on main.
   push:
@@ -77,7 +77,7 @@ jobs:
 
       # A fan keeps up to three HTTP connections and one socket, all from one address.
       # On the server nginx keeps those and hands Caddy a few; without it they would all sit
-      # in Caddy, which has 128 MB.
+      # in Caddy and use up its memory.
       - name: Put the server's nginx site in front
         run: |
           mkdir out
