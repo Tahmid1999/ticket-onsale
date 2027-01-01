@@ -102,11 +102,26 @@ describe('visitor workspaces, shows and bots', () => {
       .set('Cookie', cookieOf(res))
       .expect(200);
     expect(me.body.role).toBe('owner');
-    // The connect worker isn't started here, so the job waits; it must exist with a test key.
-    if (process.env.STRIPE_SECRET_KEY?.startsWith('sk_test_')) {
-      expect(
-        await redis.exists(`bull:connect:connect-create-${workspaceId}`),
-      ).toBe(1);
+  });
+
+  it('queues the Stripe account with nothing about the visitor in the job', async () => {
+    const savedKey = process.env.STRIPE_SECRET_KEY;
+    process.env.STRIPE_SECRET_KEY = 'sk_test_e2e_only';
+    try {
+      const res = await create({ template: 'club', title: 'Queued' }).expect(
+        201,
+      );
+      const { workspaceId } = res.body;
+      // The connect worker isn't started here, so the job waits.
+      const data = await redis.hget(
+        `bull:connect:connect-create-${workspaceId}`,
+        'data',
+      );
+      expect(JSON.parse(data!)).toEqual({ workspaceId });
+    } finally {
+      if (savedKey === undefined) delete process.env.STRIPE_SECRET_KEY;
+      else process.env.STRIPE_SECRET_KEY = savedKey;
+      await clearLimit();
     }
   });
 

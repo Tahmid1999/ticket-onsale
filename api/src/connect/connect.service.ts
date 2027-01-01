@@ -15,7 +15,6 @@ export const connectConfigured = () =>
 function accountParams(
   workspaceId: string,
   acceptedAt: Date,
-  ip: string,
 ): Stripe.V2.Core.AccountCreateParams {
   return {
     // Stripe refuses a recipient configuration without one; visitors give no email.
@@ -25,8 +24,10 @@ function accountParams(
       country: 'de',
       entity_type: 'individual',
       attestations: {
+        // Stripe wants an address here. The organizer is its test person, so the visitor's
+        // own stays out of it.
         terms_of_service: {
-          account: { date: acceptedAt.toISOString(), ip },
+          account: { date: acceptedAt.toISOString(), ip: '127.0.0.1' },
         },
       },
       individual: {
@@ -84,7 +85,7 @@ export class ConnectService {
     return ws.stripeAccountId;
   }
 
-  async create(workspaceId: string, ip?: string): Promise<string> {
+  async create(workspaceId: string): Promise<string> {
     const stripe = this.client();
     const ws = await this.prisma.workspace.findUniqueOrThrow({
       where: { id: workspaceId },
@@ -95,13 +96,9 @@ export class ConnectService {
     let id = ws.stripeAccountId;
     if (!id) {
       // A retry must send the same body under the same key, or Stripe refuses it, so the
-      // terms date is the workspace's creation (when the visitor accepted), not now.
+      // terms date is the workspace's creation, not now.
       const acct = await stripe.v2.core.accounts.create(
-        accountParams(
-          workspaceId,
-          ws.createdAt,
-          ip?.replace(/^::ffff:/, '') || '127.0.0.1',
-        ),
+        accountParams(workspaceId, ws.createdAt),
         { idempotencyKey: `acct:ws:${workspaceId}` },
       );
       id = acct.id;

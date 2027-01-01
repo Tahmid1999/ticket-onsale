@@ -84,7 +84,7 @@ function world(ws: Partial<Ws> = {}) {
 describe('ConnectService', () => {
   it('creates the account with exactly the agreed params', async () => {
     const { stripe, service, row } = world();
-    expect(await service.create('ws1', '203.0.113.7')).toBe('acct_1');
+    expect(await service.create('ws1')).toBe('acct_1');
 
     expect(stripe.v2.core.accounts.create).toHaveBeenCalledTimes(1);
     expect(stripe.v2.core.accounts.create.mock.calls[0]).toEqual([
@@ -96,7 +96,7 @@ describe('ConnectService', () => {
           entity_type: 'individual',
           attestations: {
             terms_of_service: {
-              account: { date: '2026-12-01T10:00:00.000Z', ip: '203.0.113.7' },
+              account: { date: '2026-12-01T10:00:00.000Z', ip: '127.0.0.1' },
             },
           },
           individual: {
@@ -150,33 +150,18 @@ describe('ConnectService', () => {
     });
   });
 
-  it('records a fixed ip when the creator ip is missing, and unwraps mapped IPv4', async () => {
-    const a = world();
-    await a.service.create('ws1');
-    const b = world();
-    await b.service.create('ws1', '::ffff:198.51.100.4');
-    const ipOf = (w: ReturnType<typeof world>) =>
-      (
-        w.stripe.v2.core.accounts.create.mock.calls[0] as unknown as [
-          Stripe.V2.Core.AccountCreateParams,
-        ]
-      )[0].identity!.attestations!.terms_of_service!.account!.ip;
-    expect(ipOf(a)).toBe('127.0.0.1');
-    expect(ipOf(b)).toBe('198.51.100.4');
-  });
-
   it('a replayed job creates no second account', async () => {
     const done = world({
       stripeAccountId: 'acct_1',
       accountStatus: 'restricted',
     });
-    expect(await done.service.create('ws1', '203.0.113.7')).toBe('acct_1');
+    expect(await done.service.create('ws1')).toBe('acct_1');
     expect(done.stripe.v2.core.accounts.create).not.toHaveBeenCalled();
     expect(done.stripe.accounts.createExternalAccount).not.toHaveBeenCalled();
 
     // Died after the id was stored but before the bank was added: finish, don't recreate.
     const half = world({ stripeAccountId: 'acct_1' });
-    await half.service.create('ws1', '203.0.113.7');
+    await half.service.create('ws1');
     expect(half.stripe.v2.core.accounts.create).not.toHaveBeenCalled();
     expect(half.stripe.accounts.createExternalAccount).toHaveBeenCalledTimes(1);
     expect(half.row.accountStatus).toBe('restricted');
@@ -185,8 +170,8 @@ describe('ConnectService', () => {
     // so Stripe hands back the first account instead of refusing or making another.
     const lost = world();
     lost.prisma.workspace.update.mockRejectedValueOnce(new Error('db down'));
-    await expect(lost.service.create('ws1', '203.0.113.7')).rejects.toThrow();
-    await lost.service.create('ws1', '203.0.113.7');
+    await expect(lost.service.create('ws1')).rejects.toThrow();
+    await lost.service.create('ws1');
     const calls = lost.stripe.v2.core.accounts.create.mock.calls;
     expect(calls).toHaveLength(2);
     expect(calls[1]).toEqual(calls[0]);
@@ -222,7 +207,7 @@ describe('ConnectJob', () => {
   it('create schedules a refresh 5 s later', async () => {
     const { service } = world();
     await new ConnectJob(service, new FixedClock()).run(
-      job(CONNECT_CREATE, { workspaceId: 'ws1', ip: '203.0.113.7' }),
+      job(CONNECT_CREATE, { workspaceId: 'ws1' }),
     );
     expect(add).toHaveBeenCalledWith(
       CONNECT_REFRESH,
