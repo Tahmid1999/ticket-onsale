@@ -199,9 +199,10 @@ came late, again on a slower machine: an Intel Xeon 8370C, the two runs without 
 
 At 10,000 fans the machine is full for the first two and a half minutes: all 4 cores at 100%, and k6
 alone takes a little more than one of them. Nearly every live connection came late: half of them took
-longer than 12 to 17 seconds to open. Those fans went on with the question every 3 seconds, and
-everyone who started was let in. How far the server gets at 10,000 with the fans on another machine,
-these runs cannot say.
+longer than 12 to 17 seconds to open. Seat changes reached the fans 15, 39 and 15 seconds late
+(median); with 2,000 fans it was 0.3. Fans without a live connection went on with the question every
+3 seconds, and everyone who started was let in. How far the server gets at 10,000 with the fans on
+another machine, these runs cannot say.
 
 In the second run at 10,000 a hold, a payment or a read of the seat map waited 5 seconds for a free
 database connection and gave up, 201 times. Every seat change of a show takes its turn on one row, and
