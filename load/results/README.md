@@ -75,3 +75,28 @@ seconds, and a POST that Caddy sends at that moment is lost.
 
 The two runs at 5,000 fans had the same code and different CPUs: a Xeon 6975P-C in the first, an
 EPYC 7763 in the second.
+
+## 2 January 2027, `5804d53`: Caddy keeps its connections
+
+Caddy now keeps up to 1,000 idle connections open per API server instead of 32. It closes them
+after 3 seconds, before the API does.
+
+| fans | requests | failed | errors | hold p95 | queue wait p95 | longest line, api1 / api2 | turned away | connections opened | seats sold | sold twice | paid, no ticket |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [5,000, first run](2027-01-02-5804d53/5000-1/summary.md) | 52,866 | 0 | 1,347 | 9.3 s | 34.1 s | 512 / 512 | 26,297 | 11,605 | 447 | 0 | 0 |
+| [5,000, second run](2027-01-02-5804d53/5000-2/summary.md) | 59,950 | 0 | 547 | 5.8 s | 36.4 s | 513 / 512 | 12,804 | 9,878 | 452 | 0 | 0 |
+| [5,000, third run](2027-01-02-5804d53/5000-3/summary.md) | 40,761 | 4,681 (11%) | 4,545 | 6.8 s | 14.6 s | 512 / 512 | 7,266 | 7,301 | 411 | 0 | 0 |
+| [5,000, fourth run](2027-01-02-5804d53/5000-4/summary.md) | 68,683 | 0 | 0 | 1.9 s | 38.5 s | 303 / 365 | 0 | 7,163 | 434 | 0 | 0 |
+| [10,000](2027-01-02-5804d53/10000/summary.md) | 76,280 | 5,478 (7%) | 10,849 | 15.9 s | 46.7 s | 512 / 513 | 156,985 | 11,782 | 365 | 0 | 0 |
+
+It helped and was not enough. In three of the four runs at 5,000 fans no request failed at all, but
+in two of them the line still filled up and live connections were refused. Only the fourth run
+never filled it. Its CPU was faster: k6 took 1.8 cores there and 2.4 to 2.7 in the others.
+
+The third run shows how bad a full line can get. Caddy's health check has to stand in it too. When
+it got no answer within 3 seconds, Caddy took both API servers for dead, and for 7 seconds every
+request got an error. The log line of that check is cut off. What points to it is the time, both
+lines being full just then, and that Caddy has no other way here to mark a server as down.
+
+The CPUs were an EPYC 7763, two times an EPYC 9V74 and an EPYC 9V45, and an EPYC 7763 at 10,000.
+There k6 took 3.8 of the 4 cores.

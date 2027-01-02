@@ -1,0 +1,85 @@
+[32m[Nest] 1  - [39m01/02/2027, 5:32:59 AM [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mAppModule dependencies initialized[39m[38;5;3m +72ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[WebSocketsController] [39m[32mLiveGateway subscribed to the "watch" message[39m[38;5;3m +15ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mHealthController {/health}:[39m[38;5;3m +2ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/health, GET} route[39m[38;5;3m +3ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mShowsController {/shows}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/shows/demo, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/shows/:id, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/shows/:id/seats, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mFansController {/fans}:[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/fans/me, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/fans/me/export, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/fans/me, DELETE} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mQueueController {/queue}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/queue/:showId/join, POST} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/queue/:showId/me, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mStubController {/stub}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/stub/intents/:id/authorize, POST} route[39m[38;5;3m +2ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mHoldsController {/}:[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/shows/:id/holds, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/holds/mine, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/holds/:id, DELETE} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mTicketsController {/tickets}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/tickets/public-key, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/tickets/mine, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mPayController {/holds}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/holds/:id/pay, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/holds/:id/confirmed, POST} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mWebhookController {/stripe}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/stripe/webhook, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mNaiveController {/naive}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/naive/shows/:id/holds, POST} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/naive/holds/:id/pay, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mRaceController {/race}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/race, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/race/current, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mOpsController {/ops}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/ops/shows, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/ops/shows/:id/sales, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/ops/holds, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/ops/webhooks, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/ops/ledger, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/ops/races, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/ops/login, POST} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/ops/me, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/ops/race/reset, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/ops/rollover, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mHoodController {/hood}:[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/hood/stream, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mMembersController {/org}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/invites, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/join, POST} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/members/:id, PATCH} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/view-as, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/members, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/me, GET} route[39m[38;5;3m +2ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mWorkspacesController {/org}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/workspaces, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/shows/:id/prices, PATCH} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/shows/:id/bots, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mRefundsController {/org}:[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/orders/:id/refund, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mPayoutsController {/org}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/shows/:id/payout, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mReconController {/org}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/demo/lose-next-webhook, POST} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/recon/run, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/recon/latest, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mDashboardController {/org}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/shows, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/shows/:id/summary, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/shows/:id/orders, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/audit, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/statement, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mDoorController {/door}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/door/lookup, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/door/join, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/door/manifest, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/door/batch, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mDoorOrgController {/org/shows/:id}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/shows/:id/door-code, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/shows/:id/doors, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/shows/:id/sample-tickets, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/shows/:id/devices/:deviceId/revoke, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 5:33:00 AM [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +176ms[39m
