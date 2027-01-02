@@ -50,3 +50,28 @@ Two more runs with one thing set back, to see what each change did:
 The queue waits are longer than before because now nearly everybody gets in, and the show admits
 50 fans a second. From 5,000 fans on the machine was full: k6 alone took up to 2.8 of the 4
 cores, and 3.9 at 10,000. Those rows say as much about the test machine as about the app.
+
+## 2 January 2027, `123a105`: why live connections are refused
+
+The same app as `8d95250`. Only `collect.sh` changed: it now also counts the connections that wait
+for each API server.
+
+| fans | requests | failed | errors | hold p95 | queue wait p95 | longest line, api1 / api2 | turned away | connections opened | seats sold | sold twice | paid, no ticket |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [3,500](2027-01-02-123a105/3500/summary.md) | 33,406 | 0 | 0 | 2.1 s | 10.5 s | 210 / 165 | 0 | 6,046 | 467 | 0 | 0 |
+| [5,000, first run](2027-01-02-123a105/5000-1/summary.md) | 68,254 | 0 | 0 | 2.0 s | 38.3 s | 336 / 372 | 0 | 8,249 | 449 | 0 | 0 |
+| [5,000, second run](2027-01-02-123a105/5000-2/summary.md) | 46,579 | 16 | 2,550 | 8.4 s | 26.1 s | 512 / 512 | 48,904 | 15,830 | 456 | 0 | 0 |
+
+New connections wait in a line until the API takes them. Node takes one each time it goes round
+its loop, so a busy API takes them slowly. The line is full at 512. After that Linux ignores new
+attempts, and Caddy gives up on one after 3 seconds.
+
+Only live connections are refused this way. Each of them needs a new connection, while a plain
+request can use one that is already open. But Caddy kept no more than 32 open per API server, so
+plain requests stood in the same line: 15,830 connections for 5,000 fans.
+
+The 16 failed requests are a different fault. The API hangs up on a connection after 5 idle
+seconds, and a POST that Caddy sends at that moment is lost.
+
+The two runs at 5,000 fans had the same code and different CPUs: a Xeon 6975P-C in the first, an
+EPYC 7763 in the second.
