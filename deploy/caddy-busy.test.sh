@@ -23,7 +23,11 @@ for api in api1 api2; do
       let wait = 0;
       const server = require("http").createServer((req, res) => {
         if (req.url === "/be-busy") wait = 8000;
-        if (req.url === "/die") server.close();
+        if (req.url === "/die") {
+          server.close();
+          // close() leaves busy connections open, and the health check would go on over one of them.
+          server.closeAllConnections();
+        }
         if (req.url !== "/health") return res.end("ok");
         setTimeout(() => res.end("ok"), wait);
       });
