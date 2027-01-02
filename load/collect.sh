@@ -67,6 +67,17 @@ doors() {
   done <<< "$apis"
 }
 
+# Docker's own program hands every connection on to Caddy. It quits for good when it runs out of
+# open files. Linux before 6.2 says 0 for how many it has.
+port=$(docker port "$(of_service caddy)" 80/tcp)
+proxy=$(pgrep -f "docker-proxy .*-host-port ${port##*:} ")
+forwarder() {
+  [ -d "/proc/$proxy/fd" ] || return
+  printf '%s,docker-proxy,open_files,%s\n' "$1" "$(stat -c %s "/proc/$proxy/fd")"
+  awk -v t="$1" '/^Max open files/ { printf "%s,docker-proxy,open_files_max,%s\n", t, $4 }' \
+    "/proc/$proxy/limits"
+}
+
 echo 'time,source,metric,value' > "$out"
 
 # One client per container for the whole run, asked through a pipe. Starting one counts against
@@ -89,6 +100,7 @@ while true; do
   now=$(date +%s)
   machine "$now" >> "$out"
   doors "$now" >> "$out"
+  forwarder "$now" >> "$out"
   # CPU is percent of one core; memory is turned into MiB.
   docker stats --no-stream --format '{{.Name}} {{.CPUPerc}} {{.MemUsage}}' $ids |
     awk -v t="$now" -v p="$project-" '{
