@@ -1,0 +1,50 @@
+1:C 02 Jan 2027 05:02:12.949 # WARNING Memory overcommit must be enabled! Without it, a background save or replication may fail under low memory condition. Being disabled, it can also cause failures without low memory condition, see https://github.com/jemalloc/jemalloc/issues/1328. To fix this issue add 'vm.overcommit_memory = 1' to /etc/sysctl.conf and then reboot or run the command 'sysctl vm.overcommit_memory=1' for this to take effect.
+1:C 02 Jan 2027 05:02:12.949 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+1:C 02 Jan 2027 05:02:12.949 * Redis version=7.4.12, bits=64, commit=00000000, modified=0, pid=1, just started
+1:C 02 Jan 2027 05:02:12.949 * Configuration loaded
+1:M 02 Jan 2027 05:02:12.949 * monotonic clock: POSIX clock_gettime
+1:M 02 Jan 2027 05:02:12.950 * Running mode=standalone, port=6379.
+1:M 02 Jan 2027 05:02:12.950 * Server initialized
+1:M 02 Jan 2027 05:02:12.950 * Creating AOF base file appendonly.aof.1.base.rdb on server start
+1:M 02 Jan 2027 05:02:12.950 * Creating AOF incr file appendonly.aof.1.incr.aof on server start
+1:M 02 Jan 2027 05:02:12.950 * Ready to accept connections tcp
+1:M 02 Jan 2027 05:03:13.059 * 10000 changes in 60 seconds. Saving...
+1:M 02 Jan 2027 05:03:13.061 * Background saving started by pid 90
+90:C 02 Jan 2027 05:03:13.075 * DB saved on disk
+90:C 02 Jan 2027 05:03:13.075 * Fork CoW for RDB: current 1 MB, peak 1 MB, average 1 MB
+1:M 02 Jan 2027 05:03:13.162 * Background saving terminated with success
+1:M 02 Jan 2027 05:04:14.084 * 10000 changes in 60 seconds. Saving...
+1:M 02 Jan 2027 05:04:14.084 * Background saving started by pid 160
+160:C 02 Jan 2027 05:04:14.109 * DB saved on disk
+160:C 02 Jan 2027 05:04:14.109 * Fork CoW for RDB: current 1 MB, peak 1 MB, average 1 MB
+1:M 02 Jan 2027 05:04:14.185 * Background saving terminated with success
+1:M 02 Jan 2027 05:05:15.047 * 10000 changes in 60 seconds. Saving...
+1:M 02 Jan 2027 05:05:15.048 * Background saving started by pid 233
+233:C 02 Jan 2027 05:05:15.056 * DB saved on disk
+233:C 02 Jan 2027 05:05:15.056 * Fork CoW for RDB: current 1 MB, peak 1 MB, average 1 MB
+1:M 02 Jan 2027 05:05:15.148 * Background saving terminated with success
+1:M 02 Jan 2027 05:06:16.029 * 10000 changes in 60 seconds. Saving...
+1:M 02 Jan 2027 05:06:16.029 * Background saving started by pid 313
+313:C 02 Jan 2027 05:06:16.038 * DB saved on disk
+313:C 02 Jan 2027 05:06:16.038 * Fork CoW for RDB: current 1 MB, peak 1 MB, average 1 MB
+1:M 02 Jan 2027 05:06:16.130 * Background saving terminated with success
+1:M 02 Jan 2027 05:07:17.019 * 10000 changes in 60 seconds. Saving...
+1:M 02 Jan 2027 05:07:17.020 * Background saving started by pid 384
+384:C 02 Jan 2027 05:07:17.029 * DB saved on disk
+384:C 02 Jan 2027 05:07:17.029 * Fork CoW for RDB: current 1 MB, peak 1 MB, average 1 MB
+1:M 02 Jan 2027 05:07:17.120 * Background saving terminated with success
+1:M 02 Jan 2027 05:08:18.074 * 10000 changes in 60 seconds. Saving...
+1:M 02 Jan 2027 05:08:18.074 * Background saving started by pid 456
+456:C 02 Jan 2027 05:08:18.084 * DB saved on disk
+456:C 02 Jan 2027 05:08:18.085 * Fork CoW for RDB: current 1 MB, peak 1 MB, average 1 MB
+1:M 02 Jan 2027 05:08:18.176 * Background saving terminated with success
+1:M 02 Jan 2027 05:09:19.037 * 10000 changes in 60 seconds. Saving...
+1:M 02 Jan 2027 05:09:19.038 * Background saving started by pid 529
+529:C 02 Jan 2027 05:09:19.048 * DB saved on disk
+529:C 02 Jan 2027 05:09:19.048 * Fork CoW for RDB: current 1 MB, peak 1 MB, average 1 MB
+1:M 02 Jan 2027 05:09:19.138 * Background saving terminated with success
+1:M 02 Jan 2027 05:10:20.018 * 10000 changes in 60 seconds. Saving...
+1:M 02 Jan 2027 05:10:20.019 * Background saving started by pid 601
+601:C 02 Jan 2027 05:10:20.029 * DB saved on disk
+601:C 02 Jan 2027 05:10:20.029 * Fork CoW for RDB: current 1 MB, peak 1 MB, average 1 MB
+1:M 02 Jan 2027 05:10:20.120 * Background saving terminated with success
