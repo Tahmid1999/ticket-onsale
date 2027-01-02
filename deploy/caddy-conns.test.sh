@@ -1,7 +1,7 @@
 #!/bin/bash
 # Runs the real Caddyfile in front of a small server and counts the connections Caddy opens.
-# A busy API takes new connections slowly and only 511 can wait, so plain requests have to
-# share open ones. If they don't, the fans' live connections are turned away.
+# A busy API takes new connections slowly, and the line for them has an end. So plain requests
+# have to share open ones. If they don't, the fans' live connections wait longer or are turned away.
 # Needs Docker: bash deploy/caddy-conns.test.sh
 set -euo pipefail
 export MSYS_NO_PATHCONV=1 # Git Bash on Windows would rewrite the container paths
