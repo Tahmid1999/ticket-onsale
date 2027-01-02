@@ -30,5 +30,13 @@
 		flush_interval -1
 		# One address, the fan's: the API trusts one hop and reads the last entry.
 		header_up X-Forwarded-For {client_ip}
+		transport http {
+			# A busy API takes new connections slowly and only 511 can wait. Plain requests
+			# reuse open ones, which leaves that line to the fans' live connections.
+			keepalive_idle_conns_per_host 1000
+			# The API hangs up after 5 idle seconds. Caddy has to be first: a POST on a
+			# connection that has just been closed is lost, and the fan gets a 502.
+			keepalive 3s
+		}
 	}
 }
