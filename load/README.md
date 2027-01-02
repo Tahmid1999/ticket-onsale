@@ -70,8 +70,9 @@ run names both. Runs that count are kept in [results/](results/README.md).
 - After the run, `check.mjs` reads the database: seats sold twice, payments with no ticket,
   sold seats with no ticket and the ledger sum must all be zero. Wait until `in_flight` is 0.
 - `collect.sh`: CPU and memory per container, Postgres connections and lock waits, Redis
-  operations and clients. Also the whole machine, and k6 when it runs on the same one: if
-  either is full, the run says nothing about the app.
+  operations and clients, connections waiting for each API server and those turned away. Also
+  the whole machine, and k6 when it runs on the same one: if either is full, the run says
+  nothing about the app.
 
 `setup.mjs --clean` removes the show, its keys in Redis, and every bot guest made since the show
 went on sale from the address the run came from. Do not clean one show while another run from

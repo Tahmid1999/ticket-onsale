@@ -38,6 +38,35 @@ machine() {
   last=$this
 }
 
+# New connections wait in a queue of the kernel until the API takes them, and Node takes one per
+# turn of its event loop. When the queue is full Linux ignores new ones: the third row counts that.
+apis=$(for s in api1 api2; do echo "$s $(docker inspect -f '{{.State.Pid}}' "$(of_service "$s")")"; done)
+doors() {
+  local name pid
+  while read -r name pid; do
+    awk -v t="$1" -v name="$name" '
+      function hex(s, i, n) {
+        for (i = 1; i <= length(s); i++) n = n * 16 + index("0123456789ABCDEF", substr(s, i, 1)) - 1
+        return n
+      }
+      # Two lines each: the names, then the values.
+      $1 ~ /^Tcp(Ext)?:$/ {
+        if ($2 ~ /^[A-Z]/) split($0, names)
+        else for (i = 2; i <= NF; i++) value[names[i]] = $i
+      }
+      # State 0A is listening, and port 4130 is 1022 in hex. Listening sockets come first.
+      FILENAME ~ /tcp6?$/ && FNR > 1 {
+        if ($4 != "0A") nextfile
+        if ($2 ~ /:1022$/) { split($5, queue, ":"); waiting += hex(queue[2]) }
+      }
+      END {
+        printf "%s,%s,connections_opened,%d\n", t, name, value["PassiveOpens"]
+        printf "%s,%s,accept_queue,%d\n", t, name, waiting
+        printf "%s,%s,accept_queue_full,%d\n", t, name, value["ListenOverflows"]
+      }' "/proc/$pid/net/"{snmp,netstat,tcp,tcp6}
+  done <<< "$apis"
+}
+
 echo 'time,source,metric,value' > "$out"
 
 # One client per container for the whole run, asked through a pipe. Starting one counts against
@@ -59,6 +88,7 @@ while true; do
   started=$SECONDS
   now=$(date +%s)
   machine "$now" >> "$out"
+  doors "$now" >> "$out"
   # CPU is percent of one core; memory is turned into MiB.
   docker stats --no-stream --format '{{.Name}} {{.CPUPerc}} {{.MemUsage}}' $ids |
     awk -v t="$now" -v p="$project-" '{
