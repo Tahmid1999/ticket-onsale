@@ -152,3 +152,23 @@ connections waiting and answered Caddy's health check too late. Caddy waited 3 s
 servers for dead and turned every request away until its next check. The lines about the failed checks
 are cut off. What is left of the log are the last five seconds, with 4,998 requests turned away and
 the line that both servers are up again.
+
+## 2 January 2027, `6b9a3d7`: docker-proxy may open more files
+
+The API and Caddy are still the same. The workflow now raises docker-proxy's limit, and it counts
+Caddy's errors from the whole log in `caddy-errors.txt`.
+
+| fans | requests | failed | errors | hold p95 | queue wait p95 | longest line, api1 / api2 | turned away | connections opened | seats sold | sold twice | paid, no ticket | docker-proxy, open files |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [50](2027-01-02-6b9a3d7/50/summary.md) | 724 | 0 | 0 | 16 ms | 0.9 s | 0 / 0 | 0 | 144 | 114 | 0 | 0 | 360 |
+| [10,000, first run](2027-01-02-6b9a3d7/10000-1/summary.md) | 90,557 | 3,172 (4%) | 10,618 | 33.6 s | 86.4 s | 4,096 / 2,467 | 51,474 | 24,062 | 427 | 0 | 0 | 74,788 |
+| [10,000, second run](2027-01-02-6b9a3d7/10000-2/summary.md) | 105,324 | 5,453 (5%) | 10,502 | 8.8 s | 66.1 s | 3,854 / 3,828 | 373 | 21,522 | 236 | 0 | 0 | 67,380 |
+| [10,000, third run](2027-01-02-6b9a3d7/10000-3/summary.md) | 98,328 | 5,582 (6%) | 15,525 | 9.2 s | 108.0 s | 3,110 / 3,471 | 0 | 24,851 | 429 | 0 | 0 | 61,056 |
+
+docker-proxy lived through all three runs. Two of them went past the old limit of 65,536 files and
+would have lost it.
+
+Caddy's health check is behind the rest of the failed requests. In the second and third run it took
+both servers for dead at once: 6,389 and 5,766 requests were turned away. In the first run it took
+them for dead one after the other, 7 to 9 seconds each time. Everyone who arrived meanwhile went to
+the other server, and the line in front of that one filled up to its end of 4,096.
