@@ -1,4 +1,4 @@
-import { Inject, Injectable, OnApplicationShutdown } from '@nestjs/common';
+import { Inject, Injectable, OnModuleDestroy } from '@nestjs/common';
 import { Emitter } from '@socket.io/redis-emitter';
 import Redis from 'ioredis';
 import { PrismaService } from '../prisma.service';
@@ -82,7 +82,7 @@ export class DiffJob {
 }
 
 @Injectable()
-export class DiffSchedule implements OnApplicationShutdown {
+export class DiffSchedule implements OnModuleDestroy {
   private queue?: ReturnType<typeof makeQueue>;
   private worker?: ReturnType<typeof makeWorker>;
 
@@ -98,7 +98,7 @@ export class DiffSchedule implements OnApplicationShutdown {
     this.worker = makeWorker(QUEUES.diff, () => this.job.tick());
   }
 
-  async onApplicationShutdown() {
+  async onModuleDestroy() {
     await this.worker?.close();
     await this.queue?.close();
   }

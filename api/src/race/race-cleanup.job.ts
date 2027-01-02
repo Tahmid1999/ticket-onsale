@@ -1,4 +1,4 @@
-import { Inject, Injectable, OnApplicationShutdown } from '@nestjs/common';
+import { Inject, Injectable, OnModuleDestroy } from '@nestjs/common';
 import Redis from 'ioredis';
 import { CLOCK, type Clock } from '../clock';
 import { diffVersionKey } from '../live/diff.job';
@@ -104,7 +104,7 @@ export class RaceCleanupJob {
 }
 
 @Injectable()
-export class RaceCleanupSchedule implements OnApplicationShutdown {
+export class RaceCleanupSchedule implements OnModuleDestroy {
   private queue?: ReturnType<typeof makeQueue>;
   private worker?: ReturnType<typeof makeWorker>;
 
@@ -125,7 +125,7 @@ export class RaceCleanupSchedule implements OnApplicationShutdown {
     );
   }
 
-  async onApplicationShutdown() {
+  async onModuleDestroy() {
     await this.worker?.close();
     await this.queue?.close();
   }

@@ -1,4 +1,4 @@
-import { Inject, Injectable, OnApplicationShutdown } from '@nestjs/common';
+import { Inject, Injectable, OnModuleDestroy } from '@nestjs/common';
 import Stripe from 'stripe';
 import { CLOCK, type Clock } from '../clock';
 import { PrismaService } from '../prisma.service';
@@ -100,7 +100,7 @@ export class StubTickerJob {
 }
 
 @Injectable()
-export class StubTickerSchedule implements OnApplicationShutdown {
+export class StubTickerSchedule implements OnModuleDestroy {
   private queue?: ReturnType<typeof makeQueue>;
   private worker?: ReturnType<typeof makeWorker>;
 
@@ -116,7 +116,7 @@ export class StubTickerSchedule implements OnApplicationShutdown {
     this.worker = makeWorker(QUEUES.stub, () => this.job.tick());
   }
 
-  async onApplicationShutdown() {
+  async onModuleDestroy() {
     await this.worker?.close();
     await this.queue?.close();
   }

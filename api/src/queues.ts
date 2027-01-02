@@ -46,6 +46,8 @@ export function makeQueue(name: QueueName) {
   });
 }
 
+// Close it in onModuleDestroy. Postgres, Redis and the queues a job writes to close one phase
+// later, so closing waits for the running job instead of cutting it off.
 export function makeWorker(
   name: QueueName,
   fn: (job: Job) => Promise<unknown>,

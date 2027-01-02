@@ -1,4 +1,4 @@
-import { Injectable, OnApplicationShutdown } from '@nestjs/common';
+import { Injectable, OnModuleDestroy } from '@nestjs/common';
 import type { Job, Worker } from 'bullmq';
 import { makeWorker, QUEUES } from '../queues';
 import { CaptureJob } from './capture.job';
@@ -6,7 +6,7 @@ import { FinishService } from './finish.service';
 import { WebhookJob } from './webhook.job';
 
 @Injectable()
-export class PayWorkers implements OnApplicationShutdown {
+export class PayWorkers implements OnModuleDestroy {
   private workers: Worker[] = [];
 
   constructor(
@@ -32,7 +32,7 @@ export class PayWorkers implements OnApplicationShutdown {
     ];
   }
 
-  async onApplicationShutdown() {
+  async onModuleDestroy() {
     await Promise.all(this.workers.map((w) => w.close()));
   }
 }

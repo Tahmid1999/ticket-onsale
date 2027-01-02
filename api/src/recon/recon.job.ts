@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnApplicationShutdown } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { reconSince } from '../env';
 import { KEEP_JOBS, makeQueue, makeWorker, QUEUES } from '../queues';
 import { ReconService } from './recon.service';
@@ -23,7 +23,7 @@ export class ReconJob {
 }
 
 @Injectable()
-export class ReconSchedule implements OnApplicationShutdown {
+export class ReconSchedule implements OnModuleDestroy {
   private queue?: ReturnType<typeof makeQueue>;
   private worker?: ReturnType<typeof makeWorker>;
 
@@ -39,7 +39,7 @@ export class ReconSchedule implements OnApplicationShutdown {
     this.worker = makeWorker(QUEUES.recon, () => this.job.tick());
   }
 
-  async onApplicationShutdown() {
+  async onModuleDestroy() {
     await this.worker?.close();
     await this.queue?.close();
   }

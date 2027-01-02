@@ -1,9 +1,4 @@
-import {
-  Inject,
-  Injectable,
-  Logger,
-  OnApplicationShutdown,
-} from '@nestjs/common';
+import { Inject, Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { AuditService } from '../audit/audit.service';
 import { CLOCK, type Clock } from '../clock';
 import { ConnectService } from '../connect/connect.service';
@@ -148,7 +143,7 @@ export class PurgeJob {
 }
 
 @Injectable()
-export class PurgeSchedule implements OnApplicationShutdown {
+export class PurgeSchedule implements OnModuleDestroy {
   private queue?: ReturnType<typeof makeQueue>;
   private worker?: ReturnType<typeof makeWorker>;
 
@@ -162,7 +157,7 @@ export class PurgeSchedule implements OnApplicationShutdown {
     this.worker = makeWorker(QUEUES.purge, () => this.job.tick());
   }
 
-  async onApplicationShutdown() {
+  async onModuleDestroy() {
     await this.worker?.close();
     await this.queue?.close();
   }
