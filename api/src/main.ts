@@ -1,8 +1,10 @@
 import 'dotenv/config';
 import { assertProductionEnv } from './env';
+import type { Server } from 'node:http';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { setupApp } from './app.setup';
+import { listen } from './listen';
 
 async function main() {
   assertProductionEnv();
@@ -10,7 +12,8 @@ async function main() {
   const app = await NestFactory.create(AppModule, { rawBody: true });
   setupApp(app);
   app.enableShutdownHooks();
-  await app.listen(Number(process.env.PORT ?? 4130));
+  await app.init();
+  await listen(app.getHttpServer() as Server, Number(process.env.PORT ?? 4130));
 }
 
 void main();
