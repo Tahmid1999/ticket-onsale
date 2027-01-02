@@ -131,6 +131,13 @@ jobs:
           docker compose up -d --wait
           curl -fsS --retry 10 --retry-all-errors http://127.0.0.1:8400/health
 
+      # nginx reaches Caddy through docker-proxy, which holds six open files for each connection.
+      # GitHub's machine allows it 65,536, and once it runs out it quits for good.
+      - name: Give docker-proxy room for 10,000 fans
+        run: |
+          max=$(cat /proc/sys/fs/nr_open)
+          sudo prlimit --pid "$(pgrep -f 'docker-proxy .*-host-port 8480 ')" --nofile="$max:$max"
+
       - name: Write down the machine
         run: |
           {
