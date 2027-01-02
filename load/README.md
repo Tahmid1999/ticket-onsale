@@ -40,7 +40,7 @@ k6 reads `BOT_KEY` from the environment; do not pass it with `-e`, and do not us
 in front of Caddy, and keeps what it measured as an artifact:
 
 ```sh
-gh workflow run load.yml --ref slice-5 -f fans=500
+gh workflow run load.yml -f fans=500
 ```
 
 Add `-f limits="caddy=0.25:128m redis=0.5:256m"` to try other CPU and memory limits than the

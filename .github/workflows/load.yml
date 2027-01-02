@@ -17,10 +17,6 @@ on:
       api_ref:
         description: Full id of an older commit to take the API from
         default: ""
-  # GitHub starts a workflow by hand only once it knows the file, and this one is not on main.
-  push:
-    branches: [slice-5]
-    paths: [.github/workflows/load.yml]
 
 permissions:
   contents: read
