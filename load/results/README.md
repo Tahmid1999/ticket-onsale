@@ -172,3 +172,36 @@ Caddy's health check is behind the rest of the failed requests. In the second an
 both servers for dead at once: 6,389 and 5,766 requests were turned away. In the first run it took
 them for dead one after the other, 7 to 9 seconds each time. Everyone who arrived meanwhile went to
 the other server, and the line in front of that one filled up to its end of 4,096.
+
+## 2 January 2027, `1df2ba2`: Caddy waits for a busy server
+
+Caddy asks each API server every 10 seconds if it is well. It now waits 30 seconds for the answer
+and not 3. This is the last version of the code, and all five sizes ran on it.
+
+| fans | requests | failed | errors | hold p95 | queue wait p95 | longest line, api1 / api2 | turned away | connections opened | seats sold | sold twice | paid, no ticket | docker-proxy, open files |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [50](2027-01-02-1df2ba2/50/summary.md) | 754 | 0 | 0 | 23 ms | 1.0 s | 0 / 0 | 0 | 146 | 114 | 0 | 0 | 360 |
+| [500](2027-01-02-1df2ba2/500/summary.md) | 5,682 | 0 | 0 | 57 ms | 0.9 s | 0 / 0 | 0 | 637 | 440 | 0 | 0 | 3,078 |
+| [2,000](2027-01-02-1df2ba2/2000/summary.md) | 17,224 | 0 | 0 | 0.4 s | 0.9 s | 4 / 1 | 0 | 2,242 | 445 | 0 | 0 | 12,162 |
+| [5,000, first run](2027-01-02-1df2ba2/5000-1/summary.md) | 49,897 | 0 | 694 | 7.1 s | 31.5 s | 853 / 903 | 0 | 12,149 | 463 | 0 | 0 | 33,122 |
+| [5,000, second run](2027-01-02-1df2ba2/5000-2/summary.md) | 71,588 | 0 | 0 | 2.9 s | 40.2 s | 242 / 239 | 0 | 7,622 | 444 | 0 | 0 | 30,814 |
+| [5,000, third run](2027-01-02-1df2ba2/5000-3/summary.md) | 69,480 | 0 | 0 | 3.0 s | 38.4 s | 366 / 359 | 0 | 8,211 | 441 | 0 | 0 | 30,426 |
+| [10,000, first run](2027-01-02-1df2ba2/10000-1/summary.md) | 131,507 | 4 | 9,897 | 14.7 s | 109.0 s | 4,094 / 3,835 | 2,171 | 27,721 | 442 | 0 | 0 | 74,986 |
+| [10,000, second run](2027-01-02-1df2ba2/10000-2/summary.md) | 98,349 | 237 (0.2%) | 10,212 | 31.5 s | 127.0 s | 4,042 / 4,096 | 4,349 | 31,951 | 407 | 0 | 0 | 93,594 |
+| [10,000, third run](2027-01-02-1df2ba2/10000-3/summary.md) | 124,679 | 1 | 9,816 | 22.3 s | 110.3 s | 4,096 / 4,096 | 13,245 | 28,365 | 455 | 0 | 0 | 80,436 |
+
+Caddy took no server for dead any more. At 10,000 fans 4, 237 and 1 requests failed, where the three
+runs before had 3,172, 5,453 and 5,582.
+
+Up to 5,000 fans no request failed. The errors of the first run at 5,000 are live connections that
+came late, again on a slower machine: an Intel Xeon 8370C, the two runs without an error had a Xeon
+6975P-C.
+
+At 10,000 fans the machine is full from start to end: all 4 cores at 100%, and k6 alone needs at least
+one of them. Nearly every live connection came late; opening it took half of the fans 12 to 17
+seconds. They went on with the question every 3 seconds, and everyone who started was let in. How
+far the server gets at 10,000 with the fans on another machine, these runs cannot say.
+
+In the second run at 10,000 a hold, a payment or a read of the seat map waited 5 seconds for a free
+database connection and gave up, 201 times. Every seat change of a show takes its turn on one row, and
+on a full machine each turn is slow. k6 was short of CPU too and started 9,878 fans.

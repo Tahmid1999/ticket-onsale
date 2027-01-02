@@ -1,0 +1,1433 @@
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mAppModule dependencies initialized[39m[38;5;3m +71ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[WebSocketsController] [39m[32mLiveGateway subscribed to the "watch" message[39m[38;5;3m +20ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mHealthController {/health}:[39m[38;5;3m +7ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/health, GET} route[39m[38;5;3m +4ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mShowsController {/shows}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/shows/demo, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/shows/:id, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/shows/:id/seats, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mFansController {/fans}:[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/fans/me, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/fans/me/export, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/fans/me, DELETE} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mQueueController {/queue}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/queue/:showId/join, POST} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/queue/:showId/me, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mStubController {/stub}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/stub/intents/:id/authorize, POST} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mHoldsController {/}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/shows/:id/holds, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/holds/mine, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/holds/:id, DELETE} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mTicketsController {/tickets}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/tickets/public-key, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/tickets/mine, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mPayController {/holds}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/holds/:id/pay, POST} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/holds/:id/confirmed, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mWebhookController {/stripe}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/stripe/webhook, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mNaiveController {/naive}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/naive/shows/:id/holds, POST} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/naive/holds/:id/pay, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mRaceController {/race}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/race, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/race/current, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mOpsController {/ops}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/ops/shows, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/ops/shows/:id/sales, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/ops/holds, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/ops/webhooks, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/ops/ledger, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/ops/races, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/ops/login, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/ops/me, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/ops/race/reset, POST} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/ops/rollover, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mHoodController {/hood}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/hood/stream, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mMembersController {/org}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:47 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/invites, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/join, POST} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/members/:id, PATCH} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/view-as, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/members, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/me, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mWorkspacesController {/org}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/workspaces, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/shows/:id/prices, PATCH} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/shows/:id/bots, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mRefundsController {/org}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/orders/:id/refund, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mPayoutsController {/org}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/shows/:id/payout, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mReconController {/org}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/demo/lose-next-webhook, POST} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/recon/run, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/recon/latest, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mDashboardController {/org}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/shows, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/shows/:id/summary, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/shows/:id/orders, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/audit, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/statement, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mDoorController {/door}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/door/lookup, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/door/join, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/door/manifest, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/door/batch, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mDoorOrgController {/org/shows/:id}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/shows/:id/door-code, POST} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/shows/:id/doors, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/shows/:id/sample-tickets, GET} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/org/shows/:id/devices/:deviceId/revoke, POST} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 1  - [39m01/02/2027, 6:58:48 AM [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +131ms[39m
+[31m[Nest] 1  - [39m01/02/2027, 6:59:30 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:30 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:32 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async ShowsService.readSeatMap [90m(/app/[39mdist/shows/shows.service.js:116:31[90m)[39m {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:37 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: 
+Invalid `prisma.show.update()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 10000 ms, however 10964 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.
+    at ei.handleRequestError [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:7268[90m)[39m
+    at ei.handleAndLogRequestError [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6593[90m)[39m
+    at ei.request [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6300[90m)[39m
+    at async a [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:9551[90m)[39m
+    at async mark [90m(/app/[39mdist/seats/seat-events.js:40:17[90m)[39m
+    at async [90m/app/[39mdist/holds/holds.service.js:86:17
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8120[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    modelName: [32m'Show'[39m,
+    error: [32m'Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 10000 ms, however 10964 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:41 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: 
+Invalid `prisma.show.update()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 10000 ms, however 15490 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.
+    at ei.handleRequestError [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:7268[90m)[39m
+    at ei.handleAndLogRequestError [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6593[90m)[39m
+    at ei.request [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6300[90m)[39m
+    at async a [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:9551[90m)[39m
+    at async mark [90m(/app/[39mdist/seats/seat-events.js:40:17[90m)[39m
+    at async [90m/app/[39mdist/holds/holds.service.js:86:17
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8120[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    modelName: [32m'Show'[39m,
+    error: [32m'Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 10000 ms, however 15490 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:41 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: 
+Invalid `prisma.$queryRaw()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 10000 ms, however 12429 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.
+    at ei.handleRequestError [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:7268[90m)[39m
+    at ei.handleAndLogRequestError [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6593[90m)[39m
+    at ei.request [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6300[90m)[39m
+    at async a [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:9551[90m)[39m
+    at async [90m/app/[39mdist/holds/holds.service.js:79:29
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8120[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 10000 ms, however 12429 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:41 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: 
+Invalid `prisma.$queryRaw()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 10000 ms, however 12429 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.
+    at ei.handleRequestError [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:7268[90m)[39m
+    at ei.handleAndLogRequestError [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6593[90m)[39m
+    at ei.request [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6300[90m)[39m
+    at async a [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:9551[90m)[39m
+    at async [90m/app/[39mdist/holds/holds.service.js:79:29
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8120[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 10000 ms, however 12429 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:41 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: 
+Invalid `prisma.show.update()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 10000 ms, however 10504 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.
+    at ei.handleRequestError [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:7268[90m)[39m
+    at ei.handleAndLogRequestError [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6593[90m)[39m
+    at ei.request [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6300[90m)[39m
+    at async a [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:9551[90m)[39m
+    at async mark [90m(/app/[39mdist/seats/seat-events.js:40:17[90m)[39m
+    at async [90m/app/[39mdist/holds/holds.service.js:86:17
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8120[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    modelName: [32m'Show'[39m,
+    error: [32m'Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 10000 ms, however 10504 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:41 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: 
+Invalid `prisma.show.update()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 10000 ms, however 10215 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.
+    at ei.handleRequestError [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:7268[90m)[39m
+    at ei.handleAndLogRequestError [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6593[90m)[39m
+    at ei.request [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6300[90m)[39m
+    at async a [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:9551[90m)[39m
+    at async mark [90m(/app/[39mdist/seats/seat-events.js:40:17[90m)[39m
+    at async [90m/app/[39mdist/holds/holds.service.js:86:17
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8120[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    modelName: [32m'Show'[39m,
+    error: [32m'Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 10000 ms, however 10215 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:41 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: 
+Invalid `prisma.show.update()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 10000 ms, however 12625 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.
+    at ei.handleRequestError [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:7268[90m)[39m
+    at ei.handleAndLogRequestError [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6593[90m)[39m
+    at ei.request [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6300[90m)[39m
+    at async a [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:9551[90m)[39m
+    at async mark [90m(/app/[39mdist/seats/seat-events.js:40:17[90m)[39m
+    at async [90m/app/[39mdist/holds/holds.service.js:86:17
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8120[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    modelName: [32m'Show'[39m,
+    error: [32m'Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 10000 ms, however 12625 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:41 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: 
+Invalid `prisma.show.update()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 10000 ms, however 11181 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.
+    at ei.handleRequestError [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:7268[90m)[39m
+    at ei.handleAndLogRequestError [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6593[90m)[39m
+    at ei.request [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6300[90m)[39m
+    at async a [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:9551[90m)[39m
+    at async mark [90m(/app/[39mdist/seats/seat-events.js:40:17[90m)[39m
+    at async [90m/app/[39mdist/holds/holds.service.js:86:17
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8120[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    modelName: [32m'Show'[39m,
+    error: [32m'Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 10000 ms, however 11181 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:50 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async PayController.pay [90m(/app/[39mdist/pay/pay.controller.js:98:9[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:50 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async PayController.pay [90m(/app/[39mdist/pay/pay.controller.js:98:9[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:50 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async PayController.pay [90m(/app/[39mdist/pay/pay.controller.js:98:9[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:50 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async PayController.pay [90m(/app/[39mdist/pay/pay.controller.js:98:9[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:50 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async PayController.pay [90m(/app/[39mdist/pay/pay.controller.js:98:9[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:50 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async PayController.pay [90m(/app/[39mdist/pay/pay.controller.js:98:9[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:50 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async PayController.pay [90m(/app/[39mdist/pay/pay.controller.js:98:9[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:50 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async PayController.pay [90m(/app/[39mdist/pay/pay.controller.js:98:9[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:50 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async PayController.pay [90m(/app/[39mdist/pay/pay.controller.js:98:9[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:55 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:55 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:55 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:55 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async PayController.pay [90m(/app/[39mdist/pay/pay.controller.js:98:9[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 6:59:59 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Transaction already closed: A commit cannot be executed on an expired transaction. The timeout for this transaction was 10000 ms, however 10196 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8154[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Transaction already closed: A commit cannot be executed on an expired transaction. The timeout for this transaction was 10000 ms, however 10196 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 7:00:00 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: 
+Invalid `prisma.show.update()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 10000 ms, however 11964 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.
+    at ei.handleRequestError [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:7268[90m)[39m
+    at ei.handleAndLogRequestError [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6593[90m)[39m
+    at ei.request [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6300[90m)[39m
+    at async a [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:9551[90m)[39m
+    at async mark [90m(/app/[39mdist/seats/seat-events.js:40:17[90m)[39m
+    at async [90m/app/[39mdist/holds/holds.service.js:86:17
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8120[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    modelName: [32m'Show'[39m,
+    error: [32m'Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 10000 ms, however 11964 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 7:00:00 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: 
+Invalid `prisma.show.update()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 10000 ms, however 13387 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.
+    at ei.handleRequestError [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:7268[90m)[39m
+    at ei.handleAndLogRequestError [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6593[90m)[39m
+    at ei.request [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6300[90m)[39m
+    at async a [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:9551[90m)[39m
+    at async mark [90m(/app/[39mdist/seats/seat-events.js:40:17[90m)[39m
+    at async [90m/app/[39mdist/pay/pay.controller.js:109:13
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8120[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async PayController.pay [90m(/app/[39mdist/pay/pay.controller.js:98:9[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    modelName: [32m'Show'[39m,
+    error: [32m'Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 10000 ms, however 13387 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 7:00:02 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: 
+Invalid `prisma.show.update()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 10000 ms, however 15001 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.
+    at ei.handleRequestError [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:7268[90m)[39m
+    at ei.handleAndLogRequestError [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6593[90m)[39m
+    at ei.request [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6300[90m)[39m
+    at async a [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:9551[90m)[39m
+    at async mark [90m(/app/[39mdist/seats/seat-events.js:40:17[90m)[39m
+    at async [90m/app/[39mdist/pay/pay.controller.js:109:13
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8120[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async PayController.pay [90m(/app/[39mdist/pay/pay.controller.js:98:9[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    modelName: [32m'Show'[39m,
+    error: [32m'Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 10000 ms, however 15001 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 7:00:02 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: 
+Invalid `prisma.show.update()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 10000 ms, however 14746 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.
+    at ei.handleRequestError [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:7268[90m)[39m
+    at ei.handleAndLogRequestError [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6593[90m)[39m
+    at ei.request [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6300[90m)[39m
+    at async a [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:9551[90m)[39m
+    at async mark [90m(/app/[39mdist/seats/seat-events.js:40:17[90m)[39m
+    at async [90m/app/[39mdist/pay/pay.controller.js:109:13
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8120[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async PayController.pay [90m(/app/[39mdist/pay/pay.controller.js:98:9[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    modelName: [32m'Show'[39m,
+    error: [32m'Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 10000 ms, however 14746 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 7:00:02 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: 
+Invalid `prisma.show.update()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 10000 ms, however 11158 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.
+    at ei.handleRequestError [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:7268[90m)[39m
+    at ei.handleAndLogRequestError [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6593[90m)[39m
+    at ei.request [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6300[90m)[39m
+    at async a [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:9551[90m)[39m
+    at async mark [90m(/app/[39mdist/seats/seat-events.js:40:17[90m)[39m
+    at async [90m/app/[39mdist/pay/pay.controller.js:109:13
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8120[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async PayController.pay [90m(/app/[39mdist/pay/pay.controller.js:98:9[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    modelName: [32m'Show'[39m,
+    error: [32m'Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 10000 ms, however 11158 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 7:00:02 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: 
+Invalid `prisma.show.update()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 10000 ms, however 12429 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.
+    at ei.handleRequestError [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:7268[90m)[39m
+    at ei.handleAndLogRequestError [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6593[90m)[39m
+    at ei.request [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:121:6300[90m)[39m
+    at async a [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:9551[90m)[39m
+    at async mark [90m(/app/[39mdist/seats/seat-events.js:40:17[90m)[39m
+    at async [90m/app/[39mdist/pay/pay.controller.js:109:13
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8120[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async PayController.pay [90m(/app/[39mdist/pay/pay.controller.js:98:9[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    modelName: [32m'Show'[39m,
+    error: [32m'Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 10000 ms, however 12429 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 7:00:09 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 7:00:09 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 7:00:09 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 7:00:09 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 7:00:09 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 7:00:09 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 7:00:09 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 7:00:09 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 7:00:09 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 7:00:09 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 7:00:09 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 7:00:09 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 7:00:09 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 7:00:09 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 7:00:09 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 7:00:09 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 7:00:09 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 7:00:09 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 7:00:09 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 7:00:09 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 7:00:09 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 7:00:09 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 7:00:09 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 7:00:09 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 7:00:09 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}
+[31m[Nest] 1  - [39m01/02/2027, 7:00:09 AM [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39mPrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:111:11521[90m)[39m
+    at async Proxy._transactionWithCallback [90m(/app/[39mnode_modules/[4m@prisma/client[24m/runtime/library.js:130:8044[90m)[39m
+    at async SeatEvents.run [90m(/app/[39mdist/seats/seat-events.js:38:21[90m)[39m
+    at async HoldsService.take [90m(/app/[39mdist/holds/holds.service.js:68:25[90m)[39m
+    at async [90m/app/[39mnode_modules/[4m@nestjs/core[24m/router/router-execution-context.js:63:48 {
+  code: [32m'P2028'[39m,
+  meta: {
+    error: [32m'Unable to start a transaction in the given time.'[39m
+  },
+  clientVersion: [32m'6.19.3'[39m
+}

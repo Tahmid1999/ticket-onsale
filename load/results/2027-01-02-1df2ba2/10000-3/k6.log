@@ -1,0 +1,92 @@
+time="2027-01-02T06:59:56Z" level=warning msg="Insufficient VUs, reached 10000 active VUs and cannot initialize more" executor=constant-arrival-rate scenario=onsale
+time="2027-01-02T07:01:03Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8400/stub/intents/pi_stub_cb58c92f16e27be60623d3e2/authorize\": EOF"
+
+
+  █ THRESHOLDS 
+
+    errors
+    ✗ 'count<=100' count=9816
+
+      {step:authorize}
+      ✓ 'count>=0' count=1
+
+      {step:confirm}
+      ✓ 'count>=0' count=97
+
+      {step:guest}
+      ✓ 'count>=0' count=0
+
+      {step:hold}
+      ✓ 'count>=0' count=0
+
+      {step:join}
+      ✓ 'count>=0' count=0
+
+      {step:map}
+      ✓ 'count>=0' count=0
+
+      {step:page}
+      ✓ 'count>=0' count=0
+
+      {step:pay}
+      ✓ 'count>=0' count=0
+
+      {step:queue}
+      ✓ 'count>=0' count=0
+
+      {step:socket}
+      ✓ 'count>=0' count=9718
+
+
+  █ TOTAL RESULTS 
+
+    CUSTOM
+    abandoned......................: 26     0.081103/s
+    bought.........................: 62     0.1934/s
+    declined.......................: 113    0.352488/s
+    diff_lag.......................: avg=19.96s med=14.75s p(95)=55.13s p(99)=1m5s   min=11ms     max=1m46s 
+    errors.........................: 9816   30.619627/s
+      { step:authorize }...........: 1      0.003119/s
+      { step:confirm }.............: 97     0.302578/s
+      { step:guest }...............: 0      0/s
+      { step:hold }................: 0      0/s
+      { step:join }................: 0      0/s
+      { step:map }.................: 0      0/s
+      { step:page }................: 0      0/s
+      { step:pay }.................: 0      0/s
+      { step:queue }...............: 0      0/s
+      { step:socket }..............: 9718   30.31393/s
+    hold_conflicts.................: 3119   9.72928/s
+    hold_ms........................: avg=5.47s  med=3.42s  p(95)=22.27s p(99)=26.38s min=31.44ms  max=28.96s
+    pay_ms.........................: avg=45.47s med=40.88s p(95)=1m41s  p(99)=1m55s  min=8.16s    max=2m14s 
+    push_gap.......................: avg=1.09s  med=518ms  p(95)=4.13s  p(99)=7.02s  min=0s       max=38.63s
+    queue_wait.....................: avg=1m3s   med=1m11s  p(95)=1m50s  p(99)=1m58s  min=221ms    max=2m2s  
+    sold_out_at....................: avg=2m17s  med=2m19s  p(95)=3m11s  p(99)=3m19s  min=45.14s   max=3m23s 
+
+    HTTP
+    http_req_duration..............: avg=3.2s   med=1.36s  p(95)=16.85s p(99)=25.69s min=800.55µs max=29.48s
+      { expected_response:true }...: avg=3.2s   med=1.36s  p(95)=16.85s p(99)=25.69s min=800.55µs max=29.48s
+    http_req_failed................: 0.00%  1 out of 124679
+    http_reqs......................: 124679 388.918551/s
+
+    EXECUTION
+    dropped_iterations.............: 1      0.003119/s
+    iteration_duration.............: avg=4m20s  med=4m20s  p(95)=4m20s  p(99)=4m20s  min=4m19s    max=4m26s 
+    iterations.....................: 10000  31.193589/s
+    vus............................: 2      min=0           max=10000
+    vus_max........................: 10000  min=3591        max=10000
+
+    NETWORK
+    data_received..................: 598 MB 1.9 MB/s
+    data_sent......................: 39 MB  121 kB/s
+
+    WEBSOCKET
+    ws_connecting..................: avg=11.65s med=11.61s p(95)=23.99s p(99)=27.35s min=15.97ms  max=29.83s
+    ws_msgs_received...............: 997101 3110.315899/s
+    ws_msgs_sent...................: 45903  143.187933/s
+    ws_session_duration............: avg=2m7s   med=1m44s  p(95)=4m2s   p(99)=4m13s  min=46.11s   max=4m17s 
+    ws_sessions....................: 10000  31.193589/s
+
+
+
+time="2027-01-02T07:04:13Z" level=error msg="thresholds on metrics 'errors' have been crossed"
