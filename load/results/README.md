@@ -197,11 +197,13 @@ Up to 5,000 fans no request failed. The errors of the first run at 5,000 are liv
 came late, again on a slower machine: an Intel Xeon 8370C, the two runs without an error had a Xeon
 6975P-C.
 
-At 10,000 fans the machine is full from start to end: all 4 cores at 100%, and k6 alone needs at least
-one of them. Nearly every live connection came late; opening it took half of the fans 12 to 17
-seconds. They went on with the question every 3 seconds, and everyone who started was let in. How
-far the server gets at 10,000 with the fans on another machine, these runs cannot say.
+At 10,000 fans the machine is full for the first two and a half minutes: all 4 cores at 100%, and k6
+alone takes a little more than one of them. Nearly every live connection came late: half of them took
+longer than 12 to 17 seconds to open. Those fans went on with the question every 3 seconds, and
+everyone who started was let in. How far the server gets at 10,000 with the fans on another machine,
+these runs cannot say.
 
 In the second run at 10,000 a hold, a payment or a read of the seat map waited 5 seconds for a free
 database connection and gave up, 201 times. Every seat change of a show takes its turn on one row, and
-on a full machine each turn is slow. k6 was short of CPU too and started 9,878 fans.
+on a full machine each turn is slow. k6 started 9,878 fans in that run and not 10,000, probably
+because it was short of CPU too.
