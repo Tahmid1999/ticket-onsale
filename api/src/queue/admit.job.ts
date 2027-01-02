@@ -1,4 +1,4 @@
-import { Inject, Injectable, OnApplicationShutdown } from '@nestjs/common';
+import { Inject, Injectable, OnModuleDestroy } from '@nestjs/common';
 import Redis from 'ioredis';
 import { CLOCK, type Clock } from '../clock';
 import { PrismaService } from '../prisma.service';
@@ -69,7 +69,7 @@ export class AdmitJob {
 }
 
 @Injectable()
-export class AdmitSchedule implements OnApplicationShutdown {
+export class AdmitSchedule implements OnModuleDestroy {
   private queue?: ReturnType<typeof makeQueue>;
   private worker?: ReturnType<typeof makeWorker>;
 
@@ -85,7 +85,7 @@ export class AdmitSchedule implements OnApplicationShutdown {
     this.worker = makeWorker(QUEUES.admit, () => this.job.tick());
   }
 
-  async onApplicationShutdown() {
+  async onModuleDestroy() {
     await this.worker?.close();
     await this.queue?.close();
   }

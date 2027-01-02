@@ -41,7 +41,7 @@ Terraform for the two DNS records, and the steps that get a shared box ready for
 The API shares a box with other services, so the stack fits around them instead of owning it:
 
 - The box's nginx ends TLS for `tickets-api` and proxies to Caddy on `127.0.0.1:8180`. Caddy spreads requests over the two API replicas. Nothing of ours listens on a public port, so the firewall is left as it is.
-- Every container has a CPU ceiling (5.25 cores in all, reached only during a race) and a memory ceiling (about 2.7 GB in all), so a race cannot starve the box's other services.
+- Every container has a CPU ceiling (6 cores in all, reached only during a race) and a memory ceiling (about 4.1 GB in all), so a race cannot starve the box's other services.
 - Do not run a fresh-server script here: resetting the firewall or SSH settings would cut off the other services and their users.
 
 Once the A record resolves to the box, as root, from a checkout of this repo:

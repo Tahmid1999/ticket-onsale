@@ -269,6 +269,7 @@ export class BotsWorker implements OnApplicationShutdown {
     );
   }
 
+  // A race runs for up to ten minutes, so this one is cut off: it ends when Redis closes.
   async onApplicationShutdown() {
     await this.worker?.close();
   }

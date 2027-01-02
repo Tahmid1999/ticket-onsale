@@ -1,9 +1,11 @@
+import type { Server } from 'node:http';
 import { INestApplication } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { PrismaClient } from '@prisma/client';
 import Redis from 'ioredis';
 import { AppModule } from '../src/app.module';
 import { setupApp } from '../src/app.setup';
+import { listen } from '../src/listen';
 import { RNG } from '../src/queue/queue.service';
 import { CLOCK, FixedClock } from '../src/clock';
 import { WorkerModule } from '../src/worker.module';
@@ -22,8 +24,8 @@ export async function bootApi(
   );
   setupApp(app);
   // Two replicas in one test need real sockets; a single app is driven through supertest instead.
-  if (opts.port) await app.listen(opts.port);
-  else await app.init();
+  await app.init();
+  if (opts.port) await listen(app.getHttpServer() as Server, opts.port);
   return app;
 }
 

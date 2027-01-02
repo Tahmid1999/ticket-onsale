@@ -36,7 +36,7 @@ The web app is Next.js 15 (English and German), with the hall drawn in CSS 3D ov
 
 ## How it runs
 
-- Web on Vercel. API on one shared 8-core server that also runs other services: host nginx ends TLS, Caddy balances two API copies, then a worker, Postgres and Redis. Each container has a CPU and memory cap, 5.25 cores in total. A full race peaked at a load of 7.2, and the other services on the box kept answering.
+- Web on Vercel. API on one shared 8-core server that also runs other services: host nginx ends TLS, Caddy balances two API copies, then a worker, Postgres and Redis. Each container has a CPU and memory cap, 6 cores in total. A full race peaked at a load of 7.2, and the other services on the box kept answering.
 - CI on every push: lint, types, 49 unit and 166 end-to-end API tests against real Postgres and Redis, 44 Playwright tests on a production build (phone widths, keyboard only, German, the API down), and `terraform validate`.
 - Deploy is a manual GitHub Actions workflow. It logs in as a `deploy` user with no sudo, pulls `main`, builds, runs migrations, waits for every container to report healthy, seeds the demo and runs 6 smoke checks against the public URLs. `deploy/deploy.sh` holds the steps.
 - `infra/` is Terraform for two Cloudflare DNS records and nothing else in the zone. `deploy/host/install.sh` adds one nginx site and its certificate to a box that already runs other things, and `uninstall.sh` takes exactly that back out.

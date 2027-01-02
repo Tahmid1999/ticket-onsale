@@ -21,6 +21,9 @@ type QueueShow = {
 const SHOW_CACHE_MS = 1000;
 const SHOW_CACHE_MAX = 500;
 
+export type Place =
+  { admittedAt: number } | { position: number; etaSec: number };
+
 @Injectable()
 export class QueueService {
   private readonly shows = new Map<string, { show: QueueShow; at: number }>();
@@ -95,19 +98,26 @@ export class QueueService {
   async me(showId: string, fanId: string) {
     const show = await this.loadShow(showId);
     const now = this.clock.now().getTime();
-    const at = await this.admittedAt(showId, fanId);
+    // One MULTI: read one by one, a tick that moves the fan in between makes both the
+    // admission and the place come back empty, and a fan just let in is told to rejoin.
+    // XX: a member the job already dropped must rejoin, not be revived by a late poll.
+    const res = await this.redis
+      .multi()
+      .zscore(admittedKey(showId), fanId)
+      .zadd(qhbKey(showId), 'XX', now, fanId)
+      .zrank(qKey(showId), fanId)
+      .exec();
+    const at = res![0][1] as string | null;
+    const rank = res![2][1] as number | null;
     if (at !== null) {
-      if (now >= at + PASS_MS) {
+      if (now >= Number(at) + PASS_MS) {
         throw new NotFoundException('admission ended, join again');
       }
       return {
         state: 'admitted' as const,
-        pass: this.admission.sign(fanId, showId, new Date(at)),
+        pass: this.admission.sign(fanId, showId, new Date(Number(at))),
       };
     }
-    // XX: a member the job already dropped must rejoin, not be revived by a late poll.
-    await this.redis.zadd(qhbKey(showId), 'XX', now, fanId);
-    const rank = await this.redis.zrank(qKey(showId), fanId);
     if (rank === null) throw new NotFoundException('not in the queue');
     return {
       state: 'waiting' as const,
@@ -115,5 +125,36 @@ export class QueueService {
       aheadOf: rank,
       etaSec: Math.ceil(rank / show.admitPerSecond),
     };
+  }
+
+  // Every fan of one replica in a single round trip. A push pass runs each second, and one
+  // read per socket filled the thread. It reads the whole line, which is why a poll for one
+  // fan stays on ZRANK. Fans with no place are left out.
+  async places(showId: string, fanIds: string[]) {
+    const show = await this.loadShow(showId);
+    const now = this.clock.now().getTime();
+    const res = await this.redis
+      .multi()
+      .zmscore(admittedKey(showId), ...fanIds)
+      .zadd(qhbKey(showId), 'XX', ...fanIds.flatMap((id) => [now, id]))
+      .zrange(qKey(showId), 0, -1)
+      .exec();
+    const admitted = res![0][1] as (string | null)[];
+    const ranks = new Map((res![2][1] as string[]).map((id, i) => [id, i]));
+    const places = new Map<string, Place>();
+    fanIds.forEach((id, i) => {
+      const at = admitted[i];
+      const rank = ranks.get(id);
+      if (at !== null) {
+        if (now < Number(at) + PASS_MS)
+          places.set(id, { admittedAt: Number(at) });
+      } else if (rank !== undefined) {
+        places.set(id, {
+          position: rank + 1,
+          etaSec: Math.ceil(rank / show.admitPerSecond),
+        });
+      }
+    });
+    return places;
   }
 }

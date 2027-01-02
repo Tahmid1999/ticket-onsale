@@ -1,9 +1,4 @@
-import {
-  Inject,
-  Injectable,
-  Logger,
-  OnApplicationShutdown,
-} from '@nestjs/common';
+import { Inject, Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import type { Job, Queue, Worker } from 'bullmq';
 import { CLOCK, type Clock } from '../clock';
 import { makeQueue, makeWorker, QUEUES } from '../queues';
@@ -31,7 +26,7 @@ export function addConnectCreate(queue: Queue, workspaceId: string) {
 }
 
 @Injectable()
-export class ConnectJob implements OnApplicationShutdown {
+export class ConnectJob implements OnModuleDestroy {
   private readonly log = new Logger(ConnectJob.name);
   private worker?: Worker;
   private queue?: Queue;
@@ -83,7 +78,7 @@ export class ConnectJob implements OnApplicationShutdown {
     });
   }
 
-  async onApplicationShutdown() {
+  async onModuleDestroy() {
     await this.worker?.close();
     await this.queue?.close();
   }

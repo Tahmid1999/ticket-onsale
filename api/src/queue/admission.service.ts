@@ -1,3 +1,4 @@
+import { createSecretKey } from 'node:crypto';
 import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { CLOCK, type Clock } from '../clock';
@@ -11,10 +12,13 @@ export interface PassClaims {
 
 @Injectable()
 export class AdmissionService {
-  constructor(
-    private readonly jwt: JwtService,
-    @Inject(CLOCK) private readonly clock: Clock,
-  ) {}
+  // A ready key, not the text: given text, jsonwebtoken first tries to read it as a PEM key,
+  // on every call, and that costs far more than the signature.
+  private readonly jwt = new JwtService({
+    secret: createSecretKey(Buffer.from(process.env.ADMISSION_SECRET!)),
+  });
+
+  constructor(@Inject(CLOCK) private readonly clock: Clock) {}
 
   private nowSeconds() {
     return Math.floor(this.clock.now().getTime() / 1000);
@@ -32,14 +36,13 @@ export class AdmissionService {
         iat: Math.floor(ms / 1000),
         exp: Math.ceil((ms + PASS_MS) / 1000),
       },
-      { secret: process.env.ADMISSION_SECRET, algorithm: 'HS256' },
+      { algorithm: 'HS256' },
     );
   }
 
   verify(token: string): PassClaims {
     try {
       return this.jwt.verify<PassClaims>(token, {
-        secret: process.env.ADMISSION_SECRET,
         algorithms: ['HS256'],
         clockTimestamp: this.nowSeconds(),
       });

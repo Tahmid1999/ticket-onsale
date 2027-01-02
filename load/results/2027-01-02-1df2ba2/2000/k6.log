@@ -1,0 +1,89 @@
+time="2027-01-02T06:59:30Z" level=warning msg="Insufficient VUs, reached 2000 active VUs and cannot initialize more" executor=constant-arrival-rate scenario=onsale
+
+
+  █ THRESHOLDS 
+
+    errors
+    ✓ 'count<=20' count=0
+
+      {step:authorize}
+      ✓ 'count>=0' count=0
+
+      {step:confirm}
+      ✓ 'count>=0' count=0
+
+      {step:guest}
+      ✓ 'count>=0' count=0
+
+      {step:hold}
+      ✓ 'count>=0' count=0
+
+      {step:join}
+      ✓ 'count>=0' count=0
+
+      {step:map}
+      ✓ 'count>=0' count=0
+
+      {step:page}
+      ✓ 'count>=0' count=0
+
+      {step:pay}
+      ✓ 'count>=0' count=0
+
+      {step:queue}
+      ✓ 'count>=0' count=0
+
+      {step:socket}
+      ✓ 'count>=0' count=0
+
+
+  █ TOTAL RESULTS 
+
+    CUSTOM
+    abandoned......................: 27     0.150015/s
+    bought.........................: 229    1.27235/s
+    declined.......................: 12     0.066673/s
+    diff_lag.......................: avg=242.6ms  med=252ms    p(95)=331ms   p(99)=364ms    min=5ms      max=661ms   
+    errors.........................: 0      0/s
+      { step:authorize }...........: 0      0/s
+      { step:confirm }.............: 0      0/s
+      { step:guest }...............: 0      0/s
+      { step:hold }................: 0      0/s
+      { step:join }................: 0      0/s
+      { step:map }.................: 0      0/s
+      { step:page }................: 0      0/s
+      { step:pay }.................: 0      0/s
+      { step:queue }...............: 0      0/s
+      { step:socket }..............: 0      0/s
+    hold_conflicts.................: 455    2.528032/s
+    hold_ms........................: avg=185.89ms med=152.47ms p(95)=418.4ms p(99)=531.53ms min=21.49ms  max=919.19ms
+    pay_ms.........................: avg=6.56s    med=5.35s    p(95)=14.97s  p(99)=16.66s   min=2.26s    max=16.93s  
+    queue_wait.....................: avg=493.54ms med=491.5ms  p(95)=936ms   p(99)=990.04ms min=4ms      max=1.07s   
+    sold_out_at....................: avg=34.55s   med=34.57s   p(95)=57.64s  p(99)=59.6s    min=9.8s     max=1m0s    
+
+    HTTP
+    http_req_duration..............: avg=29.56ms  med=2.87ms   p(95)=145.7ms p(99)=298.08ms min=686.39µs max=1.08s   
+      { expected_response:true }...: avg=29.56ms  med=2.87ms   p(95)=145.7ms p(99)=298.08ms min=686.39µs max=1.08s   
+    http_req_failed................: 0.00%  0 out of 17224
+    http_reqs......................: 17224  95.698507/s
+
+    EXECUTION
+    dropped_iterations.............: 1      0.005556/s
+    iteration_duration.............: avg=2m0s     med=2m0s     p(95)=2m0s    p(99)=2m0s     min=1m59s    max=2m0s    
+    iterations.....................: 2000   11.112228/s
+    vus............................: 20     min=13         max=2000
+    vus_max........................: 2000   min=2000       max=2000
+
+    NETWORK
+    data_received..................: 91 MB  506 kB/s
+    data_sent......................: 5.8 MB 32 kB/s
+
+    WEBSOCKET
+    ws_connecting..................: avg=8.03ms   med=1.52ms   p(95)=43.99ms p(99)=112.63ms min=937.03µs max=265.24ms
+    ws_msgs_received...............: 52703  292.823875/s
+    ws_msgs_sent...................: 16000  88.897824/s
+    ws_session_duration............: avg=1m59s    med=1m59s    p(95)=1m59s   p(99)=1m59s    min=1m59s    max=2m0s    
+    ws_sessions....................: 2000   11.112228/s
+
+
+

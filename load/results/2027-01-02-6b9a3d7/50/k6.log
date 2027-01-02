@@ -1,0 +1,84 @@
+
+
+  █ THRESHOLDS 
+
+    errors
+    ✓ 'count<=0' count=0
+
+      {step:authorize}
+      ✓ 'count>=0' count=0
+
+      {step:confirm}
+      ✓ 'count>=0' count=0
+
+      {step:guest}
+      ✓ 'count>=0' count=0
+
+      {step:hold}
+      ✓ 'count>=0' count=0
+
+      {step:join}
+      ✓ 'count>=0' count=0
+
+      {step:map}
+      ✓ 'count>=0' count=0
+
+      {step:page}
+      ✓ 'count>=0' count=0
+
+      {step:pay}
+      ✓ 'count>=0' count=0
+
+      {step:queue}
+      ✓ 'count>=0' count=0
+
+      {step:socket}
+      ✓ 'count>=0' count=0
+
+
+  █ TOTAL RESULTS 
+
+    CUSTOM
+    abandoned......................: 2      0.011185/s
+    bought.........................: 48     0.268437/s
+    diff_lag.......................: avg=166.03ms med=208ms  p(95)=293ms    p(99)=294ms   min=4ms    max=296ms  
+    errors.........................: 0      0/s
+      { step:authorize }...........: 0      0/s
+      { step:confirm }.............: 0      0/s
+      { step:guest }...............: 0      0/s
+      { step:hold }................: 0      0/s
+      { step:join }................: 0      0/s
+      { step:map }.................: 0      0/s
+      { step:page }................: 0      0/s
+      { step:pay }.................: 0      0/s
+      { step:queue }...............: 0      0/s
+      { step:socket }..............: 0      0/s
+    hold_ms........................: avg=9.97ms   med=8.54ms p(95)=15.89ms  p(99)=24.61ms min=7.51ms max=24.71ms
+    pay_ms.........................: avg=5.51s    med=3.75s  p(95)=15.15s   p(99)=15.61s  min=2.23s  max=15.7s  
+    queue_wait.....................: avg=531.41ms med=528ms  p(95)=946.65ms p(99)=956ms   min=92ms   max=956ms  
+
+    HTTP
+    http_req_duration..............: avg=5.14ms   med=3.64ms p(95)=12.48ms  p(99)=20.29ms min=1.31ms max=26.99ms
+      { expected_response:true }...: avg=5.14ms   med=3.64ms p(95)=12.48ms  p(99)=20.29ms min=1.31ms max=26.99ms
+    http_req_failed................: 0.00%  0 out of 724
+    http_reqs......................: 724    4.048925/s
+
+    EXECUTION
+    iteration_duration.............: avg=2m0s     med=2m0s   p(95)=2m0s     p(99)=2m0s    min=2m0s   max=2m0s   
+    iterations.....................: 50     0.279622/s
+    vus............................: 1      min=1        max=50
+    vus_max........................: 50     min=50       max=50
+
+    NETWORK
+    data_received..................: 2.3 MB 13 kB/s
+    data_sent......................: 242 kB 1.4 kB/s
+
+    WEBSOCKET
+    ws_connecting..................: avg=3.21ms   med=2.22ms p(95)=8.12ms   p(99)=14.34ms min=1.61ms max=14.51ms
+    ws_msgs_received...............: 3027   16.928308/s
+    ws_msgs_sent...................: 400    2.236975/s
+    ws_session_duration............: avg=1m59s    med=1m59s  p(95)=1m59s    p(99)=1m59s   min=1m59s  max=1m59s  
+    ws_sessions....................: 50     0.279622/s
+
+
+

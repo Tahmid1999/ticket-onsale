@@ -6,6 +6,8 @@ import { REDIS } from '../redis';
 import { TX_OPTIONS } from '../tx-options';
 
 export const diffKey = (showId: string) => `diff:${showId}`;
+// When the oldest waiting change was committed, so a client can tell how late a diff is.
+export const diffAtKey = (showId: string) => `diffat:${showId}`;
 // Which shows have ids waiting, so the diff job need not scan for keys.
 export const DIFF_SHOWS = 'diff:shows';
 
@@ -38,8 +40,12 @@ export class SeatEvents {
       // A naive-store write can take a hold's seats between the sweeper's pick and its
       // release, which then marks nothing; RPUSH with no values is a Redis error.
       if (!ids.length) continue;
-      await this.redis.rpush(diffKey(showId), ...ids);
-      await this.redis.sadd(DIFF_SHOWS, showId);
+      await this.redis
+        .multi()
+        .rpush(diffKey(showId), ...ids)
+        .setnx(diffAtKey(showId), Date.now())
+        .sadd(DIFF_SHOWS, showId)
+        .exec();
     }
     return out;
   }

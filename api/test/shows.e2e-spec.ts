@@ -2,6 +2,7 @@ import type { Server } from 'http';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { PrismaClient } from '@prisma/client';
+import { PrismaService } from '../src/prisma.service';
 import { theatre500 } from '../src/shows/venue-templates';
 import { ShowsService } from '../src/shows/shows.service';
 import { bootApi, resetDb } from './helpers';
@@ -55,6 +56,8 @@ describe('seat map read', () => {
     await app.close();
   });
 
+  afterEach(() => jest.restoreAllMocks());
+
   const http = () => request(app.getHttpServer() as Server);
 
   it('returns 500 free seats at version 0', async () => {
@@ -99,5 +102,64 @@ describe('seat map read', () => {
   it('404s on an unknown show', async () => {
     await http().get('/shows/nope/seats').expect(404);
     await http().get('/shows/nope').expect(404);
+  });
+
+  it('shares map reads between fans who ask together', async () => {
+    const shows = app.get(ShowsService);
+    const reads = jest.spyOn(app.get(PrismaService), '$transaction');
+    const maps = await Promise.all(
+      Array.from({ length: 20 }, () => shows.seatMap(showId)),
+    );
+    expect(maps.every((m) => m.seats.length === 500)).toBe(true);
+    // One for the first fan, one for everyone who came while it ran.
+    expect(reads.mock.calls.length).toBeLessThanOrEqual(2);
+  });
+
+  it('never answers with a map older than the question', async () => {
+    const shows = app.get(ShowsService);
+    const prisma = app.get(PrismaService);
+    const read = prisma.$transaction.bind(prisma) as (
+      ...args: unknown[]
+    ) => Promise<unknown>;
+    let release!: () => void;
+    const released = new Promise<void>((resolve) => (release = resolve));
+    const hasRead = new Promise<void>((resolve) => {
+      jest
+        .spyOn(prisma, '$transaction')
+        .mockImplementationOnce(async (...args: unknown[]) => {
+          const out = await read(...args);
+          resolve();
+          await released;
+          return out;
+        });
+    });
+
+    const early = shows.seatMap(showId);
+    await hasRead;
+    const seat = await db.seat.findFirstOrThrow({ where: { showId } });
+    await db.$transaction([
+      db.seat.update({ where: { id: seat.id }, data: { status: 'held' } }),
+      db.show.update({
+        where: { id: showId },
+        data: { seatVersion: { increment: 1 } },
+      }),
+    ]);
+    const late = shows.seatMap(showId);
+    release();
+
+    expect((await late).v).toBe((await early).v + 1);
+    expect((await late).seats.find((s) => s[0] === seat.id)).toContain('held');
+  });
+
+  it('a failed map read takes nobody else down with it', async () => {
+    const shows = app.get(ShowsService);
+    jest
+      .spyOn(app.get(PrismaService), '$transaction')
+      .mockRejectedValueOnce(new Error('no connection'));
+    const failing = shows.seatMap(showId);
+    const waiting = shows.seatMap(showId);
+    await expect(failing).rejects.toThrow('no connection');
+    expect((await waiting).seats).toHaveLength(500);
+    expect((await shows.seatMap(showId)).seats).toHaveLength(500);
   });
 });

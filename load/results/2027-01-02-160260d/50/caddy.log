@@ -1,0 +1,19 @@
+{"level":"info","ts":1798870453.723294,"msg":"maxprocs: Updating GOMAXPROCS=1: determined from CPU quota"}
+{"level":"info","ts":1798870453.723686,"msg":"GOMEMLIMIT is updated","package":"github.com/KimMachineGun/automemlimit/memlimit","GOMEMLIMIT":1449551462,"previous":9223372036854775807}
+{"level":"info","ts":1798870453.7238176,"msg":"using config from file","file":"/etc/caddy/Caddyfile"}
+{"level":"info","ts":1798870453.7248476,"msg":"adapted config to JSON","adapter":"caddyfile"}
+{"level":"info","ts":1798870453.7259367,"logger":"admin","msg":"admin endpoint started","address":"localhost:2019","enforce_origin":false,"origins":["//127.0.0.1:2019","//localhost:2019","//[::1]:2019"]}
+{"level":"warn","ts":1798870453.7261138,"logger":"http.auto_https","msg":"server is listening only on the HTTP port, so no automatic HTTPS will be applied to this server","server_name":"srv0","http_port":80}
+{"level":"warn","ts":1798870453.7264268,"logger":"http","msg":"HTTP/2 skipped because it requires TLS","network":"tcp","addr":":80"}
+{"level":"warn","ts":1798870453.7264636,"logger":"http","msg":"HTTP/3 skipped because it requires TLS","network":"tcp","addr":":80"}
+{"level":"info","ts":1798870453.7264786,"logger":"http.log","msg":"server running","name":"srv0","protocols":["h1","h2","h3"]}
+{"level":"info","ts":1798870453.7266042,"msg":"autosaved config (load with --resume flag)","file":"/config/caddy/autosave.json"}
+{"level":"info","ts":1798870453.7266378,"msg":"serving initial configuration"}
+{"level":"info","ts":1798870453.7267537,"logger":"tls.cache.maintenance","msg":"started background certificate maintenance","cache":"0xc0000b3c00"}
+{"level":"info","ts":1798870453.728186,"logger":"tls","msg":"cleaning storage unit","storage":"FileStorage:/data/caddy"}
+{"level":"info","ts":1798870453.7289615,"logger":"tls","msg":"finished cleaning storage units"}
+{"level":"info","ts":1798870453.731016,"logger":"http.handlers.reverse_proxy.health_checker.active","msg":"HTTP request failed","host":"api2:4130","error":"Get \"http://api2:4130/health\": dial tcp 172.18.0.5:4130: connect: connection refused"}
+{"level":"info","ts":1798870453.7310588,"logger":"http.handlers.reverse_proxy.health_checker.active","msg":"HTTP request failed","host":"api1:4130","error":"Get \"http://api1:4130/health\": dial tcp 172.18.0.6:4130: connect: connection refused"}
+{"level":"error","ts":1798870463.6921878,"logger":"http.log.error","msg":"no upstreams available","request":{"remote_port":"37552","proto":"HTTP/1.1","method":"GET","host":"127.0.0.1","uri":"/health"},"duration":0.000047661,"status":503,"err_id":"miqe25ztm","err_trace":"reverseproxy.(*Handler).proxyLoopIteration (reverseproxy.go:524)"}
+{"level":"info","ts":1798870463.7307656,"logger":"http.handlers.reverse_proxy.health_checker.active","msg":"host is up","host":"api2:4130"}
+{"level":"info","ts":1798870463.730831,"logger":"http.handlers.reverse_proxy.health_checker.active","msg":"host is up","host":"api1:4130"}

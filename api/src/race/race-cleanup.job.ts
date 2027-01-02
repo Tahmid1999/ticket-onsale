@@ -1,4 +1,4 @@
-import { Inject, Injectable, OnApplicationShutdown } from '@nestjs/common';
+import { Inject, Injectable, OnModuleDestroy } from '@nestjs/common';
 import Redis from 'ioredis';
 import { CLOCK, type Clock } from '../clock';
 import { diffVersionKey } from '../live/diff.job';
@@ -6,7 +6,7 @@ import { PrismaService } from '../prisma.service';
 import { admittedKey, qhbKey, qKey } from '../queue/keys';
 import { KEEP_JOBS, makeQueue, makeWorker, QUEUES } from '../queues';
 import { REDIS } from '../redis';
-import { diffKey } from '../seats/seat-events';
+import { diffAtKey, diffKey } from '../seats/seat-events';
 import { botsKey, CURRENT_KEY, VIEW_KEY } from './race.service';
 
 const DAY = 86_400_000;
@@ -90,6 +90,7 @@ export class RaceCleanupJob {
         qhbKey(id),
         admittedKey(id),
         diffKey(id),
+        diffAtKey(id),
         diffVersionKey(id),
         botsKey(id),
       ]),
@@ -103,7 +104,7 @@ export class RaceCleanupJob {
 }
 
 @Injectable()
-export class RaceCleanupSchedule implements OnApplicationShutdown {
+export class RaceCleanupSchedule implements OnModuleDestroy {
   private queue?: ReturnType<typeof makeQueue>;
   private worker?: ReturnType<typeof makeWorker>;
 
@@ -124,7 +125,7 @@ export class RaceCleanupSchedule implements OnApplicationShutdown {
     );
   }
 
-  async onApplicationShutdown() {
+  async onModuleDestroy() {
     await this.worker?.close();
     await this.queue?.close();
   }

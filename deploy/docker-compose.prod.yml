@@ -5,7 +5,7 @@
 # cannot reach the owner or superuser credentials.
 #
 # The box is shared with other services, so every container has a CPU ceiling: together
-# they can use 5.25 of its 8 cores at most, and only a race comes near that.
+# they can use 6 of its 8 cores at most, and only a race comes near that.
 name: ticket-onsale
 
 x-api: &api
@@ -30,8 +30,11 @@ services:
   caddy:
     image: caddy:2.10-alpine
     restart: unless-stopped
-    mem_limit: 128m
-    cpus: 0.25
+    # Every fan holds a socket open through here, about 0.12 MB each. At 128m and 0.25 both
+    # were used up by 2,000 fans: the health checks timed out, and Caddy turned everyone
+    # away from two healthy replicas. Above 1, go to 2: Caddy rounds the limit down.
+    mem_limit: 1536m
+    cpus: 1
     # Loopback only: the host's nginx ends TLS and proxies here (deploy/host).
     ports:
       - "127.0.0.1:8180:80"

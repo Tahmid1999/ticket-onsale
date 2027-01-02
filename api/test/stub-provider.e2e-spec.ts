@@ -25,6 +25,7 @@ describe('stub provider', () => {
   let server: Server;
   let received: { body: string; sig: string }[];
   let status: number;
+  let answers: () => Promise<void>;
 
   beforeAll(async () => {
     prisma = new PrismaService();
@@ -39,7 +40,7 @@ describe('stub provider', () => {
           sig: String(req.headers['stripe-signature']),
         });
         res.statusCode = status;
-        res.end();
+        void answers().then(() => res.end());
       });
     });
     await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
@@ -56,6 +57,7 @@ describe('stub provider', () => {
     await prisma.stubIntent.deleteMany();
     received = [];
     status = 200;
+    answers = () => Promise.resolve();
     clock = new FixedClock();
     stub = new StubProvider(prisma, clock, Math.random);
     ticker = new StubTickerJob(prisma, clock);
@@ -121,6 +123,43 @@ describe('stub provider', () => {
     expect(received[1].body).toBe(received[0].body);
     await ticker.tick();
     expect(received).toHaveLength(2);
+  });
+
+  it('posts the other events while one still waits for its answer', async () => {
+    for (const key of ['pi:hold:a', 'pi:hold:b', 'pi:hold:c']) {
+      await stub.stubAuthorize((await create(key)).id, authorizeIn(1000));
+    }
+    clock.advance(1000);
+    let answer!: () => void;
+    const slow = new Promise<void>((r) => (answer = r));
+    answers = () => (received.length === 1 ? slow : Promise.resolve());
+    const tick = ticker.tick();
+    for (let i = 0; i < 100 && received.length < 3; i++) {
+      await new Promise((r) => setTimeout(r, 20));
+    }
+    const sent = received.length;
+    answer();
+    await tick;
+    expect(sent).toBe(3);
+  });
+
+  it('posts a long list a few at a time and leaves nothing behind', async () => {
+    for (let i = 0; i < 35; i++) {
+      const { id } = await create(`pi:hold:${i}`);
+      await stub.stubAuthorize(id, authorizeIn(1000));
+    }
+    clock.advance(1000);
+    let open = 0;
+    let most = 0;
+    answers = async () => {
+      most = Math.max(most, ++open);
+      await new Promise((r) => setTimeout(r, 20));
+      open--;
+    };
+    await ticker.tick();
+    expect(new Set(received.map((r) => r.body)).size).toBe(35);
+    expect(received).toHaveLength(35);
+    expect(most).toBeLessThanOrEqual(10);
   });
 
   it('automatic intents succeed on their own with a succeeded event', async () => {

@@ -1,0 +1,114 @@
+time="2027-01-02T05:35:15Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8400/holds/mine?show=cmydzkkj80004o70173vrvnl0\": request timeout"
+time="2027-01-02T05:35:15Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8400/holds/mine?show=cmydzkkj80004o70173vrvnl0\": request timeout"
+time="2027-01-02T05:35:15Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8400/holds/mine?show=cmydzkkj80004o70173vrvnl0\": request timeout"
+time="2027-01-02T05:35:15Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8400/holds/mine?show=cmydzkkj80004o70173vrvnl0\": request timeout"
+time="2027-01-02T05:35:15Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8400/shows/cmydzkkj80004o70173vrvnl0\": request timeout"
+time="2027-01-02T05:35:15Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8400/shows/cmydzkkj80004o70173vrvnl0\": request timeout"
+time="2027-01-02T05:35:15Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8400/holds/mine?show=cmydzkkj80004o70173vrvnl0\": request timeout"
+time="2027-01-02T05:35:15Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8400/holds/mine?show=cmydzkkj80004o70173vrvnl0\": request timeout"
+time="2027-01-02T05:35:15Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8400/holds/mine?show=cmydzkkj80004o70173vrvnl0\": request timeout"
+time="2027-01-02T05:35:15Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8400/holds/mine?show=cmydzkkj80004o70173vrvnl0\": request timeout"
+time="2027-01-02T05:35:15Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8400/holds/mine?show=cmydzkkj80004o70173vrvnl0\": request timeout"
+time="2027-01-02T05:35:15Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8400/holds/mine?show=cmydzkkj80004o70173vrvnl0\": request timeout"
+time="2027-01-02T05:35:15Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8400/holds/mine?show=cmydzkkj80004o70173vrvnl0\": request timeout"
+time="2027-01-02T05:35:15Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8400/holds/mine?show=cmydzkkj80004o70173vrvnl0\": request timeout"
+time="2027-01-02T05:35:15Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8400/shows/cmydzkkj80004o70173vrvnl0/holds\": request timeout"
+time="2027-01-02T05:35:15Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8400/shows/cmydzkkj80004o70173vrvnl0/holds\": request timeout"
+time="2027-01-02T05:35:15Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8400/holds/mine?show=cmydzkkj80004o70173vrvnl0\": request timeout"
+time="2027-01-02T05:35:15Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8400/holds/mine?show=cmydzkkj80004o70173vrvnl0\": request timeout"
+time="2027-01-02T05:35:23Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8400/holds/cmydzl8rs01snpi01gsr7eb1a/pay\": EOF"
+time="2027-01-02T05:35:27Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8400/shows/cmydzkkj80004o70173vrvnl0/holds\": EOF"
+time="2027-01-02T05:35:27Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8400/shows/cmydzkkj80004o70173vrvnl0/holds\": EOF"
+time="2027-01-02T05:35:32Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8400/shows/cmydzkkj80004o70173vrvnl0/holds\": EOF"
+time="2027-01-02T05:35:39Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8400/shows/cmydzkkj80004o70173vrvnl0/holds\": EOF"
+time="2027-01-02T05:35:47Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8400/shows/cmydzkkj80004o70173vrvnl0/holds\": EOF"
+time="2027-01-02T05:35:48Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8400/shows/cmydzkkj80004o70173vrvnl0/holds\": EOF"
+
+
+  █ THRESHOLDS 
+
+    errors
+    ✗ 'count<=100' count=10849
+
+      {step:authorize}
+      ✓ 'count>=0' count=11
+
+      {step:confirm}
+      ✓ 'count>=0' count=63
+
+      {step:guest}
+      ✓ 'count>=0' count=733
+
+      {step:hold}
+      ✓ 'count>=0' count=215
+
+      {step:join}
+      ✓ 'count>=0' count=494
+
+      {step:map}
+      ✓ 'count>=0' count=492
+
+      {step:page}
+      ✓ 'count>=0' count=1633
+
+      {step:pay}
+      ✓ 'count>=0' count=28
+
+      {step:queue}
+      ✓ 'count>=0' count=571
+
+      {step:socket}
+      ✓ 'count>=0' count=6609
+
+
+  █ TOTAL RESULTS 
+
+    CUSTOM
+    abandoned......................: 30     0.091284/s
+    bought.........................: 75     0.22821/s
+    declined.......................: 83     0.252553/s
+    diff_lag.......................: avg=21.88s   med=4.92s  p(95)=1m18s  p(99)=1m26s  min=7ms     max=1m43s 
+    errors.........................: 10849  33.011364/s
+      { step:authorize }...........: 11     0.033471/s
+      { step:confirm }.............: 63     0.191697/s
+      { step:guest }...............: 733    2.230374/s
+      { step:hold }................: 215    0.654203/s
+      { step:join }................: 494    1.503144/s
+      { step:map }.................: 492    1.497059/s
+      { step:page }................: 1633   4.968896/s
+      { step:pay }.................: 28     0.085198/s
+      { step:queue }...............: 571    1.73744/s
+      { step:socket }..............: 6609   20.109881/s
+    hold_conflicts.................: 2919   8.88194/s
+    hold_ms........................: avg=6.17s    med=5s     p(95)=15.89s p(99)=31.87s min=39.68ms max=1m0s  
+    pay_ms.........................: avg=47.55s   med=33s    p(95)=1m50s  p(99)=2m3s   min=6s      max=2m7s  
+    push_gap.......................: avg=891.89ms med=89.5ms p(95)=3.51s  p(99)=6.04s  min=0s      max=45.8s 
+    queue_wait.....................: avg=28.04s   med=27.7s  p(95)=46.72s p(99)=1m1s   min=976ms   max=1m15s 
+    sold_out_at....................: avg=1m51s    med=1m47s  p(95)=2m17s  p(99)=2m21s  min=1m20s   max=2m23s 
+
+    HTTP
+    http_req_duration..............: avg=4.67s    med=3.5s   p(95)=14.56s p(99)=30.96s min=1.35ms  max=1m0s  
+      { expected_response:true }...: avg=4.37s    med=3.14s  p(95)=11.55s p(99)=30.69s min=1.35ms  max=57.79s
+    http_req_failed................: 7.18%  5478 out of 76280
+    http_reqs......................: 76280  232.104971/s
+
+    EXECUTION
+    iteration_duration.............: avg=3m24s    med=4m20s  p(95)=4m20s  p(99)=4m21s  min=3.05s   max=4m26s 
+    iterations.....................: 9859   29.998989/s
+    vus............................: 47     min=0             max=9329 
+    vus_max........................: 10000  min=2394          max=10000
+
+    NETWORK
+    data_received..................: 356 MB 1.1 MB/s
+    data_sent......................: 24 MB  74 kB/s
+
+    WEBSOCKET
+    ws_connecting..................: avg=10.3s    med=7.82s  p(95)=32.57s p(99)=40.57s min=12.21ms max=1m0s  
+    ws_msgs_received...............: 339443 1032.857993/s
+    ws_msgs_sent...................: 31222  95.002378/s
+    ws_session_duration............: avg=3m12s    med=3m48s  p(95)=4m1s   p(99)=4m9s   min=49.08s  max=4m19s 
+    ws_sessions....................: 7493   22.799719/s
+
+
+
+time="2027-01-02T05:39:09Z" level=error msg="thresholds on metrics 'errors' have been crossed"

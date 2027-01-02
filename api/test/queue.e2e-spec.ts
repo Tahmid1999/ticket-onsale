@@ -179,6 +179,55 @@ describe('queue and admission', () => {
     expect(seen.at(-1)).toBe('admitted');
   });
 
+  it('never answers "not in the queue" to a poll that a tick overtakes', async () => {
+    // The other half of the race: a whole tick runs after the nth answer the poll gets from
+    // Redis, for every n until the poll needs no more answers.
+    const service = app.get<QueueService, { redis: Redis }>(QueueService);
+    const real = service.redis;
+    let tickAfter = 0;
+    let answers = 0;
+    const overtaken = <T extends object>(target: T): T =>
+      new Proxy(target, {
+        get(t, key) {
+          const v = Reflect.get(t, key) as unknown;
+          if (typeof v !== 'function') return v;
+          return (...args: unknown[]) => {
+            const out = (v as (...a: unknown[]) => unknown).apply(t, args);
+            // multi() and the calls chained on it hand back the pipeline, not an answer.
+            if (!(out instanceof Promise)) return overtaken(out as object);
+            return out.then(async (answer: unknown) => {
+              if (++answers === tickAfter) await tick();
+              return answer;
+            });
+          };
+        },
+      });
+
+    clock.set(ON_SALE);
+    const seen: string[] = [];
+    do {
+      const id = await show(1);
+      const [a] = await fans(1);
+      await queue().join(id, a);
+      tickAfter += 1;
+      answers = 0;
+      service.redis = overtaken(real);
+      try {
+        seen.push((await queue().me(id, a)).state);
+      } catch (e) {
+        seen.push(e instanceof NotFoundException ? 'gone' : 'error');
+      } finally {
+        service.redis = real;
+      }
+      // The tick really ran in between, or the poll was through before its turn came.
+      const admitted = (await redis.zscore(`admitted:${id}`, a)) !== null;
+      expect(admitted).toBe(answers >= tickAfter);
+    } while (answers >= tickAfter);
+
+    expect(seen.length).toBeGreaterThan(1);
+    expect(seen.filter((s) => s !== 'waiting' && s !== 'admitted')).toEqual([]);
+  });
+
   it('drops a member with no heartbeat for 2 minutes', async () => {
     const id = await show();
     const [a, b] = await fans(2);

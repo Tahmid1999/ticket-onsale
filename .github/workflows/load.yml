@@ -1,0 +1,210 @@
+name: load
+
+# The load test of load/README.md on a GitHub machine: the server's compose files with their
+# limits, the server's nginx site in front (without TLS), and k6 beside them. All of it shares
+# 4 cores, so read "host cpu_pct" in the summary first: near 400 the machine was full, and the
+# run says little about the app.
+
+on:
+  workflow_dispatch:
+    inputs:
+      fans:
+        description: Number of fans
+        default: "50"
+      limits:
+        description: Other CPU and memory limits than the server's, like caddy=0.25:128m redis=0.5:256m
+        default: ""
+      api_ref:
+        description: Full id of an older commit to take the API from
+        default: ""
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  FANS: ${{ inputs.fans || '50' }}
+  API_REF: ${{ inputs.api_ref }}
+  COMPOSE_PROJECT_NAME: tonsale-local
+  COMPOSE_FILE: deploy/docker-compose.prod.yml:deploy/docker-compose.local.yml
+  K6_NO_USAGE_REPORT: "true"
+
+jobs:
+  load:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      # An older API under today's limits, to tell a fix in the code from more room for a container.
+      - name: Take the API from another commit
+        if: inputs.api_ref
+        run: |
+          [[ $API_REF =~ ^[0-9a-f]{40}$ ]] || { echo "not a full commit id: $API_REF" >&2; exit 1; }
+          git fetch --depth 1 origin "$API_REF"
+          git restore --source "$API_REF" -- api
+
+      - name: Get k6
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO https://github.com/grafana/k6/releases/download/v2.4.0/k6-v2.4.0-linux-amd64.tar.gz
+          echo "5a5ecf23529ccf93135bc7e5b0c1cd5126ecf5f2672e22eed1556a0ab74abb87  k6-v2.4.0-linux-amd64.tar.gz" | sha256sum -c
+          sudo tar -xzf k6-v2.4.0-linux-amd64.tar.gz -C /usr/local/bin --strip-components=1 k6-v2.4.0-linux-amd64/k6
+
+      # Made here and gone with the machine. Nobody logs in as admin or pays by card in this
+      # test, so those values only have to pass the API's start-up check.
+      - name: Make the two env files
+        run: |
+          umask 077
+          secret() { openssl rand -hex 32; }
+          cat > "$RUNNER_TEMP/db.env" <<END
+          POSTGRES_PASSWORD=$(secret)
+          OWNER_DB_PASSWORD=$(secret)
+          APP_DB_PASSWORD=$(secret)
+          END
+          cat > "$RUNNER_TEMP/app.env" <<END
+          WEB_ORIGIN=http://127.0.0.1:3150
+          COOKIE_DOMAIN=127.0.0.1
+          PUBLIC_API_URL=http://caddy
+          COOKIE_SECRET=$(secret)
+          ADMISSION_SECRET=$(secret)
+          STUB_WEBHOOK_SECRET=$(secret)
+          BOT_KEY=$(secret)
+          TICKET_SIGNING_KEY=$(openssl genpkey -algorithm ed25519 | base64 -w0)
+          ADMIN_PASSWORD_HASH='\$2b\$12\$$(secret | cut -c1-53)'
+          STRIPE_SECRET_KEY=sk_test_$(secret)
+          STRIPE_WEBHOOK_SECRET=whsec_$(secret)
+          END
+          echo "COMPOSE_ENV_FILES=$RUNNER_TEMP/db.env" >> "$GITHUB_ENV"
+          echo "LOCAL_ENV_FILE=$RUNNER_TEMP/app.env" >> "$GITHUB_ENV"
+
+      # A fan keeps up to three HTTP connections and one socket, all from one address.
+      # On the server nginx keeps those and hands Caddy a few; without it they would all sit
+      # in Caddy and use up its memory.
+      - name: Put the server's nginx site in front
+        run: |
+          mkdir out
+          sudo sysctl -w net.ipv4.ip_local_port_range="1024 65535"
+          {
+            echo "worker_processes auto; worker_rlimit_nofile 200000; pid $RUNNER_TEMP/nginx.pid;"
+            echo "error_log $PWD/out/nginx.log;"
+            echo "events { worker_connections 50000; }"
+            echo "http { access_log off;"
+            sed -e 's/listen 443 ssl/listen 127.0.0.1:8400/' -e '/listen \[::\]/d' \
+              -e '/ssl_certificate/d' -e 's/127.0.0.1:8180/127.0.0.1:8480/' deploy/host/nginx-https.conf
+            echo "}"
+          } > "$RUNNER_TEMP/nginx.conf"
+          sudo nginx -t -c "$RUNNER_TEMP/nginx.conf"
+          sudo nginx -c "$RUNNER_TEMP/nginx.conf"
+
+      # To see what a container would do with more room before the server gives it any.
+      - name: Try other limits
+        if: inputs.limits
+        env:
+          LIMITS: ${{ inputs.limits }}
+        run: |
+          {
+            echo "services:"
+            for l in $LIMITS; do
+              [[ $l =~ ^([a-z0-9]+)=([0-9.]+):([0-9]+[mg])$ ]] || { echo "not a limit: $l" >&2; exit 1; }
+              printf '  %s:\n    cpus: %s\n    mem_limit: %s\n' "${BASH_REMATCH[@]:1}"
+            done
+          } > "$RUNNER_TEMP/limits.yml"
+          echo "COMPOSE_FILE=$COMPOSE_FILE:$RUNNER_TEMP/limits.yml" >> "$GITHUB_ENV"
+
+      # The order of deploy/deploy.sh.
+      - name: Start the stack
+        run: |
+          docker compose build --quiet
+          docker compose up -d --wait postgres redis
+          docker compose run --rm --no-deps migrate
+          docker compose up -d --wait
+          curl -fsS --retry 10 --retry-all-errors http://127.0.0.1:8400/health
+
+      # nginx reaches Caddy through docker-proxy, which holds six open files for each connection.
+      # GitHub's machine allows it 65,536, and once it runs out it quits for good.
+      - name: Give docker-proxy room for 10,000 fans
+        run: |
+          max=$(cat /proc/sys/fs/nr_open)
+          sudo prlimit --pid "$(pgrep -f 'docker-proxy .*-host-port 8480 ')" --nofile="$max:$max"
+
+      - name: Write down the machine
+        run: |
+          {
+            echo "commit $(git rev-parse HEAD)"
+            echo "api from ${API_REF:-the same commit}"
+            echo "fans $FANS"
+            echo "started $(date -u +%FT%TZ)"
+            lscpu | grep -E 'Model name|^CPU\(s\)|Thread'
+            free -m | sed -n 1,2p
+            uname -r
+            docker version -f 'docker {{.Server.Version}}'
+            k6 version
+            nginx -v 2>&1
+            echo "open files: here $(ulimit -n), in a container $(docker compose exec -T api1 sh -c 'ulimit -n; ulimit -Hn' | xargs)"
+            echo "limits, in billionths of a core and bytes:"
+            docker compose ps -q | xargs docker inspect \
+              -f '{{index .Config.Labels "com.docker.compose.service"}} {{.HostConfig.NanoCpus}} {{.HostConfig.Memory}}' | sort
+          } | tee out/machine.txt
+
+      - name: Run the fans
+        run: |
+          SHOW_ID=$(docker compose run --rm -T -v "$PWD/load:/app/load:ro" seed node load/setup.mjs --i-mean-it)
+          echo "SHOW_ID=$SHOW_ID" >> "$GITHUB_ENV"
+          docker events --filter type=container --filter event=oom --filter event=die --filter event=health_status \
+            --format '{{.Time}} {{.Action}} {{.Actor.Attributes.name}}' > out/events.txt &
+          top -b -i -d 10 -w 160 > out/top.txt &
+          load/collect.sh out/stats.csv &
+          trap 'kill $(jobs -p)' EXIT
+          BOT_KEY=$(sed -n 's/^BOT_KEY=//p' "$LOCAL_ENV_FILE") \
+            k6 run --quiet --no-color --summary-export=out/k6.json \
+            -e API_URL=http://127.0.0.1:8400 -e SHOW_ID="$SHOW_ID" load/onsale.js 2>&1 | tee out/k6.log
+
+      # Payments may still be on their way when the last fan leaves.
+      - name: Count from the database
+        if: always() && env.SHOW_ID
+        run: |
+          for _ in $(seq 40); do
+            code=0
+            docker compose run --rm -T -v "$PWD/load:/app/load:ro" seed \
+              node load/check.mjs "$SHOW_ID" > out/check.json || code=$?
+            [ "$(jq .in_flight out/check.json)" = 0 ] && break
+            sleep 15
+          done
+          cat out/check.json
+          node load/summary.mjs out/k6.json out/stats.csv out/check.json | tee out/summary.md >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"
+
+      # How long each container was held back by its CPU limit, its highest memory, and its log.
+      - name: Keep what the containers say
+        if: always()
+        run: |
+          for s in caddy api1 api2 worker postgres redis; do
+            echo "== $s, restarts $(docker inspect -f '{{.RestartCount}}' "$(docker compose ps -aq $s)")"
+            docker compose exec -T $s sh -c 'cd /sys/fs/cgroup; cat cpu.stat memory.events; echo memory.peak $(cat memory.peak)' || true
+            docker compose logs --no-color --no-log-prefix --tail 5000 $s > "out/$s.log" 2>&1
+          done | tee out/containers.txt
+          # The logs are cut, so count what Caddy answered itself from the whole one.
+          docker compose logs --no-color --no-log-prefix caddy 2>/dev/null |
+            jq -rR 'fromjson? | select(.level == "error") | "\(.status) \(.msg | gsub("[0-9.]+:[0-9]+"; "-"))"' |
+            sort | uniq -c | sort -rn | tee out/caddy-errors.txt
+
+      - name: Clean up as on the server
+        if: always() && env.SHOW_ID
+        run: |
+          {
+            time docker compose run --rm -T -v "$PWD/load:/app/load:ro" seed \
+              node load/setup.mjs --clean "$SHOW_ID" --i-mean-it
+          } 2>&1 | tee out/clean.txt
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: load-${{ env.FANS }}-${{ github.run_number }}
+          path: out

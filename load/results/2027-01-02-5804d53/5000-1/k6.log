@@ -1,0 +1,91 @@
+time="2027-01-02T05:34:14Z" level=warning msg="Insufficient VUs, reached 5000 active VUs and cannot initialize more" executor=constant-arrival-rate scenario=onsale
+
+
+  █ THRESHOLDS 
+
+    errors
+    ✗ 'count<=50' count=1347
+
+      {step:authorize}
+      ✓ 'count>=0' count=0
+
+      {step:confirm}
+      ✓ 'count>=0' count=3
+
+      {step:guest}
+      ✓ 'count>=0' count=0
+
+      {step:hold}
+      ✓ 'count>=0' count=0
+
+      {step:join}
+      ✓ 'count>=0' count=0
+
+      {step:map}
+      ✓ 'count>=0' count=0
+
+      {step:page}
+      ✓ 'count>=0' count=0
+
+      {step:pay}
+      ✓ 'count>=0' count=0
+
+      {step:queue}
+      ✓ 'count>=0' count=0
+
+      {step:socket}
+      ✓ 'count>=0' count=1344
+
+
+  █ TOTAL RESULTS 
+
+    CUSTOM
+    abandoned......................: 25     0.112694/s
+    bought.........................: 193    0.870001/s
+    declined.......................: 56     0.252435/s
+    diff_lag.......................: avg=6.56s    med=3.2s   p(95)=23.55s p(99)=30.41s min=120ms    max=38.02s
+    errors.........................: 1347   6.071973/s
+      { step:authorize }...........: 0      0/s
+      { step:confirm }.............: 3      0.013523/s
+      { step:guest }...............: 0      0/s
+      { step:hold }................: 0      0/s
+      { step:join }................: 0      0/s
+      { step:map }.................: 0      0/s
+      { step:page }................: 0      0/s
+      { step:pay }.................: 0      0/s
+      { step:queue }...............: 0      0/s
+      { step:socket }..............: 1344   6.05845/s
+    hold_conflicts.................: 1057   4.764719/s
+    hold_ms........................: avg=2.5s     med=1.68s  p(95)=9.33s  p(99)=10.78s min=72.38ms  max=19.92s
+    pay_ms.........................: avg=27.62s   med=28.57s p(95)=54.51s p(99)=58.11s min=6.13s    max=1m0s  
+    push_gap.......................: avg=972.76ms med=982ms  p(95)=2.3s   p(99)=6.42s  min=0s       max=19.68s
+    queue_wait.....................: avg=19.38s   med=21.85s p(95)=34.07s p(99)=39.98s min=126ms    max=59.29s
+    sold_out_at....................: avg=1m4s     med=1m9s   p(95)=1m39s  p(99)=1m42s  min=20.67s   max=1m44s 
+
+    HTTP
+    http_req_duration..............: avg=1.43s    med=954ms  p(95)=5.8s   p(99)=9.86s  min=988.93µs max=22.15s
+      { expected_response:true }...: avg=1.43s    med=954ms  p(95)=5.8s   p(99)=9.86s  min=988.93µs max=22.15s
+    http_req_failed................: 0.00%  0 out of 52866
+    http_reqs......................: 52866  238.308054/s
+
+    EXECUTION
+    dropped_iterations.............: 1      0.004508/s
+    iteration_duration.............: avg=2m40s    med=2m40s  p(95)=2m40s  p(99)=2m40s  min=2m39s    max=2m42s 
+    iterations.....................: 5000   22.538877/s
+    vus............................: 1      min=0          max=5000
+    vus_max........................: 5000   min=2266       max=5000
+
+    NETWORK
+    data_received..................: 237 MB 1.1 MB/s
+    data_sent......................: 17 MB  76 kB/s
+
+    WEBSOCKET
+    ws_connecting..................: avg=5.61s    med=4.91s  p(95)=10.91s p(99)=13.13s min=3.86ms   max=21.43s
+    ws_msgs_received...............: 223299 1006.581736/s
+    ws_msgs_sent...................: 37868  170.700438/s
+    ws_session_duration............: avg=2m29s    med=2m31s  p(95)=2m39s  p(99)=2m39s  min=48.43s   max=2m39s 
+    ws_sessions....................: 5000   22.538877/s
+
+
+
+time="2027-01-02T05:36:56Z" level=error msg="thresholds on metrics 'errors' have been crossed"

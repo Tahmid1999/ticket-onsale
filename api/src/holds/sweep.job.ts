@@ -1,9 +1,4 @@
-import {
-  Inject,
-  Injectable,
-  Logger,
-  OnApplicationShutdown,
-} from '@nestjs/common';
+import { Inject, Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { CLOCK, type Clock } from '../clock';
 import { FinishService } from '../pay/finish.service';
@@ -190,7 +185,7 @@ export class SweepJob {
 }
 
 @Injectable()
-export class SweepSchedule implements OnApplicationShutdown {
+export class SweepSchedule implements OnModuleDestroy {
   private queue?: ReturnType<typeof makeQueue>;
   private worker?: ReturnType<typeof makeWorker>;
 
@@ -206,7 +201,7 @@ export class SweepSchedule implements OnApplicationShutdown {
     this.worker = makeWorker(QUEUES.sweep, () => this.job.tick());
   }
 
-  async onApplicationShutdown() {
+  async onModuleDestroy() {
     await this.worker?.close();
     await this.queue?.close();
   }

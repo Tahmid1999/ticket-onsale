@@ -1,10 +1,10 @@
-import { Inject, Injectable, OnApplicationShutdown } from '@nestjs/common';
+import { Inject, Injectable, OnModuleDestroy } from '@nestjs/common';
 import { Emitter } from '@socket.io/redis-emitter';
 import Redis from 'ioredis';
 import { PrismaService } from '../prisma.service';
 import { REDIS } from '../redis';
 import { KEEP_JOBS, makeQueue, makeWorker, QUEUES } from '../queues';
-import { DIFF_SHOWS, diffKey } from '../seats/seat-events';
+import { DIFF_SHOWS, diffAtKey, diffKey } from '../seats/seat-events';
 import type { SeatsMsg } from './apply-diff';
 
 export const diffVersionKey = (showId: string) => `diffv:${showId}`;
@@ -40,9 +40,11 @@ export class DiffJob {
       .lrange(diffKey(showId), 0, -1)
       .del(diffKey(showId))
       .srem(DIFF_SHOWS, showId)
+      .getdel(diffAtKey(showId))
       .exec();
     const ids = [...new Set(res![0][1] as string[])];
     if (!ids.length) return;
+    const at = Number(res![3][1] ?? Date.now());
 
     try {
       // Same snapshot for version and seats: v must not be ahead of the statuses it labels.
@@ -62,6 +64,7 @@ export class DiffJob {
       const from = Number((await this.redis.get(diffVersionKey(showId))) ?? 0);
       const msg: SeatsMsg = {
         showId,
+        at,
         from,
         v: show.seatVersion,
         changed: seats.map((s) => [s.id, s.status]),
@@ -71,6 +74,7 @@ export class DiffJob {
     } catch (err) {
       // The ids are already off the list; put them back or no client would ever hear of them.
       await this.redis.rpush(diffKey(showId), ...ids);
+      await this.redis.set(diffAtKey(showId), at);
       await this.redis.sadd(DIFF_SHOWS, showId);
       throw err;
     }
@@ -78,7 +82,7 @@ export class DiffJob {
 }
 
 @Injectable()
-export class DiffSchedule implements OnApplicationShutdown {
+export class DiffSchedule implements OnModuleDestroy {
   private queue?: ReturnType<typeof makeQueue>;
   private worker?: ReturnType<typeof makeWorker>;
 
@@ -94,7 +98,7 @@ export class DiffSchedule implements OnApplicationShutdown {
     this.worker = makeWorker(QUEUES.diff, () => this.job.tick());
   }
 
-  async onApplicationShutdown() {
+  async onModuleDestroy() {
     await this.worker?.close();
     await this.queue?.close();
   }

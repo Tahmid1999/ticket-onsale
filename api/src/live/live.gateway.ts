@@ -17,11 +17,16 @@ import { signedCookie } from 'cookie-parser';
 import Redis from 'ioredis';
 import type { Namespace, Socket } from 'socket.io';
 import { FAN_COOKIE } from '../fans/fan-cookie';
+import { AdmissionService } from '../queue/admission.service';
 import { MOVED_CHANNEL } from '../queue/keys';
 import { QueueService } from '../queue/queue.service';
 import { REDIS } from '../redis';
 
-type SocketData = { fanId?: string };
+type SocketData = {
+  fanId?: string;
+  // Per show, the admission this socket already has the pass for.
+  passes?: Map<string, number>;
+};
 
 const showRoom = (showId: string) => `show:${showId}`;
 
@@ -53,6 +58,7 @@ export class LiveGateway
 
   constructor(
     private readonly queue: QueueService,
+    private readonly admission: AdmissionService,
     @Inject(REDIS) redis: Redis,
   ) {
     this.sub = redis.duplicate();
@@ -68,9 +74,12 @@ export class LiveGateway
         return;
       }
       // An unhandled rejection would take the whole replica down.
-      this.pushQueue(showId).catch((err) =>
-        this.log.error(`queue push for ${showId} failed`, err),
-      );
+      this.pushQueue(showId).catch((err: Error) => {
+        // The show can end between the move and the push.
+        if (err instanceof NotFoundException) return;
+        // The message only: a Redis error carries its command, and with it the fan ids.
+        this.log.error(`queue push for ${showId} failed: ${err.message}`);
+      });
     });
     await this.sub.subscribe(MOVED_CHANNEL).catch((err) => {
       this.log.error(`subscribe to ${MOVED_CHANNEL} failed`, err);
@@ -95,24 +104,37 @@ export class LiveGateway
   }
 
   // Every replica gets queue:moved and serves only the sockets it holds, so the signing
-  // and queue reads split across replicas. A room emit through the adapter would reach the
+  // and writing split across replicas. A room emit through the adapter would reach the
   // same sockets from every replica and send each fan the message twice.
   private async pushQueue(showId: string) {
-    const room = showRoom(showId);
-    for (const socket of this.server.sockets.values()) {
-      const { fanId } = socket.data as SocketData;
-      if (!fanId || !socket.rooms.has(room)) continue;
-      try {
-        const me = await this.queue.me(showId, fanId);
-        if (me.state === 'admitted') socket.emit('admitted', { pass: me.pass });
-        else socket.emit('queue', { position: me.position, etaSec: me.etaSec });
-      } catch (err) {
-        // Watching the map without a queue place is normal. Anything else is one fan's
-        // problem and must not stop the pushes to the rest.
-        if (!(err instanceof NotFoundException)) {
-          this.log.error(`a queue push for show ${showId} failed`, err);
-        }
+    const sockets: Socket[] = [];
+    const fanIds = new Set<string>();
+    for (const id of this.server.adapter.rooms.get(showRoom(showId)) ?? []) {
+      const socket = this.server.sockets.get(id);
+      const fanId = (socket?.data as SocketData | undefined)?.fanId;
+      if (!socket || !fanId) continue;
+      sockets.push(socket);
+      fanIds.add(fanId);
+    }
+    if (fanIds.size === 0) return;
+    const places = await this.queue.places(showId, [...fanIds]);
+    for (const socket of sockets) {
+      const data = socket.data as SocketData;
+      const place = places.get(data.fanId!);
+      // Watching the map without a place in the queue is normal.
+      if (!place) continue;
+      if ('position' in place) {
+        socket.emit('queue', place);
+        continue;
       }
+      // The line moves every second and a pass lasts ten minutes: once is enough.
+      data.passes ??= new Map();
+      if (data.passes.get(showId) === place.admittedAt) continue;
+      data.passes.set(showId, place.admittedAt);
+      const at = new Date(place.admittedAt);
+      socket.emit('admitted', {
+        pass: this.admission.sign(data.fanId!, showId, at),
+      });
     }
   }
 

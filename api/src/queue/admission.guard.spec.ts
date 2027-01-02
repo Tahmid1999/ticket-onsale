@@ -1,5 +1,4 @@
 import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
 import { FixedClock } from '../clock';
 import { AdmissionGuard } from './admission.guard';
 import { AdmissionService } from './admission.service';
@@ -8,7 +7,7 @@ process.env.ADMISSION_SECRET = 'spec_only';
 
 function setup() {
   const clock = new FixedClock();
-  const admission = new AdmissionService(new JwtService(), clock);
+  const admission = new AdmissionService(clock);
   const guard = new AdmissionGuard(admission);
   const ctx = (req: object) =>
     ({ switchToHttp: () => ({ getRequest: () => req }) }) as ExecutionContext;

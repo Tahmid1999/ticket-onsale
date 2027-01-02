@@ -9,6 +9,7 @@ export type SeatState = { v: number; seats: Map<string, SeatStatus> };
 // `showId` because one socket can watch several shows (the race page watches two).
 export type SeatsMsg = {
   showId: string;
+  at: number;
   from: number;
   v: number;
   changed: [string, SeatStatus][];

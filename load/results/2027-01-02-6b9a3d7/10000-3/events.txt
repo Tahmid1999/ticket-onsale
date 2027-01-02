@@ -1,0 +1,2 @@
+1798872639 health_status: unhealthy tonsale-local-api2-1
+1798872662 health_status: healthy tonsale-local-api2-1
