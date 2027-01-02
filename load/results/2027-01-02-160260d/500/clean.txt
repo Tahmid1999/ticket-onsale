@@ -1,0 +1,6 @@
+ Container tonsale-local-postgres-1  Running
+ Container tonsale-local-redis-1  Running
+
+real	0m0.982s
+user	0m0.055s
+sys	0m0.035s

@@ -7,7 +7,8 @@ edited by hand except this page.
 (CPU, memory, Postgres and Redis, one sample about every 2 seconds) and `check.json` (counted in
 the database after the run). `containers.txt` says how often each container was stopped by its
 own CPU limit, `top.txt` and `machine.txt` describe the machine, and every container has its log,
-cut to the last 5,000 lines.
+cut to the last 5,000 lines. nginx writes one line for every refused request, so its log is zipped
+where it got big.
 
 ## 1 January 2027, `28d565f`: before any fix
 
@@ -100,3 +101,54 @@ lines being full just then, and that Caddy has no other way here to mark a serve
 
 The CPUs were an EPYC 7763, two times an EPYC 9V74 and an EPYC 9V45, and an EPYC 7763 at 10,000.
 There k6 took 3.8 of the 4 cores.
+
+## 2 January 2027, `160260d`: each API server listens on 8 sockets
+
+Node takes in one waiting connection per socket each time it goes round its loop. Each API server
+now opens its port 8 times, and the kernel spreads the new connections over the 8 lines.
+
+| fans | requests | failed | errors | hold p95 | queue wait p95 | longest line, api1 / api2 | turned away | connections opened | seats sold | sold twice | paid, no ticket |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [50](2027-01-02-160260d/50/summary.md) | 724 | 0 | 0 | 0.01 s | 0.9 s | 0 / 0 | 0 | 147 | 113 | 0 | 0 |
+| [500](2027-01-02-160260d/500/summary.md) | 5,658 | 0 | 0 | 0.05 s | 0.9 s | 0 / 0 | 0 | 631 | 450 | 0 | 0 |
+| [2,000](2027-01-02-160260d/2000/summary.md) | 17,634 | 0 | 1 | 1.0 s | 1.0 s | 26 / 9 | 0 | 2,370 | 449 | 0 | 0 |
+| [5,000, first run](2027-01-02-160260d/5000-1/summary.md) | 48,861 | 0 | 1,782 | 15.4 s | 26.5 s | 1,183 / 2,781 | 0 | 14,520 | 444 | 0 | 0 |
+| [5,000, second run](2027-01-02-160260d/5000-2/summary.md) | 59,466 | 0 | 1 | 4.6 s | 37.0 s | 453 / 403 | 0 | 9,660 | 441 | 0 | 0 |
+| [5,000, third run](2027-01-02-160260d/5000-3/summary.md) | 50,080 | 0 | 1,038 | 10.1 s | 26.7 s | 1,165 / 945 | 0 | 12,677 | 453 | 0 | 0 |
+| [5,000, fourth run](2027-01-02-160260d/5000-4/summary.md) | 68,942 | 0 | 0 | 3.6 s | 38.5 s | 306 / 374 | 0 | 7,926 | 451 | 0 | 0 |
+| [10,000](2027-01-02-160260d/10000/summary.md) | 225,348 | 183,955 (82%) | 187,295 | 15.8 s | 46.3 s | 2,947 / 3,015 | 0 | 16,868 | 280 | 0 | 0 |
+
+Nobody is turned away any more, and up to 5,000 fans no request failed. The second run at 5,000 had
+the same CPU model as two of the runs above, an EPYC 9V74: 1 error now, 547 and 4,545 before.
+
+The errors left at 5,000 are nearly all live connections that came late. The test gives a fan 15
+seconds from opening the connection to being in the room of the show. The first and the third run were
+on an Intel Xeon 8573C, where opening alone took more than 6 seconds for half of the fans and up to 22
+for the last ones. A late fan is not lost, because the page also asks every 3 seconds. In the third run
+k6 started 4,953 fans and not 5,000.
+
+The run at 10,000 broke in a new place. When all fans had arrived, after about a minute, every
+connection from nginx to Caddy was refused, and that stayed so until the end. Caddy itself was fine.
+nginx reaches it through docker-proxy, a small program of Docker's that passes connections into a
+container. `top.txt` shows it running until that moment and not after it.
+
+## 2 January 2027, `c99d327`: two more runs at 10,000, counting docker-proxy's open files
+
+The API and Caddy are the same as above. Only the recording is new.
+
+| fans | requests | failed | errors | hold p95 | queue wait p95 | longest line, api1 / api2 | turned away | connections opened | seats sold | sold twice | paid, no ticket | docker-proxy, open files |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [10,000, first run](2027-01-02-c99d327/10000-1/summary.md) | 80,365 | 12,210 (15%) | 12,083 | 8.9 s | 39.6 s | 1,768 / 1,772 | 0 | 14,618 | 342 | 0 | 0 | 47,094 of 65,536 |
+| [10,000, second run](2027-01-02-c99d327/10000-2/summary.md) | 248,917 | 206,972 (83%) | 209,538 | 13.8 s | 33.4 s | 3,436 / 3,321 | 0 | 17,623 | 368 | 0 | 0 | 59,404 of 65,536, then gone |
+
+docker-proxy holds six open files for each connection, and GitHub's machine allows it 65,536. That is
+enough for about 10,900 connections at once. In its source, any error while it takes in a connection
+ends it for good, and running out of files is such an error. The second run lost it two seconds after
+a sample of 55,752. Before that the count had jumped by 12,000 from one sample to the next, so it can
+have reached the limit in between. No sample shows that it did.
+
+The first run kept docker-proxy and shows the next problem. Each API server had about 1,770
+connections waiting and answered Caddy's health check too late. Caddy waited 3 seconds, took both
+servers for dead and turned every request away until its next check. The lines about the failed checks
+are cut off. What is left of the log are the last five seconds, with 4,998 requests turned away and
+the line that both servers are up again.

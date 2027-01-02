@@ -1,0 +1,96 @@
+time="2027-01-02T06:34:16Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8400/queue/cmye1nkdh0004nt016skvoash/me\": net/http: HTTP/1.x transport connection broken: malformed HTTP status code \"/queue/cmye1nkdh0004nt016skvoash/me\""
+time="2027-01-02T06:35:04Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8400/queue/cmye1nkdh0004nt016skvoash/me\": net/http: HTTP/1.x transport connection broken: malformed HTTP status code \"/queue/cmye1nkdh0004nt016skvoash/me\""
+time="2027-01-02T06:35:22Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8400/queue/cmye1nkdh0004nt016skvoash/me\": net/http: HTTP/1.x transport connection broken: malformed HTTP status code \"/queue/cmye1nkdh0004nt016skvoash/me\""
+time="2027-01-02T06:35:51Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8400/queue/cmye1nkdh0004nt016skvoash/me\": net/http: HTTP/1.x transport connection broken: malformed HTTP status code \"/queue/cmye1nkdh0004nt016skvoash/me\""
+time="2027-01-02T06:36:03Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8400/queue/cmye1nkdh0004nt016skvoash/me\": net/http: HTTP/1.x transport connection broken: malformed HTTP status code \"/queue/cmye1nkdh0004nt016skvoash/me\""
+time="2027-01-02T06:36:34Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8400/queue/cmye1nkdh0004nt016skvoash/me\": net/http: HTTP/1.x transport connection broken: malformed HTTP status code \"/queue/cmye1nkdh0004nt016skvoash/me\""
+
+
+  █ THRESHOLDS 
+
+    errors
+    ✗ 'count<=100' count=209538
+
+      {step:authorize}
+      ✓ 'count>=0' count=48
+
+      {step:confirm}
+      ✓ 'count>=0' count=118
+
+      {step:guest}
+      ✓ 'count>=0' count=2628
+
+      {step:hold}
+      ✓ 'count>=0' count=468
+
+      {step:join}
+      ✓ 'count>=0' count=593
+
+      {step:map}
+      ✓ 'count>=0' count=1278
+
+      {step:page}
+      ✓ 'count>=0' count=2046
+
+      {step:pay}
+      ✓ 'count>=0' count=15
+
+      {step:queue}
+      ✓ 'count>=0' count=197018
+
+      {step:socket}
+      ✓ 'count>=0' count=5326
+
+
+  █ TOTAL RESULTS 
+
+    CUSTOM
+    abandoned......................: 27     0.087573/s
+    bought.........................: 50     0.162173/s
+    declined.......................: 12     0.038922/s
+    diff_lag.......................: avg=6.02s   med=4.42s    p(95)=15.19s p(99)=22.82s min=116ms   max=35.85s
+    errors.........................: 209538 679.628721/s
+      { step:authorize }...........: 48     0.155686/s
+      { step:confirm }.............: 118    0.382729/s
+      { step:guest }...............: 2628   8.52382/s
+      { step:hold }................: 468    1.517941/s
+      { step:join }................: 593    1.923373/s
+      { step:map }.................: 1278   4.145146/s
+      { step:page }................: 2046   6.636125/s
+      { step:pay }.................: 15     0.048652/s
+      { step:queue }...............: 197018 639.020566/s
+      { step:socket }..............: 5326   17.274683/s
+    hold_conflicts.................: 1470   4.76789/s
+    hold_ms........................: avg=5.09s   med=4.13s    p(95)=13.84s p(99)=17.99s min=752.2µs max=23.21s
+    not_admitted...................: 2429   7.878371/s
+    pay_ms.........................: avg=25.19s  med=23.19s   p(95)=41.55s p(99)=45.23s min=12.79s  max=46.9s 
+    push_gap.......................: avg=1.53s   med=529ms    p(95)=7.74s  p(99)=12.15s min=0s      max=16.12s
+    queue_wait.....................: avg=17.36s  med=17.33s   p(95)=33.4s  p(99)=38.36s min=709ms   max=45.99s
+    sold_out_at....................: avg=51.88s  med=51.37s   p(95)=55.13s p(99)=56.46s min=46.78s  max=56.6s 
+
+    HTTP
+    http_req_duration..............: avg=700.5ms med=635.36µs p(95)=3.29s  p(99)=14.27s min=46.68µs max=23.62s
+      { expected_response:true }...: avg=2.94s   med=1.42s    p(95)=13.67s p(99)=14.53s min=2.43ms  max=23.62s
+    http_req_failed................: 83.14% 206972 out of 248917
+    http_reqs......................: 248917 807.353045/s
+
+    EXECUTION
+    iteration_duration.............: avg=2m25s   med=4m20s    p(95)=4m37s  p(99)=4m43s  min=25.53µs max=4m49s 
+    iterations.....................: 10001  32.437872/s
+    vus............................: 247    min=0                max=8517 
+    vus_max........................: 10000  min=3114             max=10000
+
+    NETWORK
+    data_received..................: 231 MB 750 kB/s
+    data_sent......................: 69 MB  222 kB/s
+
+    WEBSOCKET
+    ws_connecting..................: avg=8.57s   med=7.66s    p(95)=18.97s p(99)=20.73s min=7.09ms  max=23.29s
+    ws_msgs_received...............: 219690 712.556356/s
+    ws_msgs_sent...................: 7832   25.402801/s
+    ws_session_duration............: avg=36.19s  med=36.03s   p(95)=51.56s p(99)=53.85s min=18.76s  max=56.03s
+    ws_sessions....................: 5326   17.274683/s
+
+
+
+time="2027-01-02T06:37:06Z" level=error msg="thresholds on metrics 'errors' have been crossed"

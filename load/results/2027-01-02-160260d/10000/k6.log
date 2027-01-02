@@ -1,0 +1,107 @@
+time="2027-01-02T06:15:13Z" level=warning msg="Request Failed" error="unexpected EOF"
+time="2027-01-02T06:15:13Z" level=warning msg="Request Failed" error="unexpected EOF"
+time="2027-01-02T06:15:13Z" level=warning msg="Request Failed" error="unexpected EOF"
+time="2027-01-02T06:15:13Z" level=warning msg="Request Failed" error="unexpected EOF"
+time="2027-01-02T06:15:13Z" level=warning msg="Request Failed" error="unexpected EOF"
+time="2027-01-02T06:15:13Z" level=warning msg="Request Failed" error="unexpected EOF"
+time="2027-01-02T06:15:13Z" level=warning msg="Request Failed" error="unexpected EOF"
+time="2027-01-02T06:15:13Z" level=warning msg="Request Failed" error="unexpected EOF"
+time="2027-01-02T06:15:13Z" level=warning msg="Request Failed" error="unexpected EOF"
+time="2027-01-02T06:15:13Z" level=warning msg="Request Failed" error="unexpected EOF"
+time="2027-01-02T06:15:13Z" level=warning msg="Request Failed" error="unexpected EOF"
+time="2027-01-02T06:15:13Z" level=warning msg="Request Failed" error="unexpected EOF"
+time="2027-01-02T06:15:13Z" level=warning msg="Request Failed" error="unexpected EOF"
+time="2027-01-02T06:16:40Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8400/queue/cmye10tk40004qv01a11vrz71/me\": net/http: HTTP/1.x transport connection broken: malformed HTTP status code \"/queue/cmye10tk40004qv01a11vrz71/me\""
+time="2027-01-02T06:17:10Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8400/queue/cmye10tk40004qv01a11vrz71/me\": net/http: HTTP/1.x transport connection broken: malformed HTTP status code \"/queue/cmye10tk40004qv01a11vrz71/me\""
+time="2027-01-02T06:17:19Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8400/queue/cmye10tk40004qv01a11vrz71/me\": net/http: HTTP/1.x transport connection broken: malformed HTTP status code \"/queue/cmye10tk40004qv01a11vrz71/me\""
+time="2027-01-02T06:17:59Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8400/queue/cmye10tk40004qv01a11vrz71/me\": net/http: HTTP/1.x transport connection broken: malformed HTTP status code \"/queue/cmye10tk40004qv01a11vrz71/me\""
+time="2027-01-02T06:19:01Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8400/queue/cmye10tk40004qv01a11vrz71/me\": net/http: HTTP/1.x transport connection broken: malformed HTTP status code \"/queue/cmye10tk40004qv01a11vrz71/me\""
+
+
+  █ THRESHOLDS 
+
+    errors
+    ✗ 'count<=100' count=187295
+
+      {step:authorize}
+      ✓ 'count>=0' count=67
+
+      {step:confirm}
+      ✓ 'count>=0' count=97
+
+      {step:guest}
+      ✓ 'count>=0' count=2350
+
+      {step:hold}
+      ✓ 'count>=0' count=643
+
+      {step:join}
+      ✓ 'count>=0' count=791
+
+      {step:map}
+      ✓ 'count>=0' count=1695
+
+      {step:page}
+      ✓ 'count>=0' count=2098
+
+      {step:pay}
+      ✓ 'count>=0' count=42
+
+      {step:queue}
+      ✓ 'count>=0' count=173960
+
+      {step:socket}
+      ✓ 'count>=0' count=5552
+
+
+  █ TOTAL RESULTS 
+
+    CUSTOM
+    abandoned......................: 26     0.083457/s
+    bought.........................: 24     0.077037/s
+    declined.......................: 9      0.028889/s
+    diff_lag.......................: avg=14.88s   med=15.21s   p(95)=31.84s p(99)=38.11s min=94ms     max=45.29s
+    errors.........................: 187295 601.194693/s
+      { step:authorize }...........: 67     0.215062/s
+      { step:confirm }.............: 97     0.311358/s
+      { step:guest }...............: 2350   7.543221/s
+      { step:hold }................: 643    2.063954/s
+      { step:join }................: 791    2.539016/s
+      { step:map }.................: 1695   5.440749/s
+      { step:page }................: 2098   6.734331/s
+      { step:pay }.................: 42     0.134815/s
+      { step:queue }...............: 173960 558.390928/s
+      { step:socket }..............: 5552   17.82126/s
+    hold_conflicts.................: 805    2.583954/s
+    hold_ms........................: avg=4.74s    med=3.32s    p(95)=15.76s p(99)=18.37s min=183.44µs max=21.71s
+    not_admitted...................: 2158   6.926924/s
+    pay_ms.........................: avg=37.69s   med=47.71s   p(95)=56.65s p(99)=58.83s min=9.5s     max=59.47s
+    push_gap.......................: avg=2.05s    med=449.5ms  p(95)=10.53s p(99)=20.8s  min=0s       max=34.96s
+    queue_wait.....................: avg=24.31s   med=26.34s   p(95)=46.26s p(99)=49.71s min=400ms    max=54.57s
+
+    HTTP
+    http_req_duration..............: avg=724.39ms med=846.42µs p(95)=3.92s  p(99)=10.42s min=79.94µs  max=21.71s
+      { expected_response:true }...: avg=3.12s    med=2.24s    p(95)=9.35s  p(99)=14.39s min=18.93ms  max=21.71s
+    http_req_failed................: 81.63% 183955 out of 225348
+    http_reqs......................: 225348 723.340301/s
+
+    EXECUTION
+    iteration_duration.............: avg=2m27s    med=4m20s    p(95)=4m39s  p(99)=4m42s  min=15.13µs  max=4m49s 
+    iterations.....................: 10358  33.247949/s
+    vus............................: 38     min=0                max=9360 
+    vus_max........................: 10000  min=3045             max=10000
+
+    NETWORK
+    data_received..................: 208 MB 668 kB/s
+    data_sent......................: 62 MB  200 kB/s
+
+    WEBSOCKET
+    ws_connecting..................: avg=5.66s    med=4.68s    p(95)=12.85s p(99)=13.9s  min=27.44ms  max=16.96s
+    ws_msgs_received...............: 250444 803.895479/s
+    ws_msgs_sent...................: 7921   25.425469/s
+    ws_session_duration............: avg=38.82s   med=37.77s   p(95)=59.93s p(99)=1m1s   min=12.55s   max=1m2s  
+    ws_sessions....................: 5552   17.82126/s
+
+
+
+time="2027-01-02T06:19:28Z" level=error msg="thresholds on metrics 'errors' have been crossed"

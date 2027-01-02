@@ -1,0 +1,21 @@
+commit 160260d5ff51dafaeaf8d52377ea12f4e269078b
+api from the same commit
+fans 500
+started 2027-01-02T06:14:07Z
+CPU(s):                                  4
+Model name:                              AMD EPYC 9V45 96-Core Processor
+Thread(s) per core:                      2
+               total        used        free      shared  buff/cache   available
+Mem:           15983        1465       11488          62        3438       14518
+7.0.0-1020-azure
+docker 28.0.4
+k6 v2.4.0 (commit/dd9395906d, go1.26.11, linux/amd64)
+nginx version: nginx/1.24.0 (Ubuntu)
+open files: here 65536, in a container 65536 65536
+limits, in billionths of a core and bytes:
+api1 1500000000 402653184
+api2 1500000000 402653184
+caddy 1000000000 1610612736
+postgres 750000000 1073741824
+redis 250000000 268435456
+worker 1000000000 536870912
